@@ -11,8 +11,9 @@ SPDX-License-Identifier: Apache-2.0
 
 24 Aralık 2026 · Buğra Özden · Apache 2.0
 
-**Durum: uygulama penceresi çalışıyor, zar dersi baştan sona yapılabiliyor.** Buğra taslağı 2026-12-24'te onayladı.
-Windows'ta (WebView2) denendi, macOS penceresinde (WKWebView) henüz denenmedi. Yayınlanmadı, GitHub'da deposu yok.
+**Durum: on projenin onu da baştan sona yapılabiliyor (55 adım, Türkçe ve İngilizce).** Buğra taslağı 2026-12-24'te onayladı.
+Windows'ta (WebView2) denendi, macOS penceresinde (WKWebView) henüz denenmedi: en son, Buğra'nın onayıyla. Yayınlanmadı; GitHub'daki deposu
+özel (`bug7a/ozden-learn`), yalnız yedek için.
 Taslak: js-components deposunda [ozden-learn.htm](../../_designs/ozden-learn.htm), 13 durum, `minimal` ve `minimalDark`,
 Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -31,8 +32,8 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 | 1. Taslak | Pencerenin 13 durumu | Buğra onayladı (2026-12-24) |
 | 2. Bir ders | Zar: 7 adım, iki dil, kontroller, ipuçları, çözümler | Hazır, `node checks/lesson-check.js` geçiyor |
 | 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0-dev); macOS penceresinde denenecek |
-| 4. On proje | Taslağın “Projeler” ekranındaki liste | 1 / 10: yalnız Zar, ötekiler listede “Yakında” |
-| 5. Yayın | Depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
+| 4. On proje | Taslağın “Projeler” ekranındaki liste | 10 / 10 hazır, winpc'de kontrolleri geçiyor |
+| 5. Yayın | Açık depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
 
 ## Kararlar (2026-12-24)
 
@@ -63,27 +64,47 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - **Sonraki adım ancak sayfa şu an doğruysa açılır.** Bir kez geçip sonra bozulan adımdan ileri gidilmez.
 - En küçük pencere 1000 × 560: ders bölümü 292'den 256 px'e, sonuç bölümü 340 px'e iner.
 
+### On ders yapılırken alınanlar (2026-12-24)
+
+- **Sıra kolaydan zora:** Merhaba dünya, Çarpım tablosu, Hesap makinesi, Zar, XOX, Sayaç, Duvar saati, Kronometre, Matematik oyunu, Renk
+  sözlüğü (`ui/lessons/projects.js`). Her ders tek başına da başlanabilir: yeni kelime ilk geçtiği yerde yeniden anlatılır.
+- **Biten proje sıradaki bitmemiş projeyi açar;** hepsi bitince listeye döner.
+- **Öğrencinin verdiği adlar korunur** (`ownNames`, `ui/code-merge.js`): `txtNumber` yerine `txtSayi` yazana sonraki adımın satırları da
+  `txtSayi` ile gelir. Eskiden dersin adıyla geliyor ve kod bozuluyordu.
+- **Kontrollerin kendi saati var** (`takeClock`, `ui/page-side.js`): sayaç, saat ve kronometre dersleri 65 saniyeyi beklemeden denenir. Yalnız
+  gizli kopyada; öğrencinin gördüğü sayfa gerçek saatle çalışır.
+- **Kontrol, işi yapılmadan yeşil olmaz.** “Zarlar ayrı atılıyor” gibi sözler, hiçbir şey atılmadan geçiyordu. Önceki adımdan kalan doğru
+  bir şey (“12 + 3, 15 ediyor”) yeşil başlar: bozulursa görülsün diye. Liste: `node tools/winpc-web.js lesson --green`.
+- **Yazı boyu ayarı:** pencereye göre (1440 px'ten büyük, 1900 px'ten daha büyük), normal, büyük, daha büyük; Cmd/Ctrl ile `+`, `-`, `0`.
+  Kodun geri alma geçmişi bozulmaz. Kitin CodeEditor bileşenine bunun için `setTextSize()` eklendi.
+- **Handbook 33 kelime, dört grup:** derslerde geçen her kelime var, her örnek kontrolde çalıştırılır.
+- **Resimler elle çizilmiş SVG** (XOX kareleri, saat, kronometre, güneş, ay); zarlar OzdenUI'nin örneğinden.
+
 ### Taslaktan ayrılanlar
 
 - Hata notu altındaki satırları aşağı itmez, üstlerini örter (editörün satırları arasına boşluk açılamıyor). İmleç örtülen satıra gelince
   not üste geçer.
 - Çözümün iki düğmesi satırın yanında değil, kod bölümünün altındaki şeritte.
 - Yazarken klavye “Sonraki adım” düğmesine atlamaz; Cmd/Ctrl + Enter ileri götürür.
-- “38 proje daha” satırı yok, çünkü listelenen on projeden yalnız biri hazır.
+- “38 proje daha” satırı yok, çünkü o projelerin dersi yok.
+- Ayarlar menüsünde dört yazı boyu satırı daha var; taslakta yalnız dil ve tema vardı.
 
 ## Açık sorular
 
-- Yazı boyu ayarı olsun mu? Kod 12 px; büyük ekranda yeni başlayana küçük gelebilir.
-- Sonraki ders hangisi olsun?
+- Pencere macOS'ta denensin mi? (`cd src-tauri && cargo run --features window-check`, sonra paket)
+- On projeden sonra ne gelsin: yeni dersler mi, dersi olmayan boş bir “Kendi projem” sayfası mı?
 
 ## Kontrol
 
-`node checks/lesson-check.js` her adımı gerçek çerçevede, ekransız Chrome'da çalıştırır: adımın açılış kodu geçmemeli, çözümü iki dilde
-geçmeli, sık yapılan 13 hata yakalanmalı, doğru olan 4 başka yazım geçmeli, 8 hatalı ya da bitmeyen kod satırıyla bildirilmeli.
+Şimdilik hepsi winpc'de (Buğra, 2026-12-24); Mac'te yalnız yazım ve derleme bakışı.
 
-`node checks/window-check.js` pencereyi Chrome'da baştan sona gezer: ilk satır, yazma, hata, bitmeyen döngü, ipucu, çözüm, sayı sürükleme,
-Handbook, büyük görünüm, bitirme, dosya, tema ve dil, projeler (`--size 1000x560`, `--pictures <klasör>`). Aynı adımlar
-(`checks/window-steps.js`) uygulamanın kendi penceresinde de koşar: Windows'ta `tools/winpc-check.sh`.
+`node tools/winpc-web.js` (yaklaşık 20 saniye) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) yan yana
+koşar. Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde geçmeli, sık yapılan 117 hata
+yakalanmalı, doğru olan 41 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 32 öğrenci sona varmalı, Handbook örnekleri çalışmalı
+(`checks/lessons/<ders>.js`). Pencere kontrolü baştan sona gezer: `checks/window-steps.js`.
 
-- 2026-12-24: ders kontrolü 123 durum, hepsi geçti. Pencere kontrolü Chrome'da 17 adım (1140 × 642 ve 1000 × 560), winpc'de WebView2
-  penceresinde 18 adım, hepsi geçti. macOS penceresi (WKWebView) derlendi, denenmedi.
+`node tools/winpc-web.js rings` dört ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
+WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
+
+- 2026-12-24: ders kontrolü 777 durum, pencere kontrolü 20 adım (iki boyda), WebView2 penceresinde 21 adım, odak kontrolü dört ekran: hepsi
+  geçti. macOS penceresi (WKWebView) derlendi, denenmedi.

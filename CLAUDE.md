@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with one lesson, dice; its design is the approved draft
+Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with ten lessons; its design is the approved draft
 `_designs/ozden-learn.htm` of OzdenUI: a change of the look goes there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's
 `CLAUDE.md` and `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
 
@@ -29,7 +29,9 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
 - `ui/page-side.js` (`OzdenLearn`, the one global name in that frame): runs the code, reports a mistake with its line, runs the checks.
 - `ui/loop-guard.js` (`LoopGuard.guard()`): puts a question into every loop, so one that never ends is stopped.
 - `ui/lessons/<key>/lesson.js` (`OzdenLessons.<key>`): the texts, checks, hints and solutions of a lesson; its pictures in `images/`.
-- `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`).
+  `lessons/projects.js`: the order of the projects. `lessons/lesson-parts.js` (`LessonParts`): what the lessons share (also in the frame).
+  `lessons/handbook/images/`: the pictures of the examples of the handbook.
+- `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`). `checks/lessons/<key>.js`: the trials of a lesson.
 
 ## Rules
 
@@ -37,9 +39,13 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
 - basic.js and the scripts of the frame are written into it, not loaded by an address: else a mistake has no line ("Script error.").
 - A guarded code keeps its lines: `LoopGuard` never adds or removes one.
 - A check looks at the running page (`look`), never at the text of the code or at a name. When it can, it answers `now`: what is seen.
+  It is not green before its work is done, except for a thing the step before has made (`lesson --green` lists what is green at the start).
+- The checks have a clock of their own (`look.wait(65)`, `look.setTime(10, 30)`): never wait for the real one. Only in the hidden copy.
 - A check over random numbers presses enough times that a right code practically never fails (`PRESSES`).
 - Every text is `{ en, tr }`. The words are for somebody who has never written code: a new word is explained where it is first used.
-- A new lesson brings its usual mistakes (`MISTAKES`) and other right ways (`OTHER_WAYS`) in `checks/lesson-check.js`.
+- A new lesson brings its usual mistakes, other right ways and learners with names of their own: `checks/lessons/<key>.js`. Its key goes into
+  `projects.js`, its `<script>` into index.html, its new words into the handbook.
+- A text size on a screen goes through `sized()` / `reading()` (`look.js`): it follows the setting and the window.
 - No network, no account, no telemetry. Never relax the rules of `page.rs` or the CSP of `tauri.conf.json` to silence an error: on Windows Tauri
   gives its key for the commands to every frame, and only `connect-src 'none'` keeps the code of a learner from them.
 - The code of the learner is never lost: a file that can not be read is not written over, a write is whole or not at all.
@@ -48,10 +54,14 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
 
 ## Verification
 
-- After a change in `ui/`: `node checks/lesson-check.js` and `node checks/window-check.js` (seconds, in Chrome) must say ALL PASS.
-- Every other test runs on winpc: `tools/winpc-check.sh` (the Rust tests, Clippy, the window check in WebView2) must end with
-  `WINPC CHECK: ALL PASS`. On the Mac only what macOS alone has, and ask Buğra first: `(cd src-tauri && cargo run --features window-check)`.
+- For Buğra every test runs on winpc, also the ones with Chrome; on the Mac only `node --check` and `cargo fmt`. The macOS window only
+  after Buğra says so: `(cd src-tauri && cargo run --features window-check)`.
+- After a change in `ui/`: `node tools/winpc-web.js` (20 s: the lessons in three parts, the window in two sizes) must end with
+  `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `kit`) are in its header. Without winpc: `node checks/lesson-check.js`
+  and `node checks/window-check.js`.
+- Before a commit of `src-tauri/`, and at the end of a larger job: `tools/winpc-check.sh` (the Rust tests, Clippy, the window check in WebView2)
+  must end with `WINPC CHECK: ALL PASS`.
 - The window check writes only into a folder of its own. Never start the installed app or `cargo tauri dev` as a check: it opens the real code of
   the person (`OZDEN_LEARN_CONFIG_DIR` names another folder).
 - To try the window in a browser: Live Server, `/__projects/ozden-learn/ui/index.html` (it keeps its progress in localStorage).
-- A new screen or button gets its step in `checks/window-steps.js`.
+- A new screen or button gets its step in `checks/window-steps.js`; a new screen also a line in `SCREENS` of `tools/winpc-web.js`.
