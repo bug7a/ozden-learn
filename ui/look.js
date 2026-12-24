@@ -107,6 +107,7 @@ function openWordAt(event, onWord) {
     if (plate) onWord(plate.dataset.word);
 }
 
+const SHORT_CODE = 16;          // letters: a code up to here stays on one line, as { }
 function sentenceHtml(value, opensWords) {
     const plate = "font-family:" + FONT.code + ";font-size:.9em;padding:1px 4px;border-radius:3px;background:" + colors.selected;
     // WHY a space that does not break: "50 px" and "5 + 2 = 7" are read as one thing
@@ -114,7 +115,7 @@ function sentenceHtml(value, opensWords) {
     return kept.replace(/`([^`]+)`/g, (whole, code) => {
         const entry = opensWords ? BookEntries.keyIn(code) : "";
         const link = entry ? ' data-word="' + entry + '" role="link" tabindex="0"' : "";
-        return "<span" + link + ' style="' + plate + (entry ? ";cursor:pointer;pointer-events:auto" : "") + '">' + code + "</span>";
+        return "<span" + link + ' style="' + plate + (entry ? ";cursor:pointer;pointer-events:auto" : "") + (code.length <= SHORT_CODE ? ";white-space:nowrap" : "") + '">' + code + "</span>";
     });
 }
 
