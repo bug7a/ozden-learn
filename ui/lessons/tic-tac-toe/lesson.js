@@ -24,8 +24,9 @@ OzdenLessons["tic-tac-toe"] = (function () {
     const isShown = look => squares(look).length > 0 && squares(look).every(square => square.isShown);
     const signName = sign => ({ x: "X", o: "O", empty: "" }[sign] ?? sign);
 
-    // The signs of the squares after each press: 0, 1, 2 and then 0 and 1 again, which are full
-    const ORDER = [0, 4, 8, 0, 4, 2];
+    // The squares that are pressed, and their signs after each press. WHY one full square before the empty one: two
+    // would use up two turns, and the sign that comes next would be right again
+    const ORDER = [0, 4, 8, 0, 2, 4];
     const play = look => look.once("play", () => {
         const word = () => look.labels()[0]?.text || "";
         const views = [{ signs: signs(look), word: word() }];
@@ -184,7 +185,7 @@ OzdenLessons["tic-tac-toe"] = (function () {
                 task: { en: "Let a square show X when it is pressed.", tr: "Basılan kare X göstersin." },
                 checks: [
                     { text: { en: "The square that is pressed shows X", tr: "Basılan kare X gösteriyor" }, test: look => ({ isDone: signsAt(look, 1)[0] === "x", now: signName(signsAt(look, 1)[0]) }) },
-                    { text: { en: "The other squares stay empty", tr: "Öbür kareler boş kalıyor" }, test: look => signsAt(look, 1).length > 1 && signsAt(look, 1).slice(1).every(sign => sign === "empty") },
+                    { text: { en: "The other squares stay empty", tr: "Öbür kareler boş kalıyor" }, test: look => signsAt(look, 1).length > 1 && signsAt(look, 1)[0] !== "empty" && signsAt(look, 1).slice(1).every(sign => sign === "empty") },
                 ],
                 hints: [
                     { en: "In the loop, under `load`: `square.on(\"click\", putSign);`", tr: "Döngüde, `load` satırının altında: `square.on(\"click\", putSign);`" },
@@ -227,11 +228,14 @@ OzdenLessons["tic-tac-toe"] = (function () {
                 ],
                 task: { en: "Let nothing happen when a full square is pressed.", tr: "Dolu kareye basınca hiçbir şey olmasın." },
                 checks: [
-                    { text: { en: "A full square keeps its sign", tr: "Dolu kare işaretini koruyor" }, test: look => ({ isDone: signsAt(look, 5)[0] === "x" && signsAt(look, 5)[4] === "o", now: signName(signsAt(look, 4)[0]) }) },
+                    { text: { en: "A full square keeps its sign", tr: "Dolu kare işaretini koruyor" }, test: look => ({ isDone: signsAt(look, 6)[0] === "x" && signsAt(look, 6)[4] === "o", now: signName(signsAt(look, 4)[0]) }) },
                     {
                         text: { en: "It does not use up the turn", tr: "Sıra da boşa gitmiyor" },
-                        // WHY o: x, o, x were put, then two presses on full squares
-                        test: look => ({ isDone: signsAt(look, 6)[2] === "o", now: signName(signsAt(look, 6)[2]) }),
+                        // The sign put after the press on a full square is not the one put before it
+                        test: look => {
+                            const [before, after] = [signsAt(look, 5)[ORDER[2]], signsAt(look, 5)[ORDER[4]]];
+                            return { isDone: after !== "empty" && after !== before, now: signName(after) };
+                        },
                     },
                 ],
                 hints: [

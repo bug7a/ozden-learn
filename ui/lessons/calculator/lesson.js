@@ -44,13 +44,13 @@ OzdenLessons.calculator = (function () {
     const multiplies = works("12 × 3 is 36", "12 × 3, 36 ediyor", [SUM, [7, 6]], (one, other) => one * other);
     const divides = works("12 ÷ 3 is 4", "12 ÷ 3, 4 ediyor", [SUM, [9, 2]], (one, other) => one / other);
 
-    const stands = {
+    const stands = count => ({
         text: { en: "The buttons are not one on the other", tr: "Düğmeler üst üste değil" },
         test: look => {
             const buttons = look.buttons();
-            return buttons.every((one, i) => buttons.slice(i + 1).every(other => isApart(one, other)));
+            return buttons.length >= count && buttons.every((one, i) => buttons.slice(i + 1).every(other => isApart(one, other)));
         },
-    };
+    });
     const countsButtons = (count, english, turkish) => ({ text: { en: english, tr: turkish }, test: look => look.buttons().length >= count });
 
     // *** THE CODE, part by part
@@ -152,7 +152,7 @@ OzdenLessons.calculator = (function () {
                     { en: "The button is 60 wide and stands at 50, so the next one can start at 120.", tr: "Düğme 60 genişliğinde ve 50'de duruyor; yani sonraki 120'de başlayabilir." },
                 ],
                 task: { en: "Make a second button that subtracts the second number from the first one.", tr: "Birinci sayıdan ikinciyi çıkaran ikinci düğmeyi yap." },
-                checks: [countsButtons(2, "The second button is on the page", "İkinci düğme sayfada"), stands, subtracts, adds],
+                checks: [countsButtons(2, "The second button is on the page", "İkinci düğme sayfada"), stands(2), subtracts, adds],
                 hints: [
                     { en: "In `start`: `btnSubtract` with `left: 120,` and `text: \"-\",`", tr: "`start` içinde: `left: 120,` ve `text: \"-\",` ile `btnSubtract`" },
                     { en: "Under `add`: `const subtract = function () { ... };` with `-` in the place of `+`", tr: "`add` altına: `const subtract = function () { ... };`, `+` yerine `-`" },
@@ -171,7 +171,7 @@ OzdenLessons.calculator = (function () {
                     { en: "It is the same work twice more: a button and a function for each.", tr: "Aynı iş iki kez daha: her birine bir düğme ve bir fonksiyon." },
                 ],
                 task: { en: "Make the buttons of the multiplication and of the division.", tr: "Çarpma ve bölme düğmelerini yap." },
-                checks: [countsButtons(4, "Four buttons are on the page", "Sayfada dört düğme var"), stands, multiplies, divides],
+                checks: [countsButtons(4, "Four buttons are on the page", "Sayfada dört düğme var"), stands(4), multiplies, divides],
                 hints: [
                     { en: "The places: `left: 190,` and `left: 260,`", tr: "Yerleri: `left: 190,` ve `left: 260,`" },
                     { en: "The functions: `multiply` and `divide`", tr: "Fonksiyonları: `multiply` ve `divide`" },

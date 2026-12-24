@@ -125,7 +125,7 @@ OzdenLessons.stopwatch = (function () {
                 ],
                 task: { en: "While it runs, add 1 to `seconds` every second and call `showTime`.", tr: "Çalıştığı sürece her saniye `seconds` değerine 1 ekle ve `showTime` fonksiyonunu çağır." },
                 checks: [
-                    { text: { en: "It waits for the button", tr: "Düğmeyi bekliyor" }, test: turnIs("waited", "second", 0) },
+                    { text: { en: "It waits for the button", tr: "Düğmeyi bekliyor" }, test: look => ({ ...turnIs("waited", "second", 0)(look), isDone: play(look).waited.second === 0 && play(look).ran.second > 0 }) },
                     { text: { en: "The hand is at 30° after 5 seconds", tr: "5 saniye sonra kol 30°'de" }, test: turnIs("ran", "second", RUN * 6) },
                     {
                         text: { en: "It stands still when it is stopped", tr: "Durdurunca olduğu yerde kalıyor" },

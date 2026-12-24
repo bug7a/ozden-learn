@@ -13,7 +13,7 @@ module.exports = {
         { step: "switch", what: "it is never turned around", from: "    isRunning = !isRunning;\n", to: "", fails: [0, 1], now: "Başlat" },
         { step: "switch", what: "it only goes on", from: "isRunning = !isRunning;", to: "isRunning = true;", fails: [1] },
         { step: "seconds", what: "it does not ask", from: /    if \(isRunning\) \{\n(        seconds[\s\S]*?)    \}/, to: (whole, lines) => lines, fails: [0, 1, 2], now: "18°" },
-        { step: "seconds", what: "nothing is drawn", from: "        showTime();\n", to: "", fails: [1, 2], now: "0°" },
+        { step: "seconds", what: "nothing is drawn", from: "        showTime();\n", to: "", fails: [0, 1, 2], now: "0°" },
         { step: "minutes", what: "the seconds turn it", from: "minutes * 6", to: "seconds * 6", fails: [0, 1, 2], now: "30°" },
         { step: "minutes", what: "an hour is a turn of sixty seconds", from: "seconds / 60", to: "seconds / 30", fails: [1, 2], now: "12°" },
         { step: "text", what: "one digit", from: "basic.twoDigitFormat(seconds % 60)", to: "seconds % 60", fails: [2, 3], now: "0:5" },

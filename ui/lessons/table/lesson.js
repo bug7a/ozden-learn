@@ -182,7 +182,10 @@ OzdenLessons.table = (function () {
                     },
                     {
                         text: { en: "They go from 1 to 10", tr: "1'den 10'a gidiyor" },
-                        test: look => linesOf(tableOf(look, 7)).every((line, i) => line.slice(0, 2).includes(i + 1) && speaksOf(line, 7)),
+                        test: look => {
+                            const lines = linesOf(tableOf(look, 7));
+                            return lines.length >= LINE_COUNT && lines.every((line, i) => line.slice(0, 2).includes(i + 1) && speaksOf(line, 7));
+                        },
                     },
                     {
                         text: { en: "Every result is right", tr: "Her sonuç doğru" },

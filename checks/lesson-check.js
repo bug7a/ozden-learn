@@ -16,6 +16,8 @@
 //
 //     node checks/lesson-check.js            ends with LESSON CHECK: ALL PASS, or exit code 1
 //     --part 1/3                             every third case, from the first one: three runs side by side do all of them
+//     --green                                says which checks pass before anything is written: right for what the step
+//                                            before has made ("12 + 3 is 15"), wrong for a check that looks at nothing yet
 //     --only hello,table                     only these lessons (the examples of the handbook and the stops: not)
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
@@ -163,6 +165,12 @@ function stopFault(stop, stopped) {
     return "";
 }
 
+function sayGreen({ name, lesson, stepIndex }, messages, facts) {
+    if (!name.endsWith("tr · as it opens")) return;
+    const { results } = messages.find(message => message.ozdenLearn === "checked");
+    results.forEach((result, index) => { if (result.isDone) console.log("green  " + name + ": " + facts.lessons[lesson].steps[stepIndex].checkTexts[index]); });
+}
+
 // *** IN THE WINDOW
 const { PROJECTS } = uiScripts(["lessons/projects.js"], ["PROJECTS"]);
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : [];
@@ -175,7 +183,7 @@ function readFacts() {
     const languages = { en: (english, turkish) => english, tr: (english, turkish) => turkish };
     const inBoth = make => Object.fromEntries(Object.entries(languages).map(([name, say]) => [name, make(say)]));
     const lessons = Object.fromEntries(Object.values(OzdenLessons).map(lesson => [lesson.key, {
-        steps: lesson.steps.map(step => ({ key: step.key, checkCount: step.checks.length, opening: inBoth(step.opening), solution: inBoth(step.solution) })),
+        steps: lesson.steps.map(step => ({ key: step.key, checkCount: step.checks.length, checkTexts: step.checks.map(check => check.text.tr), opening: inBoth(step.opening), solution: inBoth(step.solution) })),
     }]));
     return { lessons, examples: BookEntries.keys().map(word => ({ word, code: BookEntries.pageOf(word) })) };
 }
@@ -237,7 +245,9 @@ async function main() {
             const work = async () => {
                 while (waiting.length && silentCount < MOST_SILENT) {
                     const testCase = waiting.shift();
-                    const fault = faultOf(testCase, await page.evaluate(runCase, testCase, LONGEST_CASE));
+                    const messages = await page.evaluate(runCase, testCase, LONGEST_CASE);
+                    const fault = faultOf(testCase, messages);
+                    if (testCase.expect === "open" && !fault && process.argv.includes("--green")) sayGreen(testCase, messages, facts);
                     if (fault) faults.push(testCase.name + ": " + fault);
                     if (fault === NO_ANSWER) silentCount++;
                 }

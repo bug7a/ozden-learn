@@ -16,7 +16,7 @@ module.exports = {
         { step: "label", what: "a wrong line", from: "1 x 8 = 8", to: "1 x 8 = 9", fails: [2], now: "1 x 8 = 9" },
         { step: "one-line", what: "the same line for every number", from: /lblTable\.text = .*/, to: 'lblTable.text = "1 x 8 = 8";', fails: [0, 1], now: "1 x 8 = 8" },
         { step: "one-line", what: "the result is not written", from: ' + " = " + result', to: "", fails: [0, 1], now: "1 x 5" },
-        { step: "ten-lines", what: "up to 9", from: "i <= 10", to: "i < 10", fails: [0, 3], now: "9" },
+        { step: "ten-lines", what: "up to 9", from: "i <= 10", to: "i < 10", fails: [0, 1, 3], now: "9" },
         { step: "ten-lines", what: "from 0", from: "i = 1", to: "i = 0", fails: [0, 1, 3], now: "11" },
         { step: "ten-lines", what: "only the last line stays", from: "lblTable.text = lblTable.text + i", to: "lblTable.text = i", fails: [0, 1, 3], now: "1" },
         { step: "ten-lines", what: "the old table stays", from: 'lblTable.text = "";', to: 'if (lblTable.text === "1 x 8 = 8") lblTable.text = "";', fails: [3], now: "20" },

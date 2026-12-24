@@ -248,8 +248,9 @@ OzdenLessons.dice = (function () {
                     {
                         text: { en: "Every number has a picture", tr: "Her sayının bir resmi var" },
                         test: look => {
-                            const answer = onlyDieNumbers([...facesOf(look, 0), ...facesOf(look, 1)]);
-                            return answer.now ? { ...answer, now: "dice" + answer.now + ".png" } : answer;
+                            const faces = [...facesOf(look, 0), ...facesOf(look, 1)];
+                            const { isDone, now } = onlyDieNumbers(faces);
+                            return { isDone: isDone && countOf(faces) === 6, now: now ? "dice" + now + ".png" : "" };
                         },
                     },
                     { text: { en: "The first die changes", tr: "Birinci zar değişiyor" }, test: look => countOf(facesOf(look, 0)) >= 6 },
@@ -257,8 +258,8 @@ OzdenLessons.dice = (function () {
                     {
                         text: { en: "The dice are rolled apart", tr: "Zarlar ayrı ayrı atılıyor" },
                         test: look => {
-                            const second = facesOf(look, 1);
-                            return facesOf(look, 0).some((face, i) => face !== second[i]);
+                            const [first, second] = [facesOf(look, 0), facesOf(look, 1)];
+                            return countOf(first) > 1 && countOf(second) > 1 && first.some((face, i) => face !== second[i]);
                         },
                     },
                 ],
@@ -285,7 +286,7 @@ OzdenLessons.dice = (function () {
                         test: look => {
                             const all = [...turnsOf(look, 0), ...turnsOf(look, 1)];
                             const wrong = all.find(turn => turn < 0 || turn > MOST_TURN);
-                            return { isDone: all.length > 0 && wrong === undefined, now: wrong === undefined ? "" : String(wrong) };
+                            return { isDone: all.some(Boolean) && wrong === undefined, now: wrong === undefined ? "" : String(wrong) };
                         },
                     },
                 ],
