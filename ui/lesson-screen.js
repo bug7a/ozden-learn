@@ -122,7 +122,7 @@ function drawLessonScreen(root, key) {
 
     function runNow() {
         cancelRun?.();
-        if (example) runner.run({ code: BookEntries.pageOf(example), stepIndex: step, isChecked: false });
+        if (example) runner.run({ code: BookEntries.pageOf(example), stepIndex: step, folder: "handbook", isChecked: false });
         else runner.run({ code, stepIndex: step, isChecked: step < ownStep });
     }
 

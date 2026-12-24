@@ -26,11 +26,12 @@ var LessonParts = (function () {
         indent + "});",
     ];
 
-    // names: the variables at the top; one with a first value: "count = 0". functions: [{ about, name, params, lines }],
-    // or its lines alone (a place where the learner writes the whole of it)
-    function program(say, { names = [], start, functions = [] }) {
-        const lines = names.map(name => /^(let|const) /.test(name) || !name ? name : "let " + name + ";");
+    // names: the variables at the top; one with a first value: "let count = 0;". data: the lines of a list under them.
+    // functions: [{ about, name, params, lines }], or its lines alone (a place where the learner writes the whole of it)
+    function program(say, { names = [], data = [], start, functions = [] }) {
+        const lines = names.map(name => name.startsWith("let ") ? name : "let " + name + ";");
         if (names.length) lines.push("");
+        if (data.length) lines.push(...data, "");
         lines.push(...functionLines("start", "", start));
         for (const part of functions) {
             if (Array.isArray(part)) lines.push(...part);

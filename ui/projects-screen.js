@@ -15,7 +15,7 @@ const PROJECT_STEPS_WIDTH = 226;
 
 function drawProjectsScreen(root) {
     const kept = Progress.get("openProject");
-    let chosen = Object.hasOwn(OzdenLessons, kept) ? kept : lessonKeys()[0];
+    let chosen = Object.hasOwn(OzdenLessons, kept) ? kept : PROJECTS[0];
     let preview = null;
 
     // BOX: The list
@@ -25,9 +25,9 @@ function drawProjectsScreen(root) {
         endBox();
         ItemList({
             styleName, left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + HEAD_HEIGHT + "px)", ariaLabel: tx("Projects"),
-            items: PROJECTS.map((project, index) => ({ ...project, index, text: textOf(project.name), enabled: OzdenLessons[project.key] ? 1 : 0 })),
+            items: PROJECTS.map((key, index) => ({ key, index, text: textOf(OzdenLessons[key].name) })),
             selectedKeys: [chosen], createItemView: drawProjectRow,
-            style: { box: { border: 0, padding: 10 }, row: { height: 48, padding: [8, 0] }, check: { visible: 0 }, disabled: { opacity: 1 },
+            style: { box: { border: 0, padding: 10 }, row: { height: 48, padding: [8, 0] }, check: { visible: 0 },
                 selected: { borderColor: "transparent", color: colors.selected } },
             onChange: (self, [item]) => {
                 if (!item) return;
@@ -93,14 +93,13 @@ function drawProjectsScreen(root) {
 
 function drawProjectRow(item) {
     const lesson = OzdenLessons[item.key];
-    const progress = lesson && Progress.projectOf(item.key);
+    const progress = Progress.projectOf(item.key);
     word(String(item.index + 1), { width: 22, textAlign: "right", fontFamily: FONT.code, fontSize: 12, textColor: colors.soft });
     VGroup({ width: "100%", height: "auto", align: "left top", gap: 0, shrink: 1, css: { marginLeft: "6px", minWidth: "0" } });
-        Label({ width: "100%", height: "auto", plainText: item.text, fontSize: 14, lineHeight: "20px", fontFamily: FONT.normal, textColor: lesson ? colors.text : colors.soft, ellipsis: 1 });
-        Label({ width: "100%", height: "auto", plainText: textOf(item.learns), fontSize: 12, lineHeight: "16px", textColor: colors.soft, ellipsis: 1 });
+        Label({ width: "100%", height: "auto", plainText: item.text, fontSize: 14, lineHeight: "20px", fontFamily: FONT.normal, textColor: colors.text, ellipsis: 1 });
+        Label({ width: "100%", height: "auto", plainText: textOf(lesson.learns), fontSize: 12, lineHeight: "16px", textColor: colors.soft, ellipsis: 1 });
     endGroup();
-    if (!lesson) word(tx("Soon"), { fontSize: 12, textColor: colors.soft });
-    else if (progress && progress.done >= lesson.steps.length) sign("check", colors.green, 16);
+    if (progress && progress.done >= lesson.steps.length) sign("check", colors.green, 16);
     else if (progress) word(progress.done + " / " + lesson.steps.length, { fontSize: 13 });
 }
 

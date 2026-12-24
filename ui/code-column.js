@@ -12,7 +12,7 @@
 const CODE_LANGUAGE = "basicjs";
 CodeEditor.languages[CODE_LANGUAGE] = {
     ...CodeEditor.languages.javascript,
-    builtins: ["page", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println"],
+    builtins: ["page", "basic", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println"],
 };
 const WRITE_HERE = /: (?:write it here|buraya yaz)$/;       // the end of the comment over the place of a step
 const CODE_TEXT = { size: 12, line: 19, number: 11 };

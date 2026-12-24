@@ -269,7 +269,10 @@ const OzdenLearn = (function () {
     }
 
     const buttons = () => objectsOf("button").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim() }));
-    const labels = () => objectsOf("label").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim(), fontSize: item.object.fontSize }));
+    // put(): another text, so an old answer is not taken for a new one
+    const labels = () => objectsOf("label").map(item => ({
+        ...factsOf(item), text: item.object.elem.innerText.trim(), fontSize: item.object.fontSize, put: value => { item.object.text = value; },
+    }));
     const boxes = () => objectsOf("box").map(factsOf);
 
     function icons() {
