@@ -247,15 +247,20 @@ function drawCodeColumn({ code, on }) {
         return box;
     }
 
-    // WHY it moves over its line: the note covers the lines under it, and the person may be writing in one of them
+    // Under its line; over it when the person may be writing in a line it covers, or when the code ends before it does
+    // (WHY: the view scrolls to the last line and no further, so the rest of the note could never be seen)
     function placeNote() {
         if (!note) return;
         const place = editor.getPlaceOf(note.line);
         const { height } = note.box;
-        const lastCovered = note.line + Math.ceil((height + 6) / place.height);
-        const isCovered = editor.cursorLine > note.line && editor.cursorLine <= lastCovered;
+        const coveredLines = Math.ceil((height + 6) / place.height);
+        const below = place.top + place.height + 4;
         const above = place.top - height - 4;
-        note.box.top = isCovered && above >= 0 ? above : place.top + place.height + 4;
+        const isCursorIn = (first, last) => editor.cursorLine >= first && editor.cursorLine <= last;
+        const isOnCursor = isCursorIn(note.line + 1, note.line + coveredLines);
+        const isCut = below + height > editor.textareaElem.scrollHeight - editor.style.text.paddingY;
+        const isAboveFree = above >= 0 && !isCursorIn(note.line - coveredLines, note.line - 1);
+        note.box.top = (isOnCursor || isCut) && isAboveFree ? above : below;
     }
 
     // *** A NEW PIECE

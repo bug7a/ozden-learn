@@ -188,6 +188,11 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 4. Taslaktaki dosyalar denenir, notu yazılır, sürüm yayınlanır.
 5. Site: dosya boyutları (`SITE_CONFIG.downloads`) ve `../webpage-ozden-learn/readme.md`, “Yayındaki siteyi yenilemek”.
 
+## Yayından sonra düzelenler (sonraki sürüme girecekler)
+
+- 2026-12-24: Kod pencereden uzunsa ve hata son satırındaysa açıklaması pencerenin altında kalıyordu, kaydırınca da çıkmıyordu. Altında yer
+  yoksa artık satırın üstünde durur (`placeNote`, `code-column.js`). Kontrolü `window-steps.js` içinde.
+
 ## Açık sorular
 
 Şimdilik yok.

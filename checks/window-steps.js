@@ -572,6 +572,17 @@ const WindowSteps = (function () {
             await untilText("The code stopped at line " + (line + 1));
             await undoUntil(() => textsSeen().includes("On the page"), "the list again");
         },
+        async "a mistake in the last line of a long code is told where it can be seen"() {
+            const lines = code().split("\n");
+            lesson().codeColumn.placeCaret(lines.length, lines.at(-1).length + 1);
+            await write("\n".repeat(60) + "pge();");
+            await untilText("The code stopped at line " + (lines.length + 60));
+            editor().scrollToLine(editor().cursorLine);
+            const note = document.querySelector('[role="alert"]').getBoundingClientRect();
+            const view = editor().textareaElem.getBoundingClientRect();
+            expect(note.top >= view.top && note.bottom <= view.bottom, "the note is cut: " + Math.round(note.bottom) + " of " + Math.round(view.bottom));
+            await undoUntil(() => textsSeen().includes("On the page"), "the list again");
+        },
         async "the handbook stands in the place of the pieces"() {
             const line = code().split("\n").findIndex(text => text.includes("Button({"));
             lesson().codeColumn.placeCaret(line + 1, code().split("\n")[line].indexOf("Button") + 2);
