@@ -33,7 +33,8 @@ const Progress = (function () {
             return null;
         });
         kept = readKept(text);
-        Backend.onClose(async () => { if (timer) await saveNow(); });
+        // WHY also when nothing waits: the last write may be on its way, or have failed
+        Backend.onClose(saveNow);
     }
 
     // WHY each part by itself: a strange value must not take the code of the learner with it

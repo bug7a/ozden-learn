@@ -109,6 +109,75 @@ const STEPS = {
         const isLeft = await page.evaluate(() => [{ ctrlKey: true }, { metaKey: true }].map(more => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "s", bubbles: true, cancelable: true, ...more }))));
         expect(!isLeft.includes(true), "the browser gets the key");
     },
+    async "a press in a field or on a tab of a title bar does not move the window"({ open }) {
+        const page = await open();
+        // (what the desktop app does for them)
+        await page.evaluate(() => {
+            window.asked = [];
+            Object.assign(Backend, { dragTitle: () => asked.push("a drag"), windowControl: name => asked.push(name) });
+            openProject(Progress.ownKey(Progress.addOwn({ name: "A page with a long name", code: "" })));
+        });
+        const middleOf = selector => page.evaluate(selector => {
+            const { left, top, width, height } = [...document.querySelectorAll(selector)].at(-1).getBoundingClientRect();
+            return [left + width / 2, top + height / 2];
+        }, selector);
+        const asked = () => page.evaluate(() => asked.splice(0).join());
+        const drag = async ([x, y]) => {
+            await page.mouse.move(x, y);
+            await page.mouse.down();
+            await page.mouse.move(x - 30, y, { steps: 5 });
+            await page.mouse.up();
+        };
+        await page.evaluate(() => document.querySelector('[aria-label="A page with a long name, Adını değiştir"]').click());
+        await page.waitForSelector('input[aria-label="Adı"]', { timeout: LONGEST_WAIT });
+        await drag(await middleOf('input[aria-label="Adı"]'));
+        await page.mouse.click(...await middleOf('input[aria-label="Adı"]'), { count: 2 });
+        const inField = await asked();
+        expect(!inField, "the field of the name asks for: " + inField);
+        await page.evaluate(() => closeLesson());
+        await page.mouse.click(...await middleOf('[role="tab"]'), { count: 2 });
+        const onTab = await asked();
+        expect(!onTab, "a tab asks for: " + onTab);
+        await drag([560, 22]);
+        expect(await asked() === "a drag", "the free part of a title bar does not move the window");
+    },
+    async "a file of the app that does not come is said, and comes when it is asked again"({ open }) {
+        const page = await open();
+        await page.evaluate(() => {
+            const fetchNow = window.fetch;
+            window.isOffline = true;
+            window.fetch = file => isOffline && String(file).includes("snake") ? Promise.reject(new TypeError("Failed to fetch")) : fetchNow(file);
+            openProject("snake");
+        });
+        await seen(page, "İnternet bağlantına bak");
+        await page.evaluate(() => {
+            isOffline = false;
+            [...document.querySelectorAll("button, [role=button]")].find(elem => elem.innerText.trim() === "Yeniden çalıştır").click();
+        });
+        await page.waitForFunction(() => !document.body.innerText.includes("İnternet bağlantına bak") && [...document.querySelectorAll("iframe")].some(frame => frame.style.opacity === "1"), WAIT).catch(() => { throw new Error("the page does not come after it"); });
+    },
+    async "a kept step the lesson has not is no blank window"({ open }) {
+        const page = await open();
+        await page.evaluate(async () => {
+            Progress.setProject("table", { step: 40, done: 40, hints: 0, code: "// mine" });
+            Progress.set({ openProject: "table" });
+            await Progress.saveNow();
+        });
+        const again = await open();
+        expect(await again.evaluate(() => app.root.lesson?.codeColumn.editor.getValue()) === "// mine", "the lesson does not open");
+        await again.evaluate(async () => {
+            Progress.set({ openProject: "dice" });
+            await Progress.saveNow();
+        });
+    },
+    async "a narrow window shows the whole app, smaller"({ open }) {
+        const page = await open("", { width: 700, height: 700 });
+        const codeWidth = () => page.evaluate(() => app.root.lesson.codeColumn.width);
+        expect(await codeWidth() > 280, "the code has " + await codeWidth() + " px");
+        await page.setViewport({ width: 1140, height: 642 });
+        await page.waitForFunction(() => window.page.zoom === 1 && window.page.width === 1140, WAIT).catch(() => { throw new Error("it stays small in a wide window"); });
+        expect(await codeWidth() > 400, "the code has only " + await codeWidth() + " px in a wide window");
+    },
     async "all the work comes as a file"({ open }) {
         const page = await open();
         const { name, text } = await page.evaluate(async () => {
@@ -134,8 +203,8 @@ const STEPS = {
     async "a tablet that is held upright shows the whole window, smaller"({ open }) {
         if (browserName !== "chrome") return;       // the others have no such screen to try
         const page = await open("", UPRIGHT_TABLET);
-        const width = await page.evaluate(() => window.innerWidth);
-        expect(width === 900, "the page is " + width + " px wide");
+        const [width, zoom] = await page.evaluate(() => [window.innerWidth, window.page.zoom]);
+        expect(width === 900 && zoom === 1, "the page is " + width + " px wide, its zoom " + zoom);
     },
     async "the website opens the app, and a card its lesson"({ open, openSite }) {
         if (!PUBLISHED && !PAGE.includes("webpage-ozden-learn")) return;

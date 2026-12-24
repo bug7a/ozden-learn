@@ -311,6 +311,44 @@ const WindowSteps = (function () {
                 await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
             }
         },
+        async "a mistake is told in the right words, also of a name with Turkish letters"() {
+            const MISTAKES = [
+                ["let yılan; yılam();", "`yılam` adında bir şey yok. `yılan` olabilir mi?"],
+                ["let düğme = Box(0, 0, 9, 9); düğme.yanlış();", "`düğme.yanlış` ( ) ile çağrılabilen bir şey değil."],
+                ["let sayı; let sayı;", "`sayı` adı iki kez verilmiş."],
+                ["const renk = 1; renk = 2;", "`const` ilk değerini korur."],
+                ["let kutu; kutu.left = 5;", "Bu satırda kullanılan bir şey henüz yok."],
+            ];
+            for (const [wrong, words] of MISTAKES) {
+                await write(wrong);
+                await untilText(words.replace(/`/g, ""));
+                await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
+            }
+        },
+        async "a line outside of start is told where it belongs"() {
+            const before = code();
+            lesson().codeColumn.change('page.color = "red";\n' + before);
+            await untilText("Kod 1. satırda durdu");
+            expect(textsSeen().includes("start içine"), "it does not say where the line belongs");
+            await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with the line");
+        },
+        async "the note of a mistake does not come while the person writes on"() {
+            const before = code();
+            await write("pge");
+            await until(() => messages.some(message => message.ozdenLearn === "error"), "the mistake");
+            await sleep(600);
+            await write("x");
+            const began = Date.now();
+            while (Date.now() - began < 700) {
+                expect(!textsSeen().includes("satırda durdu"), "the note came " + (Date.now() - began) + " ms after the last letter");
+                await sleep(20);
+            }
+            // (one step of the undo, or two when the letters came slowly)
+            await until(() => {
+                if (code() !== before) press(tx("Undo"));
+                return code() === before;
+            }, "the code without the word");
+        },
         async "a loop that never ends is stopped"({ picture }) {
             await write("let i = 0; while (i < 3) { }");
             await untilText("satırda durduruldu");
@@ -411,6 +449,8 @@ const WindowSteps = (function () {
             const html = await PageFile.htmlOf(PageFile.ofLesson(OzdenLessons.dice, code()));
             expect(!/(?:src|href)="(?!data:)/.test(html.replace(/<script>[\s\S]*?<\/script>/g, "")), "it loads a file");
             expect(html.includes("data:image/png;base64,") && html.includes("rollTheDice"), "the pictures or the code are missing");
+            const withTags = await PageFile.htmlOf({ name: "Tags", code: 'const tags = "</script></SCRIPT><!--";', pictures: {} });
+            expect(new DOMParser().parseFromString(withTags, "text/html").body.textContent.trim() === "", "a closing tag in a text of the code ends the script");
             if (!Backend.isDesktop) return;
             press("Dosya olarak kaydet");
             await untilText("Kaydedildi: zar.htm");
@@ -426,6 +466,22 @@ const WindowSteps = (function () {
             await until(() => hasButton("Projeyi aç"), "the dice again");
             press("Projeyi aç");
             await untilText("Zar bitti");
+        },
+        async "the theme of the system comes back after a theme of one's own"() {
+            const choose = async (name, isSo) => {
+                press("Ayarlar");
+                press(name);
+                await until(() => isSo() && app.root.lesson, name);
+                await sleep(1200);      // WHY no saveNow(): the window of the desktop app must not take the theme of the kept file, which is older
+            };
+            const looks = [];
+            for (const [name, look] of [["Koyu", "minimalDark"], ["Açık", "minimal"]]) {
+                await choose(name, () => styleName === look);
+                await choose("Sistem gibi", () => Progress.get("theme") === "system");
+                looks.push(styleName);
+            }
+            expect(looks[0] === looks[1], "after dark: " + looks[0] + ", after light: " + looks[1]);
+            await choose("Açık", () => styleName === "minimal");
         },
         async "another theme and another language keep the code"({ picture }) {
             const before = code();

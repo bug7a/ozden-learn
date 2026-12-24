@@ -192,6 +192,19 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 
 - 2026-12-24: Kod pencereden uzunsa ve hata son satırındaysa açıklaması pencerenin altında kalıyordu, kaydırınca da çıkmıyordu. Altında yer
   yoksa artık satırın üstünde durur (`placeNote`, `code-column.js`). Kontrolü `window-steps.js` içinde.
+- 2026-12-25, hata taraması (her birinin adımı `window-steps.js` ya da `web-check.js` içinde):
+  - Türkçe harfli adların hatası yanlış anlatılıyordu ("`yılam`" yerine "`lam` adında bir şey yok"); Firefox'un hata sözleri hiç tanınmıyordu,
+    o Türkçe harfleri `\u0131` diye de yazıyor (`mistakes.js`, `page-side.js`).
+  - `start` dışına yazılan `page` satırına "`page` adında bir şey yok. `page` olabilir mi?" deniyordu; artık satırın yeri söylenir.
+  - Hata notu, kişi yazmayı sürdürürken eski harfin süresiyle çıkabiliyordu (`workplace.js`).
+  - Windows'ta "Açık"tan "Sistem gibi"ye dönünce uygulama koyu sistemde de açık kalıyordu (tersi de): pencere temayı yarım saniye eski olan
+    kayıttan okuyordu, artık sayfa söyler (`frame.rs`).
+  - Windows ve Linux'ta proje adını fareyle seçmek pencereyi sürüklüyor, ada ya da sekmeye çift tıklamak onu büyütüyordu (`dragsWindow`).
+  - Tarayıcıda yarım ekranlık pencerede koda 100 - 150 px kalıyordu: 900 px'ten dar pencerede bütün sayfa küçülür (`fitNarrowWindow`).
+  - Tarayıcıda dersin bir dosyası gelmezse sonuç boş kalıyor, "Yeniden çalıştır" da işe yaramıyordu: artık söylenir ve yeniden istenir.
+  - Kayıttaki adım dersin adımlarından büyükse (ders kısalırsa) pencere hep boş açılırdı.
+  - Pencere kapanırken yolda olan ya da yapılamamış son kayıt beklenmiyordu.
+  - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
 
 ## Açık sorular
 

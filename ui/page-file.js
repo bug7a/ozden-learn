@@ -36,7 +36,7 @@ const PageFile = (function () {
     }
 
     // WHY: a closing tag in the text of a script would end it
-    const inScript = text => text.split("<\/script").join("<\\/script").split("<!--").join("<\\!--");
+    const inScript = text => text.replace(/<\/(script)/gi, "<\\/$1").split("<!--").join("<\\!--");
 
     async function textAt(file) {
         const answer = await fetch(file);

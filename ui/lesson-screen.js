@@ -16,7 +16,8 @@ function drawLessonScreen(root, key) {
     const say = inLanguage;
     const ownStep = lesson.steps.length;
     const saved = Progress.projectOf(key) || { step: 0, done: 0, code: lesson.steps[0].opening(say), hints: 0 };
-    let { step, done, hints } = saved;
+    let { done, hints } = saved;
+    let step = basic.clamp(saved.step, 0, ownStep);     // WHY: a lesson may have had more steps when it was kept
     let opened = step;          // the step whose text is open: one that is done can be read again
     let results = [];
     let cancelDragCheck = null;

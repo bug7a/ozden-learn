@@ -12,7 +12,7 @@
 // projects: the projects screen: which list is open ("lessons" or "own") and which of the own projects is chosen in it
 // isInOtherTab: the work goes on in another tab of the browser, this one only says so
 const app = { root: null, menu: null, note: null, version: "", projects: { list: "lessons", own: "" }, isInOtherTab: false };
-const LEAST_WIDTH = 900;        // px: a smaller screen (a tablet held upright) shows the page of this width, made smaller
+const LEAST_WIDTH = 900;        // px: a smaller screen (a tablet held upright) or window shows the page of this width, made smaller
 const NOTE_TIME = 6000;         // ms
 
 const start = async function () {
@@ -31,6 +31,8 @@ const start = async function () {
 // *** IN A BROWSER
 function startInBrowser() {
     if (screen.width < LEAST_WIDTH) document.querySelector('meta[name="viewport"]').content = "width=" + LEAST_WIDTH;
+    fitNarrowWindow();
+    page.onResize(fitNarrowWindow);
     readAddress();
     Backend.onOtherTab(() => {
         Progress.stop();
@@ -39,6 +41,11 @@ function startInBrowser() {
     });
     // WHY: the hand of a person who writes knows these keys, and the browser would save the page of the app
     window.addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") event.preventDefault(); });
+}
+
+// WHY: a window on one half of the screen has no room for three columns
+function fitNarrowWindow() {
+    page.zoom = Math.min(1, document.documentElement.clientWidth / LEAST_WIDTH);
 }
 
 // The website opens the app in the language it is read in, and at a project: ?lang=tr&project=dice
