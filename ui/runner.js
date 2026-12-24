@@ -1,0 +1,111 @@
+// Bismillah
+// runner.js · Ozden Learn v0.1
+// Started Date: December 2026
+// Webpage: https://bug7a.github.io/
+// Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+// Licensed under the Apache License, Version 2.0
+// SPDX-License-Identifier: Apache-2.0
+
+"use strict";
+
+// Runs the code of the learner. The page that is seen changes only when the new one is ready, so nothing blinks while a
+// person types, and after a mistake the page stays as it last ran. A second, hidden copy is looked at by the checks.
+// WHY a copy: a check presses the buttons of the page many times; the page of the learner must not play by itself.
+const Runner = (function () {
+
+    const FILES = { script: document.querySelector('script[src*="basic/basic"]').getAttribute("src"), style: document.querySelector('link[href*="basic/basic"]').getAttribute("href") };
+
+    // stage: the box the page is seen in. on: { shown(), stopped(message), checked(results), over(object) }
+    function create({ stage, lessonKey, on }) {
+        let shown = null;
+        let coming = null;
+        let checking = null;
+        let ticket = 0;
+        const answers = new Map();
+        // BOX: The hidden copy. WHY not visible: 0: a page that is not laid out has no sizes to look at
+        const hiddenBox = createIn(page, () => Box({ left: 0, top: 0, width: 1, height: 1, opacity: 0, zIndex: -1, aria: { hidden: true } }));
+
+        function openPage(mode, { code, stepIndex, container }, onMessage) {
+            return LearnerPage.open({ mode, lessonKey, stepIndex, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
+        }
+
+        // code: what runs. checkedCode: what the checks look at, the same unless an example is shown (then none)
+        function run({ code, stepIndex, isChecked = true }) {
+            coming?.close();
+            checking?.close();
+            checking = null;
+            const next = openPage("show", { code, stepIndex, container: stage.elem }, message => {
+                if (next === coming) onComing(message, () => { if (isChecked) check({ code, stepIndex }); });
+                else if (next === shown) onShown(message);
+            });
+            Object.assign(next.frame.style, { position: "absolute", left: "0", top: "0", opacity: "0", pointerEvents: "none" });
+            next.frame.setAttribute("title", tx("The page of your code"));
+            next.frame.tabIndex = -1;
+            coming = next;
+        }
+
+        function onComing(message, whenShown) {
+            if (message.ozdenLearn === "ran") {
+                shown?.close();
+                shown = coming;
+                coming = null;
+                Object.assign(shown.frame.style, { opacity: "1", pointerEvents: "auto" });
+                on.shown();
+                whenShown();
+                return;
+            }
+            if (!isStop(message)) return;
+            coming.close();
+            coming = null;
+            on.stopped(message);
+        }
+
+        function onShown(message) {
+            if (message.ozdenLearn === "over") on.over(message.object);
+            if (message.ozdenLearn === "measured") {
+                answers.get(message.ticket)?.(message.object);
+                answers.delete(message.ticket);
+            }
+            if (isStop(message)) on.stopped(message);
+        }
+
+        const isStop = message => ["error", "loop", "broken"].includes(message.ozdenLearn);
+
+        function check({ code, stepIndex }) {
+            checking?.close();
+            const copy = openPage("check", { code, stepIndex, container: hiddenBox.elem }, message => {
+                if (copy !== checking) return;
+                if (isStop(message)) on.stopped(message);
+                else if (message.ozdenLearn === "checked" && message.results.length) on.checked(message.results);
+                else return;
+                checking.close();
+                checking = null;
+            });
+            checking = copy;
+        }
+
+        // Where the object made at these lines of the code is now, or null. set: { prop, value }: a new value first
+        function measure({ first, last, set }) {
+            return new Promise(answer => {
+                if (!shown) {
+                    answer(null);
+                    return;
+                }
+                answers.set(++ticket, answer);
+                shown.ask({ ozdenLearnAsks: "measure", ticket, first, last, set });
+            });
+        }
+
+        function close() {
+            [shown, coming, checking].forEach(opened => opened?.close());
+            shown = coming = checking = null;
+            answers.clear();
+            hiddenBox.remove();
+        }
+
+        return { run, check, measure, close };
+    }
+
+    return { create, FILES };
+
+})();

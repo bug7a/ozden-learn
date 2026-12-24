@@ -1,0 +1,106 @@
+// Bismillah
+// mistakes.js · Ozden Learn v0.1
+// Started Date: December 2026
+// Webpage: https://bug7a.github.io/
+// Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+// Licensed under the Apache License, Version 2.0
+// SPDX-License-Identifier: Apache-2.0
+
+"use strict";
+
+// Says a mistake of the code in words for somebody who has never seen one. The words of the browser stay under it.
+const Mistakes = (function () {
+
+    const FARTHEST = 2;         // letters that may differ in a name that was meant
+    // The names a beginner uses that are not in the code itself
+    const KNOWN_NAMES = ["page", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println", "setLoopTimer"];
+
+    // Chrome and WebView2 say it in the first way, WebKit (macOS, Linux) in the second
+    const UNKNOWN_NAME = [/(?:ReferenceError: )?([\w$]+) is not defined/, /Can't find variable: ([\w$]+)/];
+    const NOT_A_FUNCTION = [/([\w$.]+) is not a function/];
+    const OF_NOTHING = [/Cannot (?:read|set) propert(?:y|ies) of (?:undefined|null)/, /(?:undefined|null) is not an object/];
+    const NO_CHANGE = [/Assignment to constant variable/, /Attempted to assign to readonly property/];
+    const TWICE = [/Identifier '([\w$]+)' has already been declared/, /Can't create duplicate variable[^']*'([\w$]+)'/, /Cannot declare a \w+ variable twice: '([\w$]+)'/];
+    const SYNTAX = [/SyntaxError/];
+
+    const matchOf = (text, patterns) => patterns.map(pattern => text.match(pattern)).find(Boolean);
+
+    // message: { text, line }. The answer: { text, name, line }: name is the word to mark in the line, or ""
+    function explain({ text, line }, code) {
+        const unknown = matchOf(text, UNKNOWN_NAME);
+        if (unknown) return explainName(unknown[1], code, line);
+        const noFunction = matchOf(text, NOT_A_FUNCTION);
+        if (noFunction) return explainFunction(noFunction[1], line);
+        const twice = matchOf(text, TWICE);
+        if (twice) return { text: tx("The name `{name}` is given twice. One `let` or `const` is enough.", { name: twice[1] }), name: twice[1], line };
+        if (matchOf(text, OF_NOTHING)) return { text: tx("Something in this line is not there yet when it is used."), name: "", line };
+        if (matchOf(text, NO_CHANGE)) return { text: tx("A `const` keeps its first value. A name that changes needs `let`."), name: "", line };
+        if (matchOf(text, SYNTAX)) return explainSigns(text, code, line);
+        return { text: tx("The code can not go on at this line."), name: "", line };
+    }
+
+    function explainName(name, code, line) {
+        const meant = nearestName(name, code);
+        const text = meant ? tx("There is nothing with the name `{name}`. Is it `{meant}`?", { name, meant })
+            : tx("There is nothing with the name `{name}`. A text needs quotes, a name of your own needs `let`.", { name });
+        return { text, name, line };
+    }
+
+    function explainFunction(called, line) {
+        const name = called.split(".").pop();
+        return { text: tx("`{name}` is nothing that can be called with ( ). Is it written right?", { name: called }), name, line };
+    }
+
+    function explainSigns(text, code, line) {
+        const sign = firstOpenSign(code);
+        if (sign) return { text: tx("The `{sign}` opened at line {line} is not closed.", { sign: sign.text, line: sign.line }), name: "", line: line || sign.line };
+        return { text: tx("The line can not be read. A comma, a quote or a bracket may be missing here or one line above."), name: "", line };
+    }
+
+    // The bracket that is left open, or null
+    function firstOpenSign(code) {
+        const open = [];
+        for (const token of CodeTokens.of(code)) {
+            if ("([{".includes(token.text)) open.push(token);
+            if (!")]}".includes(token.text)) continue;
+            const last = open[open.length - 1];
+            if (!last || ")]}".indexOf(token.text) !== "([{".indexOf(last.text)) return last ? signAt(code, last) : null;
+            open.pop();
+        }
+        return open.length ? signAt(code, open[open.length - 1]) : null;
+    }
+
+    const signAt = (code, token) => ({ text: token.text, line: CodeTokens.positionOf(code, token.at).line });
+
+    function nearestName(name, code) {
+        const names = CodeTokens.of(code).filter(CodeTokens.isName).map(token => token.text).filter(text => text !== name);
+        const distances = [...new Set([...names, ...KNOWN_NAMES])].map(text => ({ text, distance: distanceOf(name.toLowerCase(), text.toLowerCase()) }));
+        distances.sort((one, other) => one.distance - other.distance);
+        const most = Math.min(FARTHEST, Math.floor(name.length / 3));
+        return distances[0]?.distance <= most ? distances[0].text : "";
+    }
+
+    // How many letters are added, taken out or changed
+    function distanceOf(one, other) {
+        let row = Array.from({ length: other.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= one.length; i++) {
+            const next = [i];
+            for (let j = 1; j <= other.length; j++) {
+                const change = row[j - 1] + (one[i - 1] === other[j - 1] ? 0 : 1);
+                next.push(Math.min(change, row[j] + 1, next[j - 1] + 1));
+            }
+            row = next;
+        }
+        return row[other.length];
+    }
+
+    // The loop that did not end: values are the ones of its question at that moment
+    function explainLoop({ values }) {
+        const [first] = Object.entries(values);
+        const detail = first ? tx("{name} is still {value}: something in the loop must change it", { name: first[0], value: first[1] }) : "";
+        return { text: tx("This loop did not end, so it was stopped."), detail };
+    }
+
+    return { explain, explainLoop };
+
+})();

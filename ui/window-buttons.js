@@ -1,0 +1,132 @@
+// Bismillah
+// window-buttons.js · Ozden Learn v0.1
+// Started Date: December 2026
+// Webpage: https://bug7a.github.io/
+// Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+// Licensed under the Apache License, Version 2.0
+// SPDX-License-Identifier: Apache-2.0
+
+"use strict";
+
+// The buttons of the window, the same on every system: close, minimize, maximize or restore, one leaf in the upper left
+// corner. A button goes up to the edge of the window, so the mouse thrown into the corner is on close.
+// (from Ozden Files; the design: _designs/ozden-files-window-buttons.htm of OzdenUI)
+const WINDOW_LEAF = { width: 94, round: 10 };
+const WINDOW_KEYS = {
+    close: { left: 0, width: 36, center: 22, move: "none", name: "Close window" },
+    minimize: { left: 36, width: 28, center: 50, move: "translateY(2px)", name: "Minimize window" },
+    maximize: { left: 64, width: 30, center: 78, move: "scale(1.2)", name: "Maximize window" },
+};
+const WINDOW_MARK = 16;
+const WINDOW_MARKS = {
+    close: "M3.5 3.5l9 9M12.5 3.5l-9 9",
+    minimize: "M3 13h10",
+    maximize: "M5.5 3h5q2.5 0 2.5 2.5v5q0 2.5-2.5 2.5h-5q-2.5 0-2.5-2.5v-5q0-2.5 2.5-2.5z",
+    restore: "M5 6h3q2 0 2 2v3q0 2-2 2h-3q-2 0-2-2v-3q0-2 2-2zM6.5 3h4q2.500 0 2.500 2.500v4",
+};
+const CLOSE_RED = { over: "#C9463F", pressed: "#A93A34" };      // the same in every theme: its mark is white
+const MARK_STRENGTH = { awake: 1, rest: .68, behind: .32 };
+const WINDOW_STATE_WAIT = 150;  // ms after the last change of the size: maximized or not is asked
+
+function drawWindowButtons() {
+    const leaf = startBox({ left: 0, top: 0, width: WINDOW_LEAF.width, height: HEAD_HEIGHT, color: colors.side, clickable: 1, zIndex: 20, role: "group",
+        aria: { label: tx("Window") },
+        css: { borderRight: "1px solid " + colors.line, borderBottom: "1px solid " + colors.line, borderBottomRightRadius: WINDOW_LEAF.round + "px" } });
+        leaf.keys = Object.keys(WINDOW_KEYS).map(action => windowKey(leaf, action));
+    endBox();
+    let isMaximized = false;
+    let cancelWait = null;
+
+    const paint = () => {
+        const isAwake = leaf.isOver || leaf.keys.some(key => key.elem.matches(":focus-visible"));
+        const strength = isAwake ? MARK_STRENGTH.awake : document.hasFocus() ? MARK_STRENGTH.rest : MARK_STRENGTH.behind;
+        leaf.keys.forEach(key => key.paint(strength));
+    };
+    const askState = async () => {
+        const now = await Backend.isMaximized().catch(() => false);
+        if (now === isMaximized || leaf.isRemoved == 1) return;
+        isMaximized = now;
+        leaf.keys[2].showMark(isMaximized ? "restore" : "maximize", isMaximized ? "Restore window" : "Maximize window");
+        paint();
+    };
+    leaf.paint = paint;
+    leaf.onHoverChange((self, isOver) => {
+        leaf.isOver = !!isOver;
+        paint();
+    });
+    for (const type of ["focus", "blur"]) leaf.listenTo(window, type, () => leaf.after(0, paint));
+    leaf.onPageResize(() => {
+        cancelWait?.();
+        cancelWait = leaf.after(WINDOW_STATE_WAIT, askState);
+    });
+    paint();
+    askState();
+    return leaf;
+}
+
+function windowMark(shape, color) {
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="' + color +
+        '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + WINDOW_MARKS[shape] + '"/></svg>');
+}
+
+function windowKey(leaf, action) {
+    const { left, width, center, move, name } = WINDOW_KEYS[action];
+    const isClose = action === "close";
+    let isOver = false;
+    let isPressed = false;
+    let shape = action;
+    const key = startBox({ left, top: 0, width, height: HEAD_HEIGHT, color: "transparent", clickable: 1, role: "button", tabIndex: 0, aria: { label: tx(name) } });
+        const mark = Icon({ left: center - left - WINDOW_MARK / 2, top: (HEAD_HEIGHT - WINDOW_MARK) / 2, width: WINDOW_MARK, height: WINDOW_MARK });
+        mark.load(windowMark(shape, colors.text));
+        mark.alt = "";
+    endBox();
+    if (!RESPECTS_MOTION.matches) mark.setMotion("opacity 0.15s, transform 0.15s");
+    key.setFocusRing(colors.focus);
+    key.tooltip = Tooltip({ target: key, hintText: tx(name), hintPosition: "bottom", styleName });
+
+    key.showMark = (newShape, newName) => {
+        shape = newShape;
+        mark.load(windowMark(shape, colors.text));
+        key.aria = { label: tx(newName) };
+        key.tooltip.setHintText(tx(newName));
+    };
+    key.paint = strength => {
+        const redGround = isPressed ? CLOSE_RED.pressed : CLOSE_RED.over;
+        const ground = isClose ? redGround : colors.selected;
+        key.color = isOver ? ground : "transparent";
+        if (isClose) mark.load(windowMark(shape, isOver ? "#FFFFFF" : colors.text));
+        mark.opacity = strength;
+        mark.css = { transform: isOver ? move : "none" };
+    };
+    const press = () => {
+        // WHY: a window that goes down takes the mouse with it, and no event says that it left the button
+        if (action === "minimize") isOver = leaf.isOver = false;
+        key.tooltip.hideHint();
+        leaf.paint();
+        Backend.windowControl(action);
+    };
+    key.onHoverChange((self, isOverNow) => {
+        isOver = !!isOverNow;
+        if (!isOver) isPressed = false;
+        leaf.paint();
+    });
+    key.on("pointerdown", (self, event) => {
+        isPressed = event.button === 0;
+        leaf.paint();
+    });
+    key.on("pointerup", () => {
+        isPressed = false;
+        leaf.paint();
+    });
+    // WHY: as the buttons of the system, a click leaves the keyboard where it is: in the code
+    key.on("mousedown", (self, event) => event.preventDefault());
+    key.on("click", press);
+    key.on("keydown", (self, event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) press();
+    });
+    key.on("focus", () => leaf.paint());
+    key.on("blur", () => leaf.paint());
+    return key;
+}

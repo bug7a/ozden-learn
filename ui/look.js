@@ -1,0 +1,178 @@
+// Bismillah
+// look.js · Ozden Learn v0.1
+// Started Date: December 2026
+// Webpage: https://bug7a.github.io/
+// Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+// Licensed under the Apache License, Version 2.0
+// SPDX-License-Identifier: Apache-2.0
+
+"use strict";
+
+// The looks of the window and its small parts (the design: _designs/ozden-learn.htm of OzdenUI).
+// measure: the colors of a number in the code and of its measure on the page. Not green, amber or red: those say how a
+// check went.
+const LOOKS = {
+    minimal: {
+        ground: "#FFFFFF", side: "#F6F7F8", ink: "#1F1F1F", onInk: "#FFFFFF",
+        text: Black(.85), soft: Black(.58), faint: Black(.42), line: Black(.20), grid: Black(.08),
+        focus: "#3D8BD9", selected: Black(.06), tint: "#E2EFFC",
+        green: "#187958", greenOver: "#126548", amber: "#925906", amberTint: "#FFF3DC", danger: "#C24A36", dangerTint: "#FCEBE8",
+        measure: { left: "#2467B8", top: "#7A45B0", size: "#B0386F" },
+    },
+    minimalDark: {
+        ground: "#1A1A19", side: "#232423", ink: "#EDEDEB", onInk: "#1A1A19",
+        text: White(.88), soft: White(.60), faint: White(.42), line: White(.18), grid: White(.08),
+        focus: "#7FB6DE", selected: White(.08), tint: "#263E54",
+        green: "#7FE3B5", greenOver: "#9BEBC6", amber: "#F0B56A", amberTint: "#3A2E1B", danger: "#FF9F93", dangerTint: "#402421",
+        measure: { left: "#8CC4EE", top: "#C9A8F5", size: "#F29AC4" },
+    },
+};
+const FONT = { normal: "opensans", bold: "opensans-bold", code: "Menlo, Consolas, 'DejaVu Sans Mono', monospace" };
+const HEAD_HEIGHT = 44;         // the title bar of every column, on one line with the buttons of the window
+const EDGE = 18;                // from the edge of a column to what is in it
+const IS_MAC = navigator.platform.startsWith("Mac");
+const RESPECTS_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
+
+let styleName = "minimal";
+let colors = LOOKS.minimal;
+
+const systemIsDark = matchMedia("(prefers-color-scheme: dark)");
+
+function useLook() {
+    const theme = Progress.get("theme");
+    const ofSystem = systemIsDark.matches ? "minimalDark" : "minimal";
+    styleName = theme === "system" ? ofSystem : theme;
+    colors = LOOKS[styleName];
+    page.color = colors.ground;
+    document.documentElement.lang = Progress.get("language");
+    Backend.ground(colors.ground);
+    Backend.language(Progress.get("language"));
+}
+
+// *** ICONS: lines on a paper of 24 x 24
+const PATHS = {
+    check: "M4 12l5 5L20 6", right: "M4 12h16m-6-6 6 6-6 6", back: "M15 5l-7 7 7 7", down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18",
+    settings: "M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z", warning: "M12 3.5L2.5 20h19zM12 10v4.5M12 17v.2",
+    book: "M12 6.5Q9 4 3 4.5v14q6-.5 9 2 3-2.500 9-2v-14q-6-.5-9 2zM12 6.500v14", again: "M20 5v5h-5M20 10a8.200 8.200 0 1 0 .5 4",
+    large: "M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6", undo: "M9 14l-5-5 5-5M4 9h10q6 0 6 6t-6 6h-3",
+    hint: "M9 18h6M10 21h4M8.500 15q-2.500-2-2.500-5.500a6 6 0 0 1 12 0q0 3.500-2.500 5.500z", save: "M12 4v11m-5-5 5 5 5-5M4 20h16",
+    star: "M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11",
+};
+
+function lineIcon(name, color) {
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color +
+        '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + PATHS[name] + '"/></svg>');
+}
+
+// An icon; in a group it takes no left and top
+function sign(name, color, size = 16, place = {}) {
+    const icon = Icon({ width: size, height: size, shrink: 0, ...place });
+    icon.load(lineIcon(name, color));
+    icon.alt = "";
+    return icon;
+}
+
+// *** TEXTS
+// A text in a group: as wide as its words
+function word(value, props = {}) {
+    return Label({ plainText: value, width: "auto", height: "auto", fontSize: 13, lineHeight: "18px", fontFamily: FONT.normal, textColor: colors.text, shrink: 0,
+        css: { whiteSpace: "pre" }, ...props });
+}
+
+// A sentence as wide as its box, its `code` in a soft plate. A word the handbook knows opens it there.
+function sentence(value, { onWord = null, ...props } = {}) {
+    const label = Label({ text: sentenceHtml(value, !!onWord), width: "100%", height: "auto", fontSize: 14, lineHeight: "22px", fontFamily: FONT.normal, textColor: colors.text, ...props });
+    if (onWord) label.on("click", (self, event) => openWordAt(event, onWord));
+    if (onWord) label.on("keydown", (self, event) => { if (event.key === "Enter") openWordAt(event, onWord); });
+    return label;
+}
+
+function openWordAt(event, onWord) {
+    const plate = event.target.closest("[data-word]");
+    if (plate) onWord(plate.dataset.word);
+}
+
+function sentenceHtml(value, opensWords) {
+    const plate = "font-family:" + FONT.code + ";font-size:.9em;padding:1px 4px;border-radius:3px;background:" + colors.selected;
+    // WHY a space that does not break: "50 px" and "5 + 2 = 7" are read as one thing
+    const kept = basic.escapeHtml(value).replace(/(\d) (px\b|[+=×] )/g, "$1\u00a0$2").replace(/([+=×]) (\d)/g, "$1\u00a0$2");
+    return kept.replace(/`([^`]+)`/g, (whole, code) => {
+        const entry = opensWords ? BookEntries.keyIn(code) : "";
+        const link = entry ? ' data-word="' + entry + '" role="link" tabindex="0"' : "";
+        return "<span" + link + ' style="' + plate + (entry ? ";cursor:pointer;pointer-events:auto" : "") + '">' + code + "</span>";
+    });
+}
+
+function columnTitle(value, props = {}) {
+    return word(value, { fontSize: 15, lineHeight: "20px", fontFamily: FONT.bold, ...props });
+}
+
+// *** BUTTONS
+const BUTTON_LOOKS = {
+    line: () => ({}),
+    primary: () => ({ tone: styleName === "minimal" ? "ink" : "inkDark" }),
+    // The one green button: the way to the next step
+    next: () => ({ style: {
+        box: { color: colors.green, borderColor: colors.green }, hover: { color: colors.greenOver, borderColor: colors.greenOver }, label: { textColor: colors.onInk },
+    } }),
+};
+
+// look: a key of BUTTON_LOOKS. iconAfter: the icon stands after the text
+function button(text, onClick, { icon = "", iconAfter = "", look = "line", height = 30, ...params } = {}) {
+    const ink = look === "line" ? colors.text : colors.onInk;
+    const { style = {}, ...ofLook } = BUTTON_LOOKS[look]();
+    const name = icon || iconAfter;
+    const made = SmartButton({
+        styleName, height, labelText: tx(text), onClick, iconFile: name ? lineIcon(name, ink) : "",
+        style: { ...style, icon: { width: 14, height: 14, filter: "none", opacity: 1 } }, ...ofLook, ...params,
+    });
+    if (iconAfter) made.layout.css = { flexDirection: "row-reverse" };
+    return made;
+}
+
+// A button of a title bar: an icon with its name in a hint
+function iconButton(icon, name, onClick, params = {}) {
+    const made = SmartButton({
+        styleName, width: 28, height: 28, labelText: "", ariaLabel: tx(name), iconFile: lineIcon(icon, colors.soft), onClick,
+        style: { box: { borderColor: "transparent" }, disabled: { borderColor: "transparent" }, icon: { width: 17, height: 17, filter: "none", opacity: 1 } }, ...params,
+    });
+    made.tooltip = Tooltip({ target: made, hintText: tx(name), hintPosition: "bottom", styleName });
+    return made;
+}
+
+// A part of a title bar that moves the window; a second press makes it large or gives its size back
+const DOUBLE_PRESS = 400;       // ms
+const TITLE_DRAG_START = 4;     // px
+function dragsWindow(box) {
+    let pressedAt = 0;
+    let start = null;
+    box.clickable = 1;
+    box.on("mousedown", (self, event) => {
+        if (event.button !== 0 || event.target.closest('button, [role="button"]')) return;
+        // WHY a time of its own: the system takes the release of the first press for the drag, so no dblclick comes
+        if (event.timeStamp - pressedAt < DOUBLE_PRESS) {
+            pressedAt = 0;
+            start = null;
+            Backend.windowControl("maximize");
+            return;
+        }
+        pressedAt = event.timeStamp;
+        start = { x: event.clientX, y: event.clientY };
+        if (IS_MAC) beginDrag();
+    });
+    // WHY not at the press on the other systems: a drag that begins there takes the next press too
+    box.listenTo(window, "mousemove", (self, event) => {
+        if (!start) return;
+        if (!(event.buttons & 1)) start = null;
+        else if (Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y) >= TITLE_DRAG_START) beginDrag();
+    });
+    const beginDrag = () => {
+        start = null;
+        Backend.dragTitle();
+    };
+    return box;
+}
+
+function rule(place) {
+    return Box({ color: colors.line, ...place });
+}
