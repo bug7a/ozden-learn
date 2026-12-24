@@ -124,7 +124,47 @@ const Progress = (function () {
         saveSoon();
     }
 
+    // *** ALL THE WORK, for a file (work-file.js)
+    const work = () => ({ projects: kept.projects, own: kept.own });
+
+    // The work of a file joins the one that is here. Of two codes of a lesson the one that is further on stays the lesson,
+    // the other one becomes an own project: nothing is lost
+    function addWork(added) {
+        const other = readKept(JSON.stringify(added));
+        for (const [key, theirs] of Object.entries(other.projects)) {
+            const mine = kept.projects[key];
+            const isFurther = !mine || theirs.done > mine.done;
+            kept.projects[key] = isFurther ? theirs : mine;
+            if (mine && mine.code !== theirs.code) keepBeside(key, (isFurther ? mine : theirs).code);
+        }
+        for (const [id, theirs] of Object.entries(other.own)) {
+            if (!ownOf(id)) kept.own[id] = theirs;
+            else if (ownOf(id).code !== theirs.code) addOnce(theirs);
+        }
+        kept.hasStarted = true;
+        saveSoon();
+    }
+
+    function keepBeside(key, code) {
+        const lesson = OzdenLessons[key];
+        const isUntouched = ["en", "tr"].some(language => code === lesson?.steps[0].opening((en, tr) => language === "en" ? en : tr));
+        if (lesson && !isUntouched) addOnce({ name: textOf(lesson.name), code });
+    }
+
+    // WHY once: the same file can be added again
+    function addOnce({ name, code }) {
+        if (!Object.values(kept.own).some(project => project.code === code)) addOwn({ name, code });
+    }
+
+    // Another tab goes on with the work: nothing old of this one may be written over it
+    function stop() {
+        canSave = false;
+        clearTimeout(timer);
+        timer = 0;
+    }
+
     return {
+        work, addWork, stop,
         open, set, projectOf, setProject, saveNow, ownKey, ownIdIn, ownOf, ownIds, addOwn, setOwn, removeOwn,
         get: name => kept[name],
         onState: listener => { tellState = listener; },

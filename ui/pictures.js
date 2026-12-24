@@ -61,9 +61,21 @@ const Pictures = (function () {
         const isPhoto = kind === "jpg";
         const [kept, ending] = isKept ? [data, kind] : [smaller(picture, isPhoto), isPhoto ? "jpg" : "png"];
         const name = freeName(plainName(file.name.replace(/\.[^.]*$/, "")) || "picture", ending);
-        await Backend.writePicture(name, kept);
-        own = [...own, name];
+        await write(name, kept);
         return FOLDER + name;
+    }
+
+    async function write(name, data) {
+        await Backend.writePicture(name, data);
+        own = [...own, name];
+    }
+
+    // A picture of a file with work (work-file.js). The answer: the name it has here
+    async function take(name, data) {
+        if (own.includes(name) && await Backend.readPicture(name) === data) return name;
+        const newName = freeName(...name.split("."));
+        await write(newName, data);
+        return newName;
     }
 
     function dataOf(file) {
@@ -108,6 +120,6 @@ const Pictures = (function () {
         own = own.filter(file => FOLDER + file !== name);
     }
 
-    return { open, addresses, sourceOf, usedIn, add, remove, shown: () => SHOWN.map(name => FOLDER + name), own: () => own.map(name => FOLDER + name), isOwn: name => own.includes(name.replace(FOLDER, "")) };
+    return { open, addresses, sourceOf, usedIn, add, take, remove, nameIn: file => file.replace(FOLDER, ""), shown: () => SHOWN.map(name => FOLDER + name), own: () => own.map(name => FOLDER + name), isOwn: name => own.includes(name.replace(FOLDER, "")) };
 
 })();

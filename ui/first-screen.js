@@ -41,7 +41,7 @@ function drawFirstScreen(root) {
             endGroup();
             HGroup({ width: "100%", height: "auto", align: "left center", gap: 14, wrap: 1, clipContent: 0, css: { marginTop: "44px" } });
                 button("Start with the first project", startLearning, { look: "primary", iconAfter: "right", height: 36 });
-                word(tx("No account, no internet"), { textColor: colors.soft });
+                word(Backend.isDesktop ? tx("No account, no internet") : tx("No account. Your code stays in this browser."), { textColor: colors.soft });
             endGroup();
         endGroup();
         // BOX: The page of the line

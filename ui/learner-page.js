@@ -27,7 +27,7 @@ const LearnerPage = (function () {
         frame.setAttribute("sandbox", "allow-scripts");
         const { width, height } = size || OzdenLessons[lessonKey].page;
         Object.assign(frame.style, { width: width + "px", height: height + "px", border: "0" });
-        pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt }).then(async html => {
+        pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt, hasRules: !openPage }).then(async html => {
             if (openPage) frame.src = await openPage(html);
             else frame.srcdoc = html;
         });
@@ -45,6 +45,15 @@ const LearnerPage = (function () {
                 frame.remove();
             },
         };
+    }
+
+    // What the code of the learner may do in a browser: the rules of the desktop app (rules() of src-tauri/src/page.rs), which
+    // gives them with the address of the page. A page that is written into its frame has them in itself
+    function rules(filesAt) {
+        const { origin } = new URL(filesAt);
+        const content = "default-src 'none'; script-src " + origin + " blob: 'unsafe-inline' 'unsafe-eval'; style-src " + origin + " 'unsafe-inline'; img-src " + origin + " data: blob:; font-src " + origin
+            + " data:; media-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri " + origin;
+        return '<meta http-equiv="Content-Security-Policy" content="' + content + '">';
     }
 
     function textOfFile(file) {
@@ -81,14 +90,14 @@ const LearnerPage = (function () {
         ].join("\n");
     }
 
-    async function pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt }) {
+    async function pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt, hasRules }) {
         const address = file => new URL(file, filesAt).href;
         const lessonFiles = lessonKey ? ["lessons/" + lessonKey + "/lesson.js"] : [];
         const files = await Promise.all([basicFiles.script, ...PAGE_FILES, ...lessonFiles].map(textOfFile));
         if (pictures) files.push(picturesScript(pictures));
         const scripts = [...files, "OzdenLearn.startPage(" + JSON.stringify({ mode, lessonKey, stepIndex, code, tellsObjects }) + ");"];
         return [
-            "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">",
+            "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">" + (hasRules ? rules(filesAt) : ""),
             '<base href="' + address("lessons/" + folder + "/") + '">',
             '<link rel="stylesheet" href="' + address(basicFiles.style) + '">',
             // WHY \u003c: a closing tag in one of the texts would end the script

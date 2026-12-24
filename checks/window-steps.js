@@ -129,7 +129,8 @@ const WindowSteps = (function () {
         await end(x + distance, y);
     }
 
-    // What a page that means harm would try. Each one that works is a fault of the rules (src-tauri/src/page.rs)
+    // What a page that means harm would try. Each one that works is a fault of the rules (src-tauri/src/page.rs, and
+    // rules() of ui/learner-page.js in a browser)
     // WHY the event of a rule for the network: nothing answers at that address, so a try fails with no rule too
     const PROBE = `(async function () {
     const stoppedBy = [];
@@ -627,6 +628,70 @@ const WindowSteps = (function () {
             const saved = JSON.parse(await Backend.readProgress());
             expect(Object.values(saved.own).map(({ name }) => name).join() === "Kedili sayfa", "kept: " + JSON.stringify(saved.own));
         },
+        async "the work of a file joins the work that is here, and nothing is lost"({ picture }) {
+            const dataOf = async name => {
+                const reader = new FileReader();
+                reader.readAsDataURL(await pictureFile(name));
+                await new Promise(done => reader.onload = done);
+                return reader.result;
+            };
+            const other = "data:image/png;base64," + btoa("another picture");
+            await Pictures.take("cat.png", await dataOf("cat.png"));
+            Progress.setProject("dice", { step: 1, done: 1, hints: 0, code: "// here" });
+            Progress.setProject("hello", { step: 2, done: 2, hints: 0, code: "// further here" });
+            const [mine] = Progress.ownIds();
+            const before = Progress.ownOf(mine).code;
+            const file = {
+                app: "Ozden Learn", form: 1,
+                projects: { dice: { step: 3, done: 3, hints: 0, code: "// further there" }, hello: { step: 1, done: 1, hints: 0, code: "// there" } },
+                own: { [mine]: { name: "The same key", code: 'x.load("images/cat.png"); y.load("images/cat-2.png");', changedAt: 1 }, other: { name: "From there", code: "// from there", changedAt: 2 } },
+                pictures: { "cat.png": other, "cat-2.png": await dataOf("cat-2.png"), "../bad.png": other, "bad.png": "https://example.com/bad.png" },
+            };
+            const added = new File([JSON.stringify(file)], "ozden-learn.json", { type: "application/json" });
+            const chooseFile = async chosen => {
+                press("Settings");
+                press("Add work from a file");
+                const files = new DataTransfer();
+                files.items.add(chosen);
+                const input = document.querySelector("#workFile");
+                input.files = files.files;
+                input.dispatchEvent(new Event("change"));
+            };
+            await chooseFile(added);
+            await untilText("The work of the file is here now");
+            await picture("22-work");
+            const codes = () => Progress.ownIds().map(id => Progress.ownOf(id).code);
+            expect(Progress.projectOf("dice").code === "// further there" && Progress.projectOf("hello").code === "// further here", "the lessons: " + JSON.stringify([Progress.projectOf("dice"), Progress.projectOf("hello")]));
+            expect(Progress.ownOf(mine).code === before, "an own project was written over");
+            for (const code of ["// here", "// there", "// from there", 'x.load("images/cat-2.png"); y.load("images/cat-2-2.png");']) expect(codes().filter(one => one === code).length === 1, "not there once: " + code + " in " + codes().join(" | "));
+            expect(Pictures.own().sort().join() === "images/cat-2-2.png,images/cat-2.png,images/cat.png", "the pictures: " + Pictures.own().join());
+
+            // What is saved can be added again, and brings nothing new
+            const { saveWork } = Backend;
+            let saved = "";
+            Backend.saveWork = async (name, text) => {
+                expect(/^ozden-learn-\d{4}-\d\d-\d\d\.json$/.test(name), "the name of the file: " + name);
+                saved = text;
+                return name;
+            };
+            press("Settings");
+            press("Save all my work as a file");
+            await untilText("Your work is in the file ozden-learn-");
+            Backend.saveWork = saveWork;
+            const count = codes().length;
+            await chooseFile(new File([saved], "again.json"));
+            await untilText("The work of the file is here now");
+            expect(codes().length === count && Pictures.own().length === 3, "the same work came twice: " + codes().join(" | "));
+            if (Backend.isDesktop) expect(await Backend.saveWork("work.json", saved) === "work.json", "the file is not saved");
+
+            await chooseFile(new File(["{}"], "strange.json"));
+            await untilText("The file could not be added: This is not a file of Ozden Learn");
+            expect(codes().length === count, "a strange file has changed the work");
+
+            // As it was: the next steps look at the one own project
+            for (const id of Progress.ownIds()) if (id !== mine) Progress.removeOwn(id);
+            for (const name of Pictures.own()) await Pictures.remove(name);
+        },
         async "every lesson is finished: an own project can begin with a copy of one"({ picture }) {
             for (const name of PROJECTS) {
                 const { steps } = OzdenLessons[name];
@@ -661,18 +726,16 @@ const WindowSteps = (function () {
         },
     };
 
-    // In a browser the page of the learner has no rules of its own
-    const ONLY_IN_APP = ["the code of a learner reaches nothing but its page"];
-
     async function run({ report, picture = async () => {}, group }) {
+        await until(() => typeof app === "object" && app.isReady, "the start");
         const steps = { ...(group === "own" ? {} : LESSON_STEPS), ...(group === "lessons" ? {} : OWN_STEPS) };
         for (const [name, step] of Object.entries(steps)) {
-            if (!Backend.isDesktop && ONLY_IN_APP.includes(name)) continue;
             try {
                 await step({ picture });
-                report(name, "");
+                // WHY awaited: the last line of a check must arrive before the browser closes
+                await report(name, "");
             } catch (error) {
-                report(name, String(error.message || error));
+                await report(name, String(error.message || error));
                 return;         // WHY: the next steps start where this one ends
             }
         }
@@ -684,7 +747,6 @@ const WindowSteps = (function () {
         let result = "ALL PASS";
         window.addEventListener("error", event => { result = "an error of the window: " + event.message; });
         window.addEventListener("unhandledrejection", event => { result = "a rejection of the window: " + (event.reason?.stack || event.reason); });
-        await until(() => typeof app === "object" && app.isReady, "the start");
         await run({ report(name, fault) {
             emit("check-line", (fault ? "  FAIL  " : "  ok    ") + name + (fault ? ": " + fault : ""));
             if (fault) result = "FAILED";

@@ -63,6 +63,18 @@ fn save_page(app: AppHandle, name: String, html: String) -> Reply<Option<String>
     Ok(name)
 }
 
+/// The same for the file with all the work of the person (ui/work-file.js). The answer is the name of the file.
+#[tauri::command(async)]
+fn save_work(app: AppHandle, name: String, text: String) -> Reply<Option<String>> {
+    let Some(path) = place_of(&app, &name)? else {
+        return Ok(None);
+    };
+    std::fs::write(&path, text).map_err(|error| error.to_string())?;
+    Ok(path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned()))
+}
+
 /// The page that was saved last
 #[derive(Default)]
 struct Saved(Mutex<Option<PathBuf>>);
@@ -138,10 +150,15 @@ fn remove_picture(pictures: State<Pictures>, name: String) -> Reply<()> {
 #[cfg(not(feature = "window-check"))]
 fn place_of(app: &AppHandle, name: &str) -> Reply<Option<PathBuf>> {
     use tauri_plugin_dialog::DialogExt;
+    let (kind, endings): (_, &[_]) = if name.ends_with(".json") {
+        ("JSON", &["json"])
+    } else {
+        ("HTML", &["htm", "html"])
+    };
     let mut dialog = app
         .dialog()
         .file()
-        .add_filter("HTML", &["htm", "html"])
+        .add_filter(kind, endings)
         .set_file_name(name);
     if let Some(window) = app.get_webview_window(frame::MAIN) {
         dialog = dialog.set_parent(&window);
@@ -282,6 +299,7 @@ fn main() {
             write_progress,
             open_page,
             save_page,
+            save_work,
             show_saved_page,
             picture_names,
             read_picture,

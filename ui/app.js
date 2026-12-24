@@ -10,12 +10,16 @@
 
 // Which screen is open, and the settings.
 // projects: the projects screen: which list is open ("lessons" or "own") and which of the own projects is chosen in it
-const app = { root: null, menu: null, version: "", projects: { list: "lessons", own: "" } };
+// isInOtherTab: the work goes on in another tab of the browser, this one only says so
+const app = { root: null, menu: null, note: null, version: "", projects: { list: "lessons", own: "" }, isInOtherTab: false };
+const LEAST_WIDTH = 900;        // px: a smaller screen (a tablet held upright) shows the page of this width, made smaller
+const NOTE_TIME = 6000;         // ms
 
 const start = async function () {
     await Progress.open();
     await Pictures.open();
     app.version = await Backend.version();
+    if (!Backend.isDesktop) startInBrowser();
     systemIsDark.addEventListener("change", () => { if (Progress.get("theme") === "system") draw(); });
     draw();
     page.onResize(fitText);
@@ -23,6 +27,39 @@ const start = async function () {
     Backend.onEditMenu(runEditMenu);
     app.isReady = true;
 };
+
+// *** IN A BROWSER
+function startInBrowser() {
+    if (screen.width < LEAST_WIDTH) document.querySelector('meta[name="viewport"]').content = "width=" + LEAST_WIDTH;
+    readAddress();
+    Backend.onOtherTab(() => {
+        Progress.stop();
+        app.isInOtherTab = true;
+        draw();
+    });
+    // WHY: the hand of a person who writes knows these keys, and the browser would save the page of the app
+    window.addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") event.preventDefault(); });
+}
+
+// The website opens the app in the language it is read in, and at a project: ?lang=tr&project=dice
+function readAddress() {
+    const asked = new URLSearchParams(location.search);
+    const [language, key] = [asked.get("lang"), asked.get("project")];
+    // WHY not later: a person who has started has the language they have chosen in the app
+    if (["en", "tr"].includes(language) && !Progress.get("hasStarted")) Progress.set({ language });
+    if (Object.hasOwn(OzdenLessons, key)) Progress.set({ hasStarted: true, openProject: key });
+    // WHY: the page that is opened again later goes on where it was left
+    history.replaceState(null, "", location.pathname);
+}
+
+// WHY not both tabs: each would write its own old code over the new one of the other
+function drawOtherTab() {
+    VGroup({ left: 0, top: 0, width: "100%", height: "100%", align: "center center", gap: 8 });
+        word(tx("Ozden Learn goes on in another tab"), { fontSize: 20, lineHeight: "28px", fontFamily: FONT.bold });
+        word(tx("What you wrote last is there. You can go on here too."), { fontSize: 14, lineHeight: "22px", textColor: colors.soft });
+        button("Go on here", () => location.reload(), { look: "primary", height: 36 }).css = { marginTop: "14px" };
+    endGroup();
+}
 
 // The whole window again: another screen, another language or another theme
 function draw() {
@@ -35,7 +72,8 @@ function draw() {
         const key = Progress.get("openProject");
         const isOpen = app.isLessonOpen !== false;
         const own = Progress.ownIdIn(key);
-        if (!Progress.get("hasStarted")) drawFirstScreen(app.root);
+        if (app.isInOtherTab) drawOtherTab();
+        else if (!Progress.get("hasStarted")) drawFirstScreen(app.root);
         else if (isOpen && Object.hasOwn(OzdenLessons, key)) drawLessonScreen(app.root, key);
         else if (isOpen && own) drawOwnScreen(app.root, own);
         else drawProjectsScreen(app.root);
@@ -100,6 +138,51 @@ function onSizeKey(event) {
     setTextSize(way ? next.key : "window");
 }
 
+// *** ALL THE WORK AS A FILE
+async function saveWork() {
+    try {
+        const name = await WorkFile.save();
+        if (name) tellNote(tx("Your work is in the file {name}", { name }));
+    } catch (error) {
+        tellNote(tx("The file could not be saved: {reason}", { reason: error.message || error }));
+    }
+}
+
+function askWorkFile() {
+    document.querySelector("#workFile")?.remove();
+    const input = document.createElement("input");
+    Object.assign(input, { type: "file", accept: ".json,application/json", id: "workFile", hidden: true });
+    input.addEventListener("change", async () => {
+        input.remove();
+        if (input.files[0]) await addWork(input.files[0]);
+    });
+    document.body.append(input);
+    input.click();
+}
+
+async function addWork(file) {
+    try {
+        await WorkFile.add(await file.text());
+        showProjects({ list: "lessons" });
+        tellNote(tx("The work of the file is here now"));
+    } catch (error) {
+        tellNote(tx("The file could not be added: {reason}", { reason: error.message || error }));
+    }
+}
+
+// A line at the bottom of the window, for a while
+function tellNote(text) {
+    app.note?.remove();
+    const note = app.note = createIn(page, () => Label({
+        left: "50%", top: "calc(100% - 58px)", width: "auto", height: "auto", plainText: text, ...reading(13, 20), fontFamily: FONT.normal, textColor: colors.onInk, color: colors.ink, round: 6,
+        role: "status", zIndex: 1000, css: { transform: "translateX(-50%)", padding: "8px 14px", maxWidth: "80%" },
+    }));
+    note.after(NOTE_TIME, () => {
+        note.remove();
+        if (app.note === note) app.note = null;
+    });
+}
+
 function openSettings(target) {
     app.menu?.remove();
     const choice = (name, value, text) => ({ text, checked: Progress.get(name) === value ? 1 : 0, onClick: () => {
@@ -112,6 +195,7 @@ function openSettings(target) {
         choice("language", "tr", "Türkçe"), choice("language", "en", "English"), "-",
         choice("theme", "system", tx("As the system")), choice("theme", "minimal", tx("Light")), choice("theme", "minimalDark", tx("Dark")), "-",
         sizeChoice("window", tx("Text as the window")), sizeChoice("normal", tx("Normal text")), sizeChoice("large", tx("Large text")), sizeChoice("larger", tx("Larger text")),
+        "-", { text: tx("Save all my work as a file"), onClick: saveWork }, { text: tx("Add work from a file"), onClick: askWorkFile },
         ...app.version ? ["-", { text: "Ozden Learn " + app.version, enabled: 0 }] : [],
     ] });
     app.menu.openBelow(target);
