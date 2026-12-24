@@ -101,7 +101,12 @@ const Measures = (function () {
     // Where the thing of the step will stand
     function drawGoal(overlay, scale, goal) {
         const [left, top, width, height] = ["left", "top", "width", "height"].map(key => goal[key] * scale);
-        createIn(overlay, () => Box({ left, top, width, height, color: "transparent", round: 6, css: { border: "1.5px dashed rgba(0,0,0,.38)" } }));
+        // WHY two: the dark dashes are seen on a light page, the light line between them on a dark one
+        const frame = border => Box({ left, top, width, height, color: "transparent", round: 6, css: { border } });
+        createIn(overlay, () => {
+            frame("1.5px solid rgba(255,255,255,.6)");
+            frame("1.5px dashed rgba(0,0,0,.42)");
+        });
     }
 
     return { draw, drawGap, drawGoal };

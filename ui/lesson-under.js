@@ -35,15 +35,16 @@ function drawTaskUnder({ step, results, hints, isPassed, on }) {
     });
 }
 
-// result: { isDone, now } or nothing yet
+// result: { isDone, now } or nothing yet. now: what the page shows, a value of it or { en, tr }
 function drawCheck(text, result) {
+    const nowText = result?.now?.en ? inLanguage(result.now.en, result.now.tr) : result?.now;
     const isNear = result && !result.isDone;
     HGroup({ width: "100%", height: "auto", align: "left top", gap: 10 });
         startBox({ width: 16, height: 16, position: "relative", round: 8, shrink: 0, color: result?.isDone ? colors.green : "transparent", css: { marginTop: sized(20) / 2 - 8 + "px" } });
             if (result?.isDone) sign("check", colors.onInk, 12, { left: 2, top: 2 });
-            else Box({ left: 5, top: 5, width: 6, height: 6, round: 3, color: isNear && result.now ? colors.amber : colors.faint });
+            else Box({ left: 5, top: 5, width: 6, height: 6, round: 3, color: isNear && nowText ? colors.amber : colors.faint });
         endBox();
-        const now = isNear && result.now ? ' <span style="font-size:' + sized(13) + 'px;font-family:' + FONT.bold + ";color:" + colors.amber + '">' + basic.escapeHtml(tx("now {value}", { value: result.now })) + "</span>" : "";
+        const now = isNear && nowText ? ' <span style="font-size:' + sized(13) + 'px;font-family:' + FONT.bold + ";color:" + colors.amber + '">' + basic.escapeHtml(tx("now {value}", { value: nowText })) + "</span>" : "";
         const isWaiting = !result?.isDone && !now;
         Label({ width: "100%", height: "auto", shrink: 1, text: sentenceHtml(text, false) + now, ...reading(14, 20), fontFamily: FONT.normal, textColor: isWaiting ? colors.soft : colors.text });
     endGroup();

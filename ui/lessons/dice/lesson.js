@@ -11,7 +11,7 @@
 // The dice, from 01-basic-js-by-example/_first-coding-projects/04-dice.htm, in seven steps.
 // A text is { en, tr }; `code` in it is shown as code. say: the comments and the texts of the code in one language.
 // A check looks at the page that runs, never at the text of the code, so every way of writing it that works is right.
-// It answers true or false, or { isDone, now, how, gap }: now is what is on the page at that moment, how the sum behind
+// It answers true or false, or { isDone, now, how, gap }: now is what is on the page at that moment (a value or { en, tr }), how the sum behind
 // it, gap the place between two objects ({ from, to, top, text }) that is drawn on the page until the check passes.
 // opening: the code of a step before the learner writes; its lines come into the learner's own code (code-merge.js).
 // goal: where the thing of the step will stand, drawn on the page until the first check passes.

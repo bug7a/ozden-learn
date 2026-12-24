@@ -11,7 +11,7 @@
 // sends the window, the checks and the two tools of OzdenUI they use, runs them side by side and brings the pictures back.
 //
 //     node tools/winpc-web.js                        the lessons and the whole window (1140 x 642 and 1000 x 560)
-//     node tools/winpc-web.js lesson [arguments]     only checks/lesson-check.js (Ex: --only hello)
+//     node tools/winpc-web.js lesson [arguments]     only checks/lesson-check.js (Ex: --only hello, --only snake --repeat 20)
 //     node tools/winpc-web.js window [arguments]     only checks/window-check.js; --pictures: they come to _screenshots/
 //     node tools/winpc-web.js shot [arguments]       a picture: test/screenshot.js of OzdenUI with these arguments, the page
 //                                                    is the window; --kept '{...}': what the app has kept (progress.js)
@@ -33,7 +33,8 @@ const PROJECT = path.join(__dirname, "..");
 const OZDENUI = path.join(PROJECT, "../..");
 const PLACE = "__projects/ozden-learn/";
 const PAGE = PLACE + "ui/index.html";
-const REMOTE = "claude/ozden-learn-web";
+// WHY a folder for each kind: a picture can be taken while the lessons are checked; the same kind twice at once can not run
+const REMOTE = "claude/ozden-learn-web" + (process.argv[2] ? "-" + process.argv[2] : "");
 const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "context", "index.htm", "_api-summary.js", "__handbook", "_starter"];
 // The screens of the window for "rings", opened with these lines
 const OPEN_LESSON = "Progress.set({ theme: 'minimal', hasStarted: true, openProject: 'dice' }); Progress.setProject('dice', { step: 1, done: 1, hints: 0, code: OzdenLessons.dice.steps[1].solution(inLanguage) }); app.isLessonOpen = true; draw();";
@@ -58,6 +59,8 @@ const SCREEN_WAIT = 2600;       // ms: the page of the learner has run and its c
 const NOISE = /post-quantum|store now, decrypt later|openssh\.com\/pq|may need to be upgraded/;
 
 function partsOf([kind, ...rest]) {
+    // WHY in parts: all the lessons, or many repeats, take longer than one part may
+    if (kind === "lesson" && (rest.includes("--repeat") || !rest.includes("--only"))) return ["1/5", "2/5", "3/5", "4/5", "5/5"].map(part => ({ name: "lesson " + part, args: [PLACE + "checks/lesson-check.js", "--part", part, ...rest] }));
     if (kind === "lesson") return [{ name: "lesson", args: [PLACE + "checks/lesson-check.js", ...rest] }];
     if (kind === "window") {
         const args = rest.flatMap(option => option === "--pictures" ? [option, "_screenshots"] : [option]);

@@ -61,12 +61,16 @@ var LessonParts = (function () {
         },
     });
 
+    // move: { left, top }, how far a thing went when a key was pressed
+    const signed = number => (number > 0 ? "+" : "") + number;
+    const moveText = ({ left, top }) => left || top ? "left " + signed(left) + ", top " + signed(top) : { en: "it does not move", tr: "yerinde duruyor" };
+
     const rightOf = object => object.left + object.width;
     const bottomOf = object => object.top + object.height;
     const isApart = (one, other) => rightOf(one) <= other.left || rightOf(other) <= one.left || bottomOf(one) <= other.top || bottomOf(other) <= one.top;
     // The numbers in a text, in their order
     const numbersIn = text => (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 
-    return { place, make, program, there, isAt, isSized, rightOf, bottomOf, isApart, numbersIn };
+    return { place, make, program, there, isAt, isSized, rightOf, bottomOf, isApart, numbersIn, moveText };
 
 })();

@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Runs every step of every lesson in the real frame of the learner, in headless Chrome:
-//   - what a step opens with must run and not pass, its solution must pass, in both languages;
+//   - what a step opens with must run, not pass and not say "now undefined"; its solution must pass, in both languages;
 //   - a learner whose code differs from the lesson (checks/lessons/) goes through every step: the lines of the lesson come into
 //     that code, the opening runs and the solution passes;
 //   - the usual mistakes must be seen, with what the page shows now;
@@ -19,6 +19,8 @@
 //     --green                                says which checks pass before anything is written: right for what the step
 //                                            before has made ("12 + 3 is 15"), wrong for a check that looks at nothing yet
 //     --only hello,table                     only these lessons (the examples of the handbook and the stops: not)
+//     --repeat 20                            every case so many times: for a lesson with random numbers, whose checks must
+//                                            not fail a right code once in a while
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
@@ -134,6 +136,8 @@ function casesOf(facts) {
 
 // *** THE ANSWERS: "" when the case went as it should
 const NO_ANSWER = "no answer";
+const BLANK = /undefined|null|\[object|^[\s,·–-]+$/;
+const saidNow = now => now?.en ?? now ?? "";     // a value of the page, or a text of the lesson in two languages
 const NO_STEP = 1000;               // a step that is not there: the page runs, nothing is checked
 
 function faultOf(testCase, messages) {
@@ -146,13 +150,18 @@ function faultOf(testCase, messages) {
     if (!checked) return NO_ANSWER;
     if (testCase.expect === "run") return "";
     const failed = checked.results.flatMap((result, index) => result.isDone ? [] : [index]);
-    if (testCase.expect === "open") return failed.length ? "" : "every check passes before anything is written";
+    if (testCase.expect === "open") {
+        // WHY only here: later the page itself may say "undefined", by the mistake of the learner
+        const blank = checked.results.find(({ isDone, now }) => !isDone && BLANK.test(saidNow(now)));
+        if (blank) return "says nothing to a learner: now " + saidNow(blank.now);
+        return failed.length ? "" : "every check passes before anything is written";
+    }
     if (testCase.expect === "pass") {
         if (testCase.count && checked.results.length !== testCase.count) return "checks: " + checked.results.length + ", not " + testCase.count;
         return failed.length ? "failed checks: " + JSON.stringify(checked.results) : "";
     }
     if (failed.join() !== testCase.fails.join()) return "failed: [" + failed + "], not [" + testCase.fails + "] " + JSON.stringify(checked.results);
-    const { now } = checked.results[failed[0]];
+    const now = saidNow(checked.results[failed[0]].now);
     return testCase.now === undefined || now === testCase.now ? "" : "now: " + now + ", not " + testCase.now;
 }
 
@@ -174,6 +183,7 @@ function sayGreen({ name, lesson, stepIndex }, messages, facts) {
 // *** IN THE WINDOW
 const { PROJECTS } = uiScripts(["lessons/projects.js"], ["PROJECTS"]);
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : [];
+const repeat = process.argv.includes("--repeat") ? Number(process.argv[process.argv.indexOf("--repeat") + 1]) : 1;
 const [part, partCount] = (process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "1/1").split("/").map(Number);
 const LESSONS_FOLDER = path.join(__dirname, "../ui/lessons");
 const HOST_FILES = ["learner-page.js", "code-tokens.js", "book-entries.js", "lessons/lesson-parts.js", ...PROJECTS.map(key => "lessons/" + key + "/lesson.js")];
@@ -239,7 +249,7 @@ async function main() {
             const pictures = (code.match(/images\/[\w.-]+/g) || []).filter(file => !fs.existsSync(path.join(LESSONS_FOLDER, "handbook", file)));
             if (pictures.length) faults.push("handbook · " + word + ": a picture is missing: " + pictures.join(", "));
         }
-        const cases = casesOf(facts).filter((testCase, index) => index % partCount === part - 1);
+        const cases = Array.from({ length: repeat }, () => casesOf(facts)).flat().filter((testCase, index) => index % partCount === part - 1);
         let silentCount = 0;
         const runAll = async (waiting, together) => {
             const work = async () => {

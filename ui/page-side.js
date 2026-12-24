@@ -339,7 +339,9 @@ const OzdenLearn = (function () {
             const put = value => { object.inputElement.value = value; };
             const write = value => actAsPerson(() => {
                 put(value);
-                for (const name of ["input", "change"]) object.inputElement.dispatchEvent(new Event(name, { bubbles: true }));
+                for (const event of [new Event("input", { bubbles: true }), new KeyboardEvent("keyup", { key: value.slice(-1), bubbles: true }), new Event("change", { bubbles: true })]) {
+                    object.inputElement.dispatchEvent(event);
+                }
             });
             return { ...factsOf(item), text: object.text, title: object.titleElement.innerText.trim(), write, put };
         });
@@ -351,6 +353,11 @@ const OzdenLearn = (function () {
         const settled = waiting.map(picture => new Promise(done => ["load", "error"].forEach(name => picture.addEventListener(name, done, { once: true }))));
         await Promise.race([Promise.all([document.fonts.ready, ...settled]), new Promise(done => realTimeout(done, LONGEST_FILE))]);
     }
+
+    // A key of the keyboard, as when the page has it: "ArrowLeft"
+    const key = name => actAsPerson(() => ["keydown", "keyup"].forEach(kind => {
+        document.body.dispatchEvent(new KeyboardEvent(kind, { key: name, code: name, bubbles: true, cancelable: true }));
+    }));
 
     // What a play on the page showed: it is played once for all the checks of the step
     const played = new Map();
@@ -370,7 +377,7 @@ const OzdenLearn = (function () {
     });
 
     const look = {
-        icons, buttons, labels, inputs, boxes, once, pressManyTimes,
+        icons, buttons, labels, inputs, boxes, key, once, pressManyTimes,
         pageColor: () => getComputedStyle(document.body).backgroundColor,
         wait: seconds => clock.wait(seconds * 1000), setTime: (...values) => clock.setTime(...values), time: () => clock.time(),
     };
