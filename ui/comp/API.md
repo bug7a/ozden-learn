@@ -170,6 +170,7 @@ Params:
 - `showLineNumbers: 1`
 - `wrapLines: 0`: 1: a long line goes on in the next row (0: the view scrolls sideways)
 - `placeholder: ""`
+- `ownUndo: 0`: 1: the editor keeps its own undo (for a page that opens and closes iframes: WebKit forgets the undo then)
 - `changeDelay: 0`: ms: onChange waits for the typing to rest
 - `ariaLabel: "Code"`
 - `completionItems: []`: Code completion: [{ text, insertText, kind, description, parent }] (Ex: the tables and the columns of a database)
@@ -183,7 +184,7 @@ Params:
 - `styleName: "light"`: "light", "dark", "minimal", "minimalDark" or a name added to CodeEditor.styles
 - `style: { box, text, gutter, activeLine, selection, placeholder, scrollBar, completionList, completionRow, completionActive, completionMatch, completionNote, findBar, findField, findButton, findCount, found, kinds }`: Light style package (default)
 
-Functions: `getPlaceOf(lineNumber, column = 1)`, `getPositionAt(clientX, clientY)`, `createOverCode(makeObjects)`, `setValue(value, silent = 0)`, `getValue()`, `insertText(text)`, `getSelectedText()`, `setLanguage(language)`, `setReadOnly(value)`, `setShowLineNumbers(value)`, `setWrapLines(value)`, `getTopLine()`, `scrollToLine(lineNumber)`, `setTabSize(size)`, `goToLine(lineNumber)`, `focusEditor()`, `setTheme(styleName)`, `setTextSize(fontSize, lineHeight = Math.round(fontSize * LINE_HEIGHT_OF_FONT)`, `setCompletionItems(items)`, `openCompletion()`, `closeCompletion()`, `isCompletionOpen()`, `openFind(withReplace = 0)`, `closeFind()`, `isFindOpen()`, `setFindText(text)`, `findNext()`, `findPrevious()`, `replaceFound(text = null)`, `replaceAllFound(text = null)`, `setSearchable(value)`
+Functions: `getPlaceOf(lineNumber, column = 1)`, `getPositionAt(clientX, clientY)`, `createOverCode(makeObjects)`, `setValue(value, silent = 0)`, `getValue()`, `insertText(text)`, `undo()`, `redo()`, `getSelectedText()`, `setLanguage(language)`, `setReadOnly(value)`, `setShowLineNumbers(value)`, `setWrapLines(value)`, `getTopLine()`, `scrollToLine(lineNumber)`, `setTabSize(size)`, `goToLine(lineNumber)`, `focusEditor()`, `setTheme(styleName)`, `setTextSize(fontSize, lineHeight = Math.round(fontSize * LINE_HEIGHT_OF_FONT)`, `setCompletionItems(items)`, `openCompletion()`, `closeCompletion()`, `isCompletionOpen()`, `openFind(withReplace = 0)`, `closeFind()`, `isFindOpen()`, `setFindText(text)`, `findNext()`, `findPrevious()`, `replaceFound(text = null)`, `replaceAllFound(text = null)`, `setSearchable(value)`
 
 Style packages: `light`, `dark`, `minimal`, `minimalDark`
 

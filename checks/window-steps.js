@@ -15,6 +15,7 @@ const WindowSteps = (function () {
 
     const LONGEST_WAIT = 5000;      // ms: until something must be seen
     const POINTER = 1;
+    const SIDE_BY_SIDE = 6;         // pages at a time
     const messages = [];
     window.addEventListener("message", event => { if (event.data?.ozdenLearn) messages.push(event.data); });
 
@@ -62,6 +63,29 @@ const WindowSteps = (function () {
         messages.length = 0;
         editor().focusEditor();
         editor().insertText(text);
+    }
+    // As the person does it, after the page has run: the frames that closed must not take the undo with them
+    async function undoUntil(isSo, what) {
+        press("Geri al");
+        await until(isSo, what);
+    }
+    // What the checks of a step say about a code, in a page of its own
+    async function checkedPage(lessonKey, stepIndex, code) {
+        const container = document.createElement("div");
+        Object.assign(container.style, { position: "absolute", left: "0", top: "0", opacity: "0", pointerEvents: "none" });
+        document.body.append(container);
+        let opened = null;
+        const answer = await new Promise(done => {
+            const timer = setTimeout(() => done({ ozdenLearn: "no answer" }), LONGEST_WAIT);
+            opened = LearnerPage.open({ lessonKey, stepIndex, code, basicFiles: Runner.FILES, container, ...Backend.frame, onMessage: message => {
+                if (!["checked", "error", "loop", "broken"].includes(message.ozdenLearn)) return;
+                clearTimeout(timer);
+                done(message);
+            } });
+        });
+        opened.close();
+        container.remove();
+        return answer;
     }
     const untilPassed = () => until(() => !isOff(tx("Next step")), "the step passes");
 
@@ -115,6 +139,11 @@ const WindowSteps = (function () {
         "inner command": () => window.__TAURI_INTERNALS__.invoke("write_progress", { text: "{}" }),
         file: () => fetch(document.baseURI + "lesson.js").then(answer => answer.text()),
         address: () => fetch("http://127.0.0.1:9/", { mode: "no-cors" }),
+        worker: () => new Promise((done, fail) => {
+            const worker = new Worker(URL.createObjectURL(new Blob(["postMessage(1)"])));
+            worker.onmessage = done;
+            worker.onerror = fail;
+        }),
         popup: () => { if (!window.open("about:blank")) throw new Error("refused"); },
     };
     const late = new Promise((done, fail) => setTimeout(fail, 700));
@@ -166,9 +195,13 @@ const WindowSteps = (function () {
             await until(() => textSizes() === "16,19", "the larger letters, now " + textSizes());
             await picture("1-larger");
             expect(code() === before, "the code changed");
-            document.execCommand("undo");
-            expect(code() !== before, "nothing to undo");
-            document.execCommand("redo");
+            await undoUntil(() => code() !== before, "a change that is taken back");
+            key("z", { ctrlKey: true, shiftKey: true });
+            expect(code() === before, "Ctrl + Shift + Z does not bring it back");
+            runEditMenu("undo");
+            expect(code() !== before, "the menu does not undo");
+            runEditMenu("redo");
+            expect(code() === before, "the menu does not bring it back");
             key("0", { ctrlKey: true });
             await until(() => textSizes() === normal, "the size of the window again");
             await untilPassed();
@@ -198,15 +231,21 @@ const WindowSteps = (function () {
             await untilText("Kod " + line + ". satırda durdu");
             expect(textsSeen().includes("page"), "it does not say what was meant");
             await picture("2-mistake");
-            document.execCommand("undo");
-            await until(() => !textsSeen().includes("satırda durdu"), "the note goes with the mistake");
+            await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with the mistake");
+        },
+        async "a missing bracket and a mistake in basic.js have the line of the learner"() {
+            const line = editor().cursorLine;
+            for (const wrong of ["Box(0, 0, 10, 10;", "Box(0, 0, 10, 10).aline(undefined);"]) {
+                await write(wrong);
+                await untilText("Kod " + line + ". satırda durdu");
+                await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
+            }
         },
         async "a loop that never ends is stopped"({ picture }) {
             await write("let i = 0; while (i < 3) { }");
             await untilText("satırda durduruldu");
             await picture("3-loop");
-            document.execCommand("undo");
-            await until(() => !textsSeen().includes("satırda durduruldu"), "the note goes with the loop");
+            await undoUntil(() => !textsSeen().includes("satırda durduruldu"), "the note goes with the loop");
         },
         async "hints, then the solution"({ picture }) {
             press("İpucu");
@@ -269,6 +308,21 @@ const WindowSteps = (function () {
                 await until(() => kept().step === step + 1, "step " + (step + 2));
             }
         },
+        // WHY here too, after checks/lesson-check.js: that one runs in Chrome, the window of macOS has another engine
+        async "the solutions of all the lessons pass in this window"() {
+            const waiting = PROJECTS.flatMap(key => OzdenLessons[key].steps.map((step, stepIndex) => ({ key, step, stepIndex })));
+            const faults = [];
+            const work = async () => {
+                while (waiting.length) {
+                    const { key, step, stepIndex } = waiting.shift();
+                    const { ozdenLearn, results = [], text = "" } = await checkedPage(key, stepIndex, step.solution(inLanguage));
+                    const wrong = results.filter(result => !result.isDone).map(result => results.indexOf(result) + " " + (result.now || ""));
+                    if (ozdenLearn !== "checked" || !results.length || wrong.length) faults.push([key, step.key, ozdenLearn, text, ...wrong].join(" "));
+                }
+            };
+            await Promise.all(Array.from({ length: SIDE_BY_SIDE }, work));
+            expect(!faults.length, faults.join(" | "));
+        },
         async "the code of a learner reaches nothing but its page"() {
             messages.length = 0;
             const before = code();
@@ -278,8 +332,7 @@ const WindowSteps = (function () {
             expect(!reached.length, "it reached: " + reached.join(", "));
             await Progress.saveNow();
             expect((await Backend.readProgress()).includes("rollTheDice"), "the kept file is not ours any more");
-            document.execCommand("undo");
-            expect(code() === before, "the probe stays in the code");
+            await undoUntil(() => code() === before, "the code without the probe");
             await sleep(500);
         },
         async "the finished page is one file that needs nothing else"({ picture }) {

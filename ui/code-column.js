@@ -34,15 +34,14 @@ function drawCodeColumn({ code, on }) {
             columnTitle(tx("Code"), { left: EDGE, top: 12 });
             HGroup({ left: 0, top: 0, width: "100%", height: "100%", align: "right center", gap: 10, padding: [EDGE - 6, 0] });
                 column.lblSaved = word("", { fontSize: 12, textColor: colors.soft, role: "status" });
-                iconButton("undo", "Undo", () => {
-                    column.editor.focusEditor();
-                    document.execCommand("undo");
-                });
+                iconButton("undo", "Undo", () => column.editor.undo());
             endGroup();
         endBox();
 
-        // CODE EDITOR: The code
+        // CODE EDITOR: The code. WHY ownUndo: each run closes the frame of the page before it, and the window of macOS forgets
+        // the undo of the browser then
         column.editor = CodeEditor({
+            ownUndo: 1,
             styleName, left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + HEAD_HEIGHT + "px)", language: CODE_LANGUAGE, value: code,
             ariaLabel: tx("Code"), completeWhileTyping: 0, style: codeStyle(), findTexts: findTexts(),
             onChange: () => {

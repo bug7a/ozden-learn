@@ -29,7 +29,7 @@ function drawFirstScreen(root) {
             sentence(tx("Change the color in the line and look at the page."), { fontSize: 16, lineHeight: "26px", textColor: colors.soft, css: { marginTop: "8px", marginBottom: "30px" } });
             // CODE EDITOR: One line
             const editor = CodeEditor({
-                styleName, width: "100%", height: 54, language: CODE_LANGUAGE, value: FIRST_LINE, showLineNumbers: 0, completeWhileTyping: 0, searchable: 0, ariaLabel: tx("Code"),
+                ownUndo: 1, styleName, width: "100%", height: 54, language: CODE_LANGUAGE, value: FIRST_LINE, showLineNumbers: 0, completeWhileTyping: 0, searchable: 0, ariaLabel: tx("Code"),
                 style: { box: { border: 2, borderColor: colors.focus, round: 6, color: colors.side }, text: { fontSize: 18, lineHeight: 26, fontFamily: FONT.code, paddingX: 18, paddingY: 12 }, activeLine: { color: "transparent" } },
                 onChange: () => {
                     cancelRun?.();

@@ -10,11 +10,13 @@
 use crate::frame::MAIN;
 use tauri::{
     menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
-    AppHandle, Manager,
+    AppHandle, Emitter, Manager,
 };
 
 const QUIT: &str = "quit";
 const CLOSE: &str = "close";
+const UNDO: &str = "undo";
+const REDO: &str = "redo";
 
 pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> {
     let say = |english: &'static str, turkish: &'static str| match language {
@@ -43,6 +45,15 @@ pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> 
         true,
         Some("CmdOrCtrl+W"),
     )?;
+    // WHY items of our own for these two: the editor keeps its undo itself (ui/code-column.js), the system knows none
+    let undo = MenuItem::with_id(app, UNDO, say("Undo", "Geri Al"), true, Some("CmdOrCtrl+Z"))?;
+    let redo = MenuItem::with_id(
+        app,
+        REDO,
+        say("Redo", "Yinele"),
+        true,
+        Some("CmdOrCtrl+Shift+Z"),
+    )?;
     let of_app = Submenu::with_items(
         app,
         "Ozden Learn",
@@ -66,8 +77,8 @@ pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> 
         say("Edit", "Düzen"),
         true,
         &[
-            &PredefinedMenuItem::undo(app, Some(say("Undo", "Geri Al")))?,
-            &PredefinedMenuItem::redo(app, Some(say("Redo", "Yinele")))?,
+            &undo,
+            &redo,
             &line()?,
             &PredefinedMenuItem::cut(app, Some(say("Cut", "Kes")))?,
             &PredefinedMenuItem::copy(app, Some(say("Copy", "Kopyala")))?,
@@ -90,10 +101,15 @@ pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> 
 }
 
 pub fn on_event(app: &AppHandle, event: MenuEvent) {
-    if ![QUIT, CLOSE].contains(&event.id().as_ref()) {
-        return;
-    }
-    if let Some(window) = app.get_webview_window(MAIN) {
-        let _ = window.close();
+    match event.id().as_ref() {
+        name @ (UNDO | REDO) => {
+            let _ = app.emit_to(MAIN, "edit-menu", name);
+        }
+        QUIT | CLOSE => {
+            if let Some(window) = app.get_webview_window(MAIN) {
+                let _ = window.close();
+            }
+        }
+        _ => {}
     }
 }

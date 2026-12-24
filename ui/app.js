@@ -17,6 +17,7 @@ const start = async function () {
     draw();
     page.onResize(fitText);
     window.addEventListener("keydown", onSizeKey);
+    Backend.onEditMenu(runEditMenu);
     app.isReady = true;
 };
 
@@ -44,6 +45,14 @@ function openProject(key) {
 function closeLesson() {
     app.isLessonOpen = false;
     draw();
+}
+
+// "undo" or "redo", from the menu of macOS. The other text fields (find and replace) have the undo of the browser
+function runEditMenu(name) {
+    const editor = app.root.lesson?.codeColumn.editor || app.root.firstEditor;
+    const isInOtherField = document.activeElement?.tagName === "INPUT";
+    if (editor && !isInOtherField) editor[name]();
+    else document.execCommand(name);
 }
 
 // *** THE SIZE OF THE TEXTS
