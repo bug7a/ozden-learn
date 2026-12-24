@@ -209,6 +209,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Türkçede biten dersin altındaki "Sıradaki: Matematik oyunu" düğmesinin yazısı kesiliyordu (1140 px'te de): yanındaki düğme artık "Kaydet".
   - Kendi projeler listesinde dosya kaydedilince uzun dosya adı öbür düğmeleri eziyordu.
   - "Sayfadaki nesneler" pencere daraltılınca ölçüsünü yenilemiyordu; sayfa açılır açılmaz başlık çubuğuna basmak çift basış sayılıyordu.
+  - macOS'ta "Geri al" (⌘Z) ilk ekranda ve yeni projenin ad kutusunda çalışmıyordu: `root.own`, basic.js'in `own()` işleviyle çakışıyordu.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
 
 ## Açık sorular

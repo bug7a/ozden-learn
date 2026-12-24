@@ -113,7 +113,7 @@ function showProjects(values) {
 
 // "undo" or "redo", from the menu of macOS. The other text fields (find and replace) have the undo of the browser
 function runEditMenu(name) {
-    const editor = (app.root.lesson || app.root.own)?.codeColumn.editor || app.root.firstEditor;
+    const editor = (app.root.lesson || app.root.ownProject)?.codeColumn.editor || app.root.firstEditor;
     const isInOtherField = document.activeElement?.tagName === "INPUT";
     if (editor && !isInOtherField) editor[name]();
     else document.execCommand(name);

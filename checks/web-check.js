@@ -186,13 +186,13 @@ const STEPS = {
             openProject(Progress.ownKey(Progress.addOwn({ name: "A page", code: OzdenLessons.dice.steps.at(-1).solution(inLanguage) })));
         });
         const untilList = most => page.waitForFunction(most => {
-            const { under } = app.root.own.resultColumn;
+            const { under } = app.root.ownProject.resultColumn;
             return under.width < most && [...under.elem.querySelectorAll('[role="button"] .basic_label')].some(elem => elem.innerText === "imgDice2");
         }, WAIT, most).catch(() => { throw new Error("no list in a room under " + most + " px"); });
         await untilList(600);
         await page.setViewport({ width: 1000, height: 560 });
         await untilList(330);
-        const cut = await page.evaluate(() => [...app.root.own.resultColumn.under.elem.querySelectorAll('[role="button"] .basic_label')].filter(elem => elem.scrollWidth > elem.clientWidth).map(elem => elem.innerText));
+        const cut = await page.evaluate(() => [...app.root.ownProject.resultColumn.under.elem.querySelectorAll('[role="button"] .basic_label')].filter(elem => elem.scrollWidth > elem.clientWidth).map(elem => elem.innerText));
         expect(!cut.length, "cut: " + cut.join(", "));
         await page.evaluate(async () => {
             Progress.removeOwn(Progress.ownIds()[0]);

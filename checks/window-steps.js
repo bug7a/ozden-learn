@@ -20,8 +20,8 @@ const WindowSteps = (function () {
     const messages = [];
     window.addEventListener("message", event => { if (event.data?.ozdenLearn) messages.push(event.data); });
 
-    const lesson = () => app.root.lesson || app.root.own;       // the columns of the screen that is open
-    const own = () => app.root.own;
+    const lesson = () => app.root.lesson || app.root.ownProject;       // the columns of the screen that is open
+    const own = () => app.root.ownProject;
     const editor = () => lesson().codeColumn.editor;
     const code = () => editor().getValue();
     const kept = () => Progress.projectOf(Progress.get("openProject"));
@@ -220,7 +220,12 @@ const WindowSteps = (function () {
             messages.length = 0;
             press("tomato");
             await until(() => messages.some(message => message.ozdenLearn === "ran"), "the page after another color");
-            expect(app.root.firstEditor.getValue() === 'page.color = "tomato";', "the line: " + app.root.firstEditor.getValue());
+            const { firstEditor } = app.root;
+            expect(firstEditor.getValue() === 'page.color = "tomato";', "the line: " + firstEditor.getValue());
+            firstEditor.focusEditor();
+            firstEditor.insertText(" ");
+            runEditMenu("undo");
+            expect(firstEditor.getValue() === 'page.color = "tomato";', "the menu does not undo here: " + firstEditor.getValue());
         },
         async "the language changes the whole window"() {
             press("English");
@@ -542,7 +547,12 @@ const WindowSteps = (function () {
             press("My projects");
             await until(() => hasButton("Empty page"), "the form of a new project");
             await picture("14-new");
-            fillField(document.querySelector('input[aria-label="Its name"]'), "Çiçek bahçesi");
+            const field = document.querySelector('input[aria-label="Its name"]');
+            field.focus();
+            document.execCommand("insertText", false, "Garden");
+            runEditMenu("undo");
+            expect(field.value === "", "the menu does not undo in the name: " + field.value);
+            fillField(field, "Çiçek bahçesi");
             press("Start");
             await until(own, "the own project");
             expect(ownNow().name === "Çiçek bahçesi" && code() === EMPTY_PAGE, "it is not kept: " + JSON.stringify(ownNow()));

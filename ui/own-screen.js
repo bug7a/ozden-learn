@@ -182,7 +182,8 @@ function drawOwnScreen(root, id) {
     if (place.code === EMPTY_PAGE) codeColumn.placeCaret(...EMPTY_PAGE_CARET);
     else codeColumn.placeCaret(1, 1);
     place.run();
-    root.own = { codeColumn, piecesColumn: leftColumn, resultColumn, rows: () => rows, over: showRow };
+    // WHY not `own`: every object of basic.js has a function with that name
+    root.ownProject = { codeColumn, piecesColumn: leftColumn, resultColumn, rows: () => rows, over: showRow };
 }
 
 // A project shows this picture of the person
