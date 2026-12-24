@@ -10,4 +10,4 @@ SPDX-License-Identifier: Apache-2.0
 # Ozden Learn
 
 Read [CLAUDE.md](CLAUDE.md) before editing this project. Its rules apply to every coding assistant.
-Check [plan.md](plan.md) for the current stage and the design approval gate.
+Check [plan.md](plan.md) for the current stage and the open questions.

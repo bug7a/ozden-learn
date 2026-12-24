@@ -8,3 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Ozden Learn
 Copyright 2026 Bugra Ozden
+
+This app holds:
+- basic.js and the components of OzdenUI, Copyright 2020-2026 Bugra Ozden, Apache License 2.0
+- Open Sans, Apache License 2.0 (ui/basic/font/open-sans/)
