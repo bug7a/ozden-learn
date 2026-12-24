@@ -15,6 +15,8 @@
 //     node tools/winpc-web.js window [arguments]     only checks/window-check.js; --pictures: they come to _screenshots/
 //     node tools/winpc-web.js shot [arguments]       a picture: test/screenshot.js of OzdenUI with these arguments, the page
 //                                                    is the window; --kept '{...}': what the app has kept (progress.js)
+//     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (first, lesson,
+//                                                    lesson-dark, projects): a click leaves no ring, the Tab key shows where it is
 //     node tools/winpc-web.js kit [arguments]        test/run-tests.js of OzdenUI there (Ex: kit behavior --only code-editor)
 // The exit code is 0 only when every part passed.
 
@@ -31,6 +33,17 @@ const PLACE = "__projects/ozden-learn/";
 const PAGE = PLACE + "ui/index.html";
 const REMOTE = "claude/ozden-learn-web";
 const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "context", "index.htm", "_api-summary.js", "__handbook", "_starter"];
+// The screens of the window for "rings", opened with these lines
+const OPEN_LESSON = "Progress.set({ theme: 'minimal', hasStarted: true, openProject: 'dice' }); Progress.setProject('dice', { step: 1, done: 1, hints: 0, code: OzdenLessons.dice.steps[1].solution(inLanguage) }); app.isLessonOpen = true; draw();";
+const SCREENS = {
+    first: "Progress.set({ theme: 'minimal' }); draw();",
+    lesson: OPEN_LESSON,
+    "lesson-dark": OPEN_LESSON.replace("'minimal'", "'minimalDark'"),
+    projects: OPEN_LESSON + " closeLesson();",
+};
+// Two stops of the Tab key with no ring that are right: the code (its caret shows) and a text that scrolls (Chrome stops at it)
+const KNOWN_STOPS = "only the caret|the browser stops at it";
+const SCREEN_WAIT = 2600;       // ms: the page of the learner has run and its checks have answered
 // The warnings of the SSH server of winpc about its key exchange, on every call
 const NOISE = /post-quantum|store now, decrypt later|openssh\.com\/pq|may need to be upgraded/;
 
@@ -46,6 +59,15 @@ function partsOf([kind, ...rest]) {
         const keeps = kept.length ? ["--init", "try { localStorage.setItem('ozden-learn', " + JSON.stringify(kept[1]) + ") } catch (error) {}"] : [];
         return [{ name: "shot", args: ["test/screenshot.js", PAGE, ...keeps, ...rest] }];
     }
+    if (kind === "rings") {
+        const names = rest.length ? rest : Object.keys(SCREENS);
+        const run = name => ["--run", SCREENS[name] + " await new Promise(done => setTimeout(done, " + SCREEN_WAIT + "));"];
+        // WHY a Chrome for each screen: two tabs of one Chrome wait for each other for ever, each has a page of a learner in it
+        return names.flatMap(name => [
+            { name: name + ", a click", args: ["test/focus-rings.js", PAGE, ...run(name)], needsBasic: true },
+            { name: name + ", the Tab key", args: ["test/focus-rings.js", "--keyboard", PAGE, ...run(name)], needsBasic: true, known: KNOWN_STOPS },
+        ]);
+    }
     if (kind === "kit") return [{ name: "kit", args: ["test/run-tests.js", ...rest], needsKit: true }];
     if (kind) throw new Error("unknown part: " + kind + " (see the top of tools/winpc-web.js)");
     return [
@@ -55,19 +77,41 @@ function partsOf([kind, ...rest]) {
     ];
 }
 
-// Runs on winpc: every part at once, what each one printed after the other. WHY a file: the quotes of the arguments break
+// Runs on winpc: the parts side by side, what each one printed after the other. WHY a file: the quotes of the arguments break
 // on their way through ssh and PowerShell
 function runThere() {
-    const { spawn } = require("child_process");
+    const { spawn, spawnSync } = require("child_process");
+    const SIDE_BY_SIDE = 5;
+    const LONGEST_PART = 90000;    // ms: a part that hangs is ended with its Chrome, and what it has printed is shown
     const parts = JSON.parse(require("fs").readFileSync("parts.json", "utf8"));
-    const ends = parts.map(({ name, args }) => new Promise(done => {
+    // A part whose faults are all known ones has passed
+    const codeOf = (code, text, known) => {
+        const faults = text.split("\n").filter(line => /^ +(NONE|WEAK|CUT) /.test(line));
+        return code === 1 && known && faults.length && faults.every(line => new RegExp(known).test(line)) ? 0 : code;
+    };
+    const run = ({ name, args, known }) => new Promise(done => {
         const program = spawn(process.execPath, args);
         let text = "";
         program.stdout.on("data", data => text += data);
         program.stderr.on("data", data => text += data);
-        program.on("close", code => done({ name, code, text }));
-    }));
-    Promise.all(ends).then(answers => {
+        const timer = setTimeout(() => {
+            text += "\nNO END in " + LONGEST_PART / 1000 + " s";
+            spawnSync("taskkill", ["/T", "/F", "/PID", String(program.pid)]);
+        }, LONGEST_PART);
+        program.on("close", code => {
+            clearTimeout(timer);
+            done({ name, code: codeOf(code, text, known), text });
+        });
+    });
+    const answers = [];
+    const waiting = [...parts.entries()];
+    const work = async () => {
+        while (waiting.length) {
+            const [index, part] = waiting.shift();
+            answers[index] = await run(part);
+        }
+    };
+    Promise.all(Array.from({ length: SIDE_BY_SIDE }, work)).then(() => {
         for (const { name, code, text } of answers) console.log(text.trimEnd().split("\n").map(line => name + ": " + line).join("\n") + (code ? "\n" + name + ": exit code " + code : ""));
         process.exitCode = answers.some(({ code }) => code) ? 1 : 0;
     });
@@ -95,9 +139,11 @@ function main() {
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "ozden-learn-web-"));
     try {
         const files = parts.some(({ needsKit }) => needsKit) ? filesIn(OZDENUI, KIT_FOLDERS) : filesIn(PROJECT, ["ui", "checks"]).map(file => PLACE + file);
+        // The page on which focus-rings.js checks itself
+        if (parts.some(({ needsBasic }) => needsBasic)) files.push(...filesIn(OZDENUI, ["basic"]));
         fs.writeFileSync(path.join(work, "parts.json"), JSON.stringify(parts));
         fs.writeFileSync(path.join(work, "run.js"), "(" + runThere + ")();\n");
-        fs.writeFileSync(path.join(work, "files"), [...new Set([...files, "test/_chrome.js", "test/screenshot.js"])].join("\n") + "\n");
+        fs.writeFileSync(path.join(work, "files"), [...new Set([...files, "test/_chrome.js", "test/screenshot.js", "test/focus-rings.js", "test/_keyboard-rings.js"])].join("\n") + "\n");
         execFileSync("tar", ["-czf", path.join(work, "web.tgz"), "-T", path.join(work, "files")], { cwd: OZDENUI, env: { ...process.env, COPYFILE_DISABLE: "1" } });
         remote("New-Item -ItemType Directory -Force -Path \"$HOME\\" + REMOTE.replace("/", "\\") + "\" | Out-Null");
         execFileSync("scp", ["-q", ...CONNECTION, ...["web.tgz", "parts.json", "run.js"].map(name => path.join(work, name)), "winpc:" + REMOTE + "/"], { stdio: ["ignore", "inherit", "ignore"] });
