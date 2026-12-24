@@ -235,7 +235,7 @@ function drawUnderParts({ words, left = () => {}, right = () => null, note = nul
 function drawStopUnder(stop, { goToLine, again }) {
     return drawUnderParts({
         words() {
-            word(stop.title, { ...reading(15, 20), fontFamily: FONT.bold, textColor: colors[stop.tone] });
+            heading(stop.title, { ...reading(15, 20), textColor: colors[stop.tone] });
             sentence(stop.advice);
         },
         left: () => { if (stop.line) button("Go to the line", goToLine); },
@@ -246,7 +246,7 @@ function drawStopUnder(stop, { goToLine, again }) {
 function drawExampleUnder(name, close) {
     return drawUnderParts({
         words() {
-            word(tx("The example of {word}", { word: name }), { ...reading(15, 20), fontFamily: FONT.bold });
+            heading(tx("The example of {word}", { word: name }), reading(15, 20));
             sentence(tx("Your own code waits as it is."));
         },
         right: () => button("Back to my page", close, { icon: "back" }),

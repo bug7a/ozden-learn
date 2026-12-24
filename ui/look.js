@@ -100,6 +100,11 @@ function word(value, props = {}) {
         css: { whiteSpace: "pre" }, ...props });
 }
 
+// A title as wide as its box: a long one goes on in a second line
+function heading(value, props = {}) {
+    return word(value, { width: "100%", fontFamily: FONT.bold, css: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" }, ...props });
+}
+
 // A sentence as wide as its box, its `code` in a soft plate. A word the handbook knows opens it there.
 function sentence(value, { onWord = null, ...props } = {}) {
     const label = Label({ text: sentenceHtml(value, !!onWord), width: "100%", height: "auto", ...reading(14, 22), fontFamily: FONT.normal, textColor: colors.text, ...props });

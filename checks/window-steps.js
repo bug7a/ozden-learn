@@ -474,12 +474,14 @@ const WindowSteps = (function () {
         },
         async "the names of all the projects have room under a finished one"() {
             const cut = [];
-            for (const language of ["en", "tr"]) {
+            for (const [language, textSize] of [["en", "window"], ["en", "larger"], ["tr", "larger"], ["tr", "window"]]) {
                 Progress.set({ language });
+                setTextSize(textSize);
                 for (const key of PROJECTS) {
                     const box = createIn(lesson().resultColumn.under, () => Box({ left: 0, top: 0, width: "100%", height: "100%" }));
-                    createIn(box, () => drawFinishedUnder({ lesson: OzdenLessons.dice, lineCount: 40, next: OzdenLessons[key], on: { savedLabel() {} } }));
-                    cut.push(...[...box.elem.querySelectorAll(".basic_label")].filter(elem => elem.scrollWidth > elem.clientWidth + 1).map(elem => elem.innerText));
+                    createIn(box, () => drawFinishedUnder({ lesson: OzdenLessons[key], lineCount: 40, next: OzdenLessons[key], on: { savedLabel() {} } }));
+                    const isCut = elem => elem.scrollWidth > elem.clientWidth + 1 || elem.getBoundingClientRect().right > box.elem.getBoundingClientRect().right + 1;
+                    cut.push(...[...box.elem.querySelectorAll(".basic_label")].filter(isCut).map(elem => elem.innerText));
                     box.remove();
                 }
             }

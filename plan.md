@@ -214,6 +214,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Üç dersin son önerileri denenince yanlış ya da sığmayan bir sonuç veriyordu: tabloda 20 satır, "çift satırlar" (tekleri yazıyordu) ve boş
     kutuda `NaN`; aranabilir listede 9. ad; şifre üreticide alt alta beş şifre. Öbür derslerin önerileri de kodlarıyla karşılaştırıldı.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
+  - "Yazı: daha büyük" ile dar pencerede biten dersin başlığı ("Multiplication table is ready") kesiliyordu; başlıklar artık alt satıra geçer.
   - Nesnenin `left` ya da `top` satırı unutulunca (ya da yanlış yazılınca) nesne sayfanın dışında kalıyor, görünmüyordu; kontroller yine de
     "Düğme sayfada" diye yeşil oluyordu. Sayfa açılırken dışarıda duran nesne artık yok sayılır, nedeni söylenir: "şu an left yok" (`lost`,
     `page-side.js`). Ders kontrolü bunu her derste dener (`lostCases`). "Yedi ad var" da yazısız etiketleri saymaz.

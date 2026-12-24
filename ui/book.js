@@ -20,7 +20,7 @@ function drawBook({ key, backText = "Back to the lesson", on }) {
 }
 
 function drawBookList(on) {
-    word(tx("Handbook"), { fontFamily: FONT.bold, ...reading(21, 28) });
+    heading(tx("Handbook"), reading(21, 28));
     sentence(tx("The words of the lessons. A word in the code opens too: put the cursor on it and press F1."), { textColor: colors.soft, ...reading(13, 20) });
     for (const { name, keys } of BookEntries.groups()) {
         word(textOf(name), { fontFamily: FONT.bold, ...reading(13, 18), css: { marginTop: "6px" } });
@@ -32,7 +32,7 @@ function drawBookList(on) {
 
 function drawBookEntry(key, on) {
     const { about, example, points } = BookEntries.get(key);
-    word(key, { fontFamily: FONT.bold, ...reading(21, 28) });
+    heading(key, reading(21, 28));
     sentence(textOf(about), { onWord: on.open });
     // LABEL: The example. WHY it wraps: the column is narrow and a code that is only read needs no scroll
     Label({ width: "100%", height: "auto", text: CodeEditor.colorHtml(example.join("\n"), CODE_LANGUAGE, styleName), fontFamily: FONT.code, ...reading(12, 19),

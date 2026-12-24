@@ -58,7 +58,7 @@ function drawFinishedUnder({ lesson, lineCount, next, isAllDone, on }) {
         : tx("You wrote {count} lines. Save them as one file: it opens in every browser, on every computer.", { count: lineCount });
     return drawUnderParts({
         words() {
-            word(title, { ...reading(21, 28), fontFamily: FONT.bold });
+            heading(title, reading(21, 28));
             sentence(text);
             on.savedLabel(sentence("", { ...reading(13, 20), textColor: colors.soft, role: "status" }));
         },
