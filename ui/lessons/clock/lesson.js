@@ -42,7 +42,9 @@ OzdenLessons.clock = (function () {
         text: { en: "It lies exactly on the face", tr: "Kadranın tam üstünde" },
         test: look => {
             const [hand, face] = [part(name)(look), part("face")(look)];
-            return { isDone: ["left", "top", "width", "height"].every(prop => hand[prop] === face[prop]), now: hand.left + ", " + hand.top };
+            const isSame = (...props) => props.every(prop => hand[prop] === face[prop]);
+            const size = hand.width + " × " + hand.height;
+            return { isDone: isSame("left", "top", "width", "height"), now: isSame("left", "top") ? size : hand.left + ", " + hand.top };
         },
     });
     const SECOND = stands("At 15 seconds it points to the 3, at 45 to the 9", "15. saniyede 3'ü, 45. saniyede 9'u gösteriyor", "second", [[[10, 20, 15], [90]], [[10, 20, 45], [270]]]);

@@ -13,6 +13,7 @@ module.exports = {
         { step: "face", what: "in the corner", from: /left: 150,\n\s+top: 60/, to: "left: 0,\n        top: 0", fails: [1], now: "0, 0" },
         { step: "face", what: "smaller", from: /width: 300,\n\s+height: 300/, to: "width: 200,\n        height: 200", fails: [2], now: "200 × 200" },
         { step: "second-hand", what: "beside the face", from: /left: 150(?![\s\S]*left: 150)/, to: "left: 160", fails: [1], now: "160, 60" },
+        { step: "second-hand", what: "smaller than the face", from: /width: 300(?![\s\S]*width: 300)/, to: "width: 30", fails: [1], now: "30 × 300" },
         { step: "second-hand", what: "a picture that is not there", from: "clock-second.svg", to: "second.svg", fails: [0, 1] },
         { step: "seconds", what: "a degree for a second", from: "second * 6", to: "second", fails: [0], now: "15°" },
         { step: "seconds", what: "it only goes on, whatever the time is", from: "basic.time.second * 6", to: "imgSecond.rotate + 6", fails: [0], now: "6°" },

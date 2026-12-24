@@ -27,6 +27,8 @@ const OzdenLearn = (function () {
     const OBJECTS_REST = 300;       // ms between two looks at the objects of the page
     const OBJECTS_PART = 20;        // a look takes at most one part of this many of the time: a page with thousands of objects
     const MOST_PLACES = 60;         // of one line: the page does not show more of them
+    const NO_PLACE = -1000;         // the left and the top basic.js gives an object whose place is not written
+    const lost = new Set();         // the objects that stood outside of the page when it opened, for the checks
 
     function send(type, more = {}) {
         // WHY "*": the frame has no origin of its own, and nothing secret is in these messages
@@ -48,7 +50,12 @@ const OzdenLearn = (function () {
             try {
                 await filesSettled();
                 const checks = OzdenLessons[lessonKey].steps[stepIndex]?.checks || [];
-                send("checked", { results: hasStopped ? [] : checks.map(runCheck) });
+                objectsIn(page.mainBox).filter(isOutside).forEach(({ object }) => lost.add(object));
+                const placeOfLost = textOfLost();
+                const results = hasStopped ? [] : checks.map(runCheck);
+                const firstOpen = results.find(({ isDone }) => !isDone);
+                if (firstOpen && placeOfLost) firstOpen.now ??= placeOfLost;
+                send("checked", { results });
             } catch (error) {
                 // WHY: a fault of the app itself, not of the learner: without a word of it the window would wait forever
                 send("broken", { text: String(error) });
@@ -307,8 +314,20 @@ const OzdenLearn = (function () {
         });
     }
 
+    const isOutside = ({ object, left, top }) => left + object.width < 0 || top + object.height < 0 || left >= page.width || top >= page.height;
+
+    // Why the first of the lost ones is not seen: "left 5000", or that its left was never written. null: none is lost
+    function textOfLost() {
+        const found = objectsIn(page.mainBox).find(({ object }) => lost.has(object));
+        if (!found) return null;
+        const prop = found.left + found.object.width < 0 || found.left >= page.width ? "left" : "top";
+        const value = found.object[prop];
+        return value === NO_PLACE ? { en: "no " + prop, tr: prop + " yok" } : prop + " " + value;
+    }
+
     // WHY _type: the classes of basic.js are not global. Its kinds: box, button, textbox, label, image
-    const objectsOf = kind => objectsIn(page.mainBox).filter(({ object }) => object._type === kind);
+    // WHY not a lost one: a button nobody can see is not on the page. One that comes in later is
+    const objectsOf = kind => objectsIn(page.mainBox).filter(placed => placed.object._type === kind && !(lost.has(placed.object) && isOutside(placed)));
 
     // What every object has. color: of its ground, textColor: of its letters, as the browser says them ("rgb(255, 0, 0)")
     function factsOf({ object, left, top }) {

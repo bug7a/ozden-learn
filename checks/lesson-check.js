@@ -11,7 +11,7 @@
 //   - a learner whose code differs from the lesson (checks/lessons/) goes through every step: the lines of the lesson come into
 //     that code, the opening runs and the solution passes; so does one who solved a step in another right way, one with names
 //     and things of their own, one who takes the comments out;
-//   - the usual mistakes must be seen, with what the page shows now;
+//   - the usual mistakes must be seen, with what the page shows now; an object that stands outside of the page is not there;
 //   - a mistake in the code is reported with its line, a loop that never ends is stopped and the window stays alive;
 //   - every example of the handbook runs.
 //
@@ -135,6 +135,23 @@ function habitCases({ what, change }, lesson, facts) {
     return solutionsOf({ lesson, what: lesson + " · " + what, isMade: true, change: Object.fromEntries(facts.steps.map(({ key }) => [key, change])) }, facts);
 }
 
+// A new object without its left, or far to the right: nobody can see it, so the step must not pass. (The ones a loop places
+// or a press makes: the checks of the lesson look at their places)
+function lostCases(lesson, { steps }) {
+    const cases = [];
+    steps.forEach((step, stepIndex) => {
+        const lines = step.solution.tr.split("\n");
+        for (const at of CodeMerge.newLines(step.opening.tr, step.solution.tr)) {
+            if (!/^        left: \d+,$/.test(lines[at])) continue;
+            const name = lesson + " · " + step.key + " · line " + (at + 1);
+            const withLeft = left => lines.flatMap((line, i) => i === at ? left : [line]).join("\n");
+            cases.push({ name: name + " · no left", lesson, stepIndex, code: withLeft([]), expect: "lost" });
+            cases.push({ name: name + " · left is 5000", lesson, stepIndex, code: withLeft(["        left: 5000,"]), expect: "lost" });
+        }
+    });
+    return cases;
+}
+
 // facts: { lessons: { dice: { steps: [{ key, checkCount, opening: { en, tr }, solution: { en, tr } }] } }, examples: [{ word, code }] }
 function casesOf(facts) {
     const cases = [];
@@ -165,6 +182,7 @@ function casesOf(facts) {
     for (const learner of trials("learners")) cases.push(...learnerCases(learner, facts.lessons[learner.lesson]));
     for (const way of trials("otherWays")) if (!way.isAlone) cases.push(...carriedCases(way, facts.lessons[way.lesson]));
     for (const lesson of PROJECTS.filter(isAsked)) HABITS.forEach(habit => cases.push(...habitCases(habit, lesson, facts.lessons[lesson])));
+    for (const lesson of PROJECTS.filter(isAsked)) cases.push(...lostCases(lesson, facts.lessons[lesson]));
     if (only.length) return cases;
     for (const { word, code } of facts.examples) cases.push({ name: "handbook · " + word, lesson: "dice", folder: "handbook", stepIndex: NO_STEP, code, expect: "run" });
     for (const stop of STOPS) {
@@ -200,6 +218,10 @@ function faultOf(testCase, messages) {
     if (testCase.expect === "pass") {
         if (testCase.count && checked.results.length !== testCase.count) return "checks: " + checked.results.length + ", not " + testCase.count;
         return failed.length ? "failed checks: " + JSON.stringify(checked.results) : "";
+    }
+    if (testCase.expect === "lost") {
+        const isTold = checked.results.some(({ isDone, now }) => !isDone && saidNow(now) !== "");
+        return isTold ? "" : (failed.length ? "it does not say why" : "a thing nobody can see passes") + ": " + JSON.stringify(checked.results);
     }
     if (failed.join() !== testCase.fails.join()) return "failed: [" + failed + "], not [" + testCase.fails + "] " + JSON.stringify(checked.results);
     const now = saidNow(checked.results[failed[0]].now);

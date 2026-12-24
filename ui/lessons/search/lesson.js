@@ -37,6 +37,7 @@ OzdenLessons.search = (function () {
         });
     };
     const names = look => first(look).map(({ text }) => text);
+    const differentNames = look => new Set(names(look).filter(Boolean)).size;
     const namesAfter = (look, text) => typed(look, text).rows.map(row => row.text);
     const say = found => found.join(", ") || { en: "none", tr: "hiçbiri" };
     const isOnly = (look, text, wanted) => ({ isDone: namesAfter(look, text).join() === wanted.join(), now: say(namesAfter(look, text)) });
@@ -97,12 +98,12 @@ OzdenLessons.search = (function () {
                 ],
                 task: { en: "Make a label for every fruit, one under the other, and keep it in `labels`.", tr: "Her meyve için alt alta birer etiket yap ve onu `labels` içinde sakla." },
                 checks: [
-                    { text: { en: "There are seven names", tr: "Yedi ad var" }, test: look => ({ isDone: names(look).length >= COUNT, now: String(look.labels().length) }) },
+                    { text: { en: "There are seven names", tr: "Yedi ad var" }, test: look => ({ isDone: differentNames(look) >= COUNT, now: String(differentNames(look)) }) },
                     {
                         text: { en: "None covers another", tr: "Hiçbiri öbürünün üstünde değil" },
                         test: look => names(look).length > 1 && rows(look).every((label, index, all) => !index || label.top >= bottomOf(all[index - 1])),
                     },
-                    { text: { en: "The last one is on the page too", tr: "Sonuncusu da sayfada" }, test: look => ({ isDone: names(look).length > 1 && bottomOf(rows(look).at(-1)) <= 420, now: rows(look).length ? "top " + rows(look).at(-1).top : "" }) },
+                    { text: { en: "The last one is on the page too", tr: "Sonuncusu da sayfada" }, test: look => ({ isDone: differentNames(look) >= COUNT && bottomOf(rows(look).at(-1)) <= 420, now: differentNames(look) >= COUNT ? "top " + rows(look).at(-1).top : "" }) },
                 ],
                 hints: [
                     { en: "`for (let i = 0; i < fruits.length; i++) {`", tr: "`for (let i = 0; i < fruits.length; i++) {`" },
