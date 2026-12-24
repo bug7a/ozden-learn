@@ -211,7 +211,7 @@ OzdenLessons.search = (function () {
         ],
 
         ideas: [
-            { en: "Make the list longer: cities, animals, your friends", tr: "Listeyi büyüt: şehirler, hayvanlar, arkadaşların" },
+            { en: "Make the list longer with your friends: with `22` in the place of `36`, 12 names fit on the page", tr: "Listeyi arkadaşlarınla büyüt: `36` yerine `22` yazınca sayfaya 12 ad sığar" },
             { en: "Paint the first one that is found: `labels[i].textColor = \"tomato\";`", tr: "İlk bulunanı boya: `labels[i].textColor = \"tomato\";`" },
             { en: "Show only the names that begin with it: `startsWith` in the place of `includes`", tr: "Yalnız öyle başlayanları göster: `includes` yerine `startsWith`" },
         ],

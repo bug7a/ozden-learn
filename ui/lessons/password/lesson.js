@@ -197,7 +197,7 @@ OzdenLessons.password = (function () {
         ideas: [
             { en: "Capital letters too: `const CAPITALS = \"ABCDEFGH\";` and `pick(CAPITALS)`", tr: "Büyük harf de olsun: `const CAPITALS = \"ABCDEFGH\";` ve `pick(CAPITALS)`" },
             { en: "Put one sign into it: `pick(\"!?*+\")`", tr: "İçine bir işaret koy: `pick(\"!?*+\")`" },
-            { en: "Show five passwords, one under the other", tr: "Alt alta beş şifre göster" },
+            { en: "Show five passwords one under the other, at the right of the button: `left: 320` and `fontSize: 28`", tr: "Alt alta beş şifre göster, düğmenin sağında: `left: 320` ve `fontSize: 28`" },
         ],
     };
 

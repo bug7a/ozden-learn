@@ -247,9 +247,11 @@ OzdenLessons.table = (function () {
         ],
 
         ideas: [
-            { en: "Write the table up to 20, or only the even lines: `i = i + 2`", tr: "Tabloyu 20'ye kadar yaz ya da yalnız çift satırları: `i = i + 2`" },
+            { en: "Write only the even lines: begin with `let i = 2`, go on with `i = i + 2`", tr: "Yalnız çift satırları yaz: `let i = 2` ile başla, `i = i + 2` ile sürdür" },
+            { en: "Write it up to 20: with `fontSize: 13` all the lines fit on the page", tr: "20'ye kadar yaz: `fontSize: 13` ile bütün satırlar sayfaya sığar" },
+            { en: "With an empty box every line says `NaN`: not a number. Leave the table empty then: `if (txtNumber.text === \"\") return;` under `lblTable.text = \"\";`",
+                tr: "Kutu boşken her satırda `NaN` yazar: sayı değil. O zaman tablo boş kalsın: `lblTable.text = \"\";` satırının altına `if (txtNumber.text === \"\") return;`" },
             { en: "Put the table of the next number beside it", tr: "Yanına bir sonraki sayının tablosunu koy" },
-            { en: "Make the letters larger with `fontSize`", tr: "Harfleri `fontSize` ile büyüt" },
         ],
     };
 
