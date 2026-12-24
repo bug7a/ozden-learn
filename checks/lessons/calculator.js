@@ -18,6 +18,8 @@ module.exports = {
         { step: "subtract", what: "one on the other", from: "left: 120", to: "left: 50", fails: [1] },
         { step: "subtract", what: "the button calls the addition", from: 'btnSubtract.on("click", subtract);', to: 'btnSubtract.on("click", add);', fails: [2], now: "15" },
         { step: "multiply-divide", what: "one button", from: /\n    btnDivide = Button[\s\S]*?divide\);/, to: "", fails: [0, 1, 3] },
+        { step: "multiply-divide", what: "the first button gets the new work", from: 'btnMultiply.on("click"', to: 'btnAdd.on("click"', fails: [4], now: "36, 9" },
+        { step: "multiply-divide", what: "the second button gets the new work", from: 'btnDivide.on("click"', to: 'btnSubtract.on("click"', fails: [4], now: "15, 4" },
         { step: "multiply-divide", what: "the other way around", from: ") / basic.num(txtNumber2.text)", to: ") % basic.num(txtNumber2.text)", fails: [3], now: "0" },
         { step: "zero", what: "the first number is asked", from: "if (basic.num(txtNumber2.text) === 0)", to: "if (basic.num(txtNumber1.text) === 0)", fails: [0, 2], now: "Infinity" },
         { step: "zero", what: "nothing is divided any more", from: /    \} else \{[\s\S]*?\n    \}/, to: "    }", fails: [1, 2] },

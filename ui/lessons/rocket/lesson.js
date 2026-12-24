@@ -26,21 +26,32 @@ OzdenLessons.rocket = (function () {
     const rocket = icon("rocket");
     const star = icon("star");
     const placeOf = ({ left, top }) => left + ", " + top;
-    // How far one press of a key moves the rocket: { left, top, turn }
+    // How far one press of a key moves the rocket: { left, top, turn }, and the press after it: again
     const moved = (look, name) => look.once("moved " + name, () => {
-        const before = rocket(look);
-        look.key(name);
-        const after = rocket(look);
-        return { left: after.left - before.left, top: after.top - before.top, turn: ((after.turn % 360) + 360) % 360 };
+        const press = () => {
+            const before = rocket(look);
+            look.key(name);
+            const after = rocket(look);
+            return { left: after.left - before.left, top: after.top - before.top, turn: ((after.turn % 360) + 360) % 360 };
+        };
+        return { ...press(), again: press() };
     });
-    const goes = (name, isRight) => look => ({ isDone: isRight(moved(look, name)), now: moveText(moved(look, name)) });
+    // WHY the second press too: left = top - STEP goes to the left once, and stands then
+    const goes = (name, isRight) => look => {
+        const way = moved(look, name);
+        return { isDone: isRight(way) && isRight(way.again), now: moveText(isRight(way) ? way.again : way) };
+    };
     const turns = (name, angle) => look => ({ isDone: moved(look, name).turn === angle, now: moved(look, name).turn + "°" });
     const isRightward = ({ left, top }) => left > 0 && top === 0;
 
-    // Where the rocket is after a key was pressed again and again
+    // Where the rocket is after a key was pressed again and again. WHY back to the middle then: at the right edge a question
+    // about left would be true for the bottom too
     const atEdge = (look, name) => look.once("edge " + name, () => {
+        const home = rocket(look);
         for (let i = 0; i < MANY; i++) look.key(name);
-        return rocket(look);
+        const edge = rocket(look);
+        flyTo(look, home);
+        return edge;
     });
     const stopsAt = (name, distance) => look => ({ isDone: distance(atEdge(look, name)) >= 0 && distance(atEdge(look, name)) < SIZE, now: placeOf(atEdge(look, name)) });
 
@@ -62,15 +73,23 @@ OzdenLessons.rocket = (function () {
         return views;
     });
 
-    // With the arrows to a place, as near as the steps let it. hasHappened: it goes on until then, also when it is there
+    // With the arrows to a place, as near as the steps let it. hasHappened: it goes on until then, also when it is there.
+    // WHY half of the last move: a rocket with longer steps would go over the place and back, again and again
     function flyTo(look, { left, top }, hasHappened = null) {
-        const NEAR = 11;            // px: half a step
+        const NEAR = 11;            // px: half of a step of 20, and a little
+        let near = NEAR;
+        const press = name => {
+            const from = rocket(look);
+            look.key(name);
+            const to = rocket(look);
+            near = Math.max(NEAR, Math.abs(to.left - from.left) / 2, Math.abs(to.top - from.top) / 2);
+        };
         for (let i = 0; i < MOST_STEPS && !hasHappened?.(); i++) {
             const from = rocket(look);
             const [right, down] = [left - from.left, top - from.top];
-            if (Math.abs(right) > NEAR) look.key(right > 0 ? "ArrowRight" : "ArrowLeft");
-            else if (Math.abs(down) > NEAR) look.key(down > 0 ? "ArrowDown" : "ArrowUp");
-            else if (hasHappened) look.key("ArrowLeft");
+            if (Math.abs(right) > near) press(right > 0 ? "ArrowRight" : "ArrowLeft");
+            else if (Math.abs(down) > near) press(down > 0 ? "ArrowDown" : "ArrowUp");
+            else if (hasHappened) press("ArrowLeft");
             else return;
         }
     }

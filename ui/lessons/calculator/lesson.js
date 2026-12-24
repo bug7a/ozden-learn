@@ -44,6 +44,12 @@ OzdenLessons.calculator = (function () {
     const multiplies = works("12 × 3 is 36", "12 × 3, 36 ediyor", [SUM, [7, 6]], (one, other) => one * other);
     const divides = works("12 ÷ 3 is 4", "12 ÷ 3, 4 ediyor", [SUM, [9, 2]], (one, other) => one / other);
 
+    // WHY: a copied line may still have the name of an older button in it, and gives that one another work
+    const goOn = {
+        text: { en: "12 + 3 and 12 - 3 are right as before", tr: "12 + 3 ve 12 - 3 eskisi gibi doğru" },
+        test: look => ({ isDone: adds.test(look).isDone && subtracts.test(look).isDone, now: resultsOf(look, SUM).slice(0, 2).join(", ") }),
+    };
+
     const stands = count => ({
         text: { en: "The buttons do not overlap", tr: "Düğmeler üst üste değil" },
         test: look => {
@@ -171,7 +177,7 @@ OzdenLessons.calculator = (function () {
                     { en: "It is the same work twice more: a button and a function for each.", tr: "Aynı iş iki kez daha: her birine bir düğme ve bir fonksiyon." },
                 ],
                 task: { en: "Make the buttons of the multiplication and of the division.", tr: "Çarpma ve bölme düğmelerini yap." },
-                checks: [countsButtons(4, "Four buttons are on the page", "Sayfada dört düğme var"), stands(4), multiplies, divides],
+                checks: [countsButtons(4, "Four buttons are on the page", "Sayfada dört düğme var"), stands(4), multiplies, divides, goOn],
                 hints: [
                     { en: "The places: `left: 190,` and `left: 260,`", tr: "Yerleri: `left: 190,` ve `left: 260,`" },
                     { en: "The functions: `multiply` and `divide`", tr: "Fonksiyonları: `multiply` ve `divide`" },
@@ -185,8 +191,8 @@ OzdenLessons.calculator = (function () {
                 key: "zero",
                 title: { en: "Division by zero", tr: "Sıfıra bölme" },
                 text: [
-                    { en: "Write 0 into the second box and divide: `Infinity` comes. Nothing can be divided by zero.",
-                        tr: "İkinci kutuya 0 yaz ve böl: `Infinity` (sonsuz) çıkar. Hiçbir sayı sıfıra bölünemez." },
+                    { en: "Divide 12 by 0: `Infinity` comes. Divide 0 by 0: `NaN`, not a number. Nothing can be divided by zero.",
+                        tr: "12'yi 0'a böl: `Infinity` (sonsuz) çıkar. 0'ı 0'a böl: `NaN`, yani sayı değil. Hiçbir sayı sıfıra bölünemez." },
                     { en: "`if (question) { ... } else { ... }` does the first part when the question is true, else the second one.",
                         tr: "`if (soru) { ... } else { ... }`: soru doğruysa ilk bölüm yapılır, değilse ikincisi." },
                     { en: "`===` asks if two values are the same. One `=` puts a value into a name.", tr: "`===` iki değer aynı mı diye sorar. Tek `=` ise bir ada değer koyar." },

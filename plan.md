@@ -214,6 +214,9 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Üç dersin son önerileri denenince yanlış ya da sığmayan bir sonuç veriyordu: tabloda 20 satır, "çift satırlar" (tekleri yazıyordu) ve boş
     kutuda `NaN`; aranabilir listede 9. ad; şifre üreticide alt alta beş şifre. Öbür derslerin önerileri de kodlarıyla karşılaştırıldı.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
+  - Kopyalanıp yanlış değiştirilen satırlar yeşil geçiyordu: hesap makinesinde + düğmesinin `multiply` çağırması, rokette `left` değerinin
+    `top`'tan hesaplanması ve alt kenarın `left` sorması. Rokette `STEP` 50 yapılınca da doğru oyun kırmızı kalıyordu: kontrolün pilotu artık
+    roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler.
   - Yılan dersinde yanlış oyun yeşil oluyordu: `<` yerine `>` yazınca oyun ilk adımda bitiyor, üst ve alt duvar unutulunca yılan oradan çıkıyor,
     `&&` yerine `||` yazınca elmaya varmadan uzuyordu. Kontrol artık dört duvara da gider ve yılanın yalnız elmada uzadığına bakar. Aranabilir
     listede `<=` ile gelen sekizinci "undefined" adı da görülür.
