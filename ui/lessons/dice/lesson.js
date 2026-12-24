@@ -96,7 +96,7 @@ OzdenLessons.dice = (function () {
                     test: look => !["rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"].includes(look.pageColor()),
                 }],
                 hints: [
-                    { en: "The name of the color stands in quotes, and the line ends with `;`", tr: "Rengin adı tırnak içinde durur, satır `;` ile biter" },
+                    { en: "The name of the color is written in quotes, and the line ends with `;`", tr: "Rengin adı tırnak içinde durur, satır `;` ile biter" },
                 ],
                 opening: say => program(say, { start: place(say, "The color of the page", "Sayfanın rengi").slice(1) }),
                 solution: say => program(say, { start: pageColor }),
@@ -109,7 +109,7 @@ OzdenLessons.dice = (function () {
                     { en: "`left` and `top` are its place: how far it is from the left and from the top edge. `width` and `height` are its size.",
                         tr: "`left` ve `top` yeridir: sol ve üst kenara uzaklığı. `width` ve `height` boyudur." },
                     { en: "`let imgDice1;` at the top gives the die a name, so the code can speak of it later.",
-                        tr: "En üstteki `let imgDice1;` zara bir ad verir; kod ondan sonra da söz edebilir." },
+                        tr: "En üstteki `let imgDice1;` zara bir ad verir; kod onu sonra bu adla bulur." },
                 ],
                 task: { en: "Put a die of 100 × 100 px at left 175, top 50. It shows 1.", tr: "Soldan 175, üstten 50 px uzağa 100 × 100 px bir zar koy. Üstünde 1 olsun." },
                 checks: [
@@ -211,7 +211,7 @@ OzdenLessons.dice = (function () {
                 key: "random",
                 title: { en: "A random number", tr: "Rastgele sayı" },
                 text: [
-                    { en: "`random(1, 6)` picks a number from 1 to 6. 1 and 6 can come too.", tr: "`random(1, 6)` 1 ile 6 arasında bir sayı seçer. 1 ve 6 da gelebilir." },
+                    { en: "`random(1, 6)` picks a number from 1 to 6. 1 and 6 can come up too.", tr: "`random(1, 6)` 1 ile 6 arasında bir sayı seçer. 1 ve 6 da gelebilir." },
                     { en: "`const number1 = random(1, 6);` keeps the number under a name, so it can be used again.",
                         tr: "`const number1 = random(1, 6);` sayıyı bir adla saklar; sonra yeniden kullanılır." },
                     { en: "To see the numbers, write them on the button: `btnRoll.text = number1 + \" - \" + number2;`",
@@ -222,10 +222,10 @@ OzdenLessons.dice = (function () {
                     { text: { en: "Two numbers are on the button", tr: "Düğmenin üstünde iki sayı var" }, test: look => numbersOf(look).every(numbers => numbers.length === 2) },
                     { text: { en: "Both are from 1 to 6", tr: "İkisi de 1 ile 6 arasında" }, test: look => onlyDieNumbers(numbersOf(look).flat()) },
                     {
-                        text: { en: "All the numbers of a die can come", tr: "Zarın bütün sayıları gelebiliyor" },
+                        text: { en: "Every number of a die can come up", tr: "Zarın bütün sayıları gelebiliyor" },
                         test: look => [0, 1].every(index => countOf(numbersOf(look).map(numbers => numbers[index])) >= 6),
                     },
-                    { text: { en: "The two numbers are picked apart", tr: "İki sayı ayrı ayrı seçiliyor" }, test: look => numbersOf(look).some(([first, second]) => first !== second) },
+                    { text: { en: "Each number is picked on its own", tr: "İki sayı ayrı ayrı seçiliyor" }, test: look => numbersOf(look).some(([first, second]) => first !== second) },
                 ],
                 hints: [
                     { en: "Two names, two picks: `number1` and `number2`", tr: "İki ad, iki seçim: `number1` ve `number2`" },
@@ -256,7 +256,7 @@ OzdenLessons.dice = (function () {
                     { text: { en: "The first die changes", tr: "Birinci zar değişiyor" }, test: look => countOf(facesOf(look, 0)) >= 6 },
                     { text: { en: "The second die changes", tr: "İkinci zar değişiyor" }, test: look => countOf(facesOf(look, 1)) >= 6 },
                     {
-                        text: { en: "The dice are rolled apart", tr: "Zarlar ayrı ayrı atılıyor" },
+                        text: { en: "Each die is rolled on its own", tr: "Zarlar ayrı ayrı atılıyor" },
                         test: look => {
                             const [first, second] = [facesOf(look, 0), facesOf(look, 1)];
                             return countOf(first) > 1 && countOf(second) > 1 && first.some((face, i) => face !== second[i]);
@@ -301,7 +301,7 @@ OzdenLessons.dice = (function () {
         // After the last step: no checks, the project belongs to the learner
         ideas: [
             { en: "Write the total under the dice: 5 + 2 = 7", tr: "Zarların altına toplamı yaz: 5 + 2 = 7" },
-            { en: "Roll with the Space key too", tr: "Boşluk tuşuyla da atılsın" },
+            { en: "Roll with a key too: `page.on(\"keydown\", rollTheDice);`", tr: "Klavyeyle de atılsın: `page.on(\"keydown\", rollTheDice);`" },
             { en: "Roll until both show the same number", tr: "İkisi aynı gelene kadar at" },
         ],
     };

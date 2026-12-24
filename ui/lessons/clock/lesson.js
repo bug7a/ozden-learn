@@ -79,7 +79,7 @@ OzdenLessons.clock = (function () {
                 key: "face",
                 title: { en: "The face", tr: "Kadran" },
                 text: [
-                    { en: "The clock is made of four pictures of the same size: the face and three hands. One on the other they are a clock.",
+                    { en: "The clock is made of four pictures of the same size: the face and three hands. On top of each other they make a clock.",
                         tr: "Saat, aynı boyda dört resimden oluşur: kadran ve üç kol. Üst üste gelince bir saat olurlar." },
                     { en: "The page is 600 wide and the picture 300, so 300 are left: 150 at each side.", tr: "Sayfa 600, resim 300 genişliğinde; geriye 300 kalır: iki yanda 150'şer." },
                 ],
@@ -203,7 +203,7 @@ OzdenLessons.clock = (function () {
                 ],
                 task: { en: "Let the clock be right when the page opens.", tr: "Sayfa açılınca saat hemen doğru olsun." },
                 checks: [{
-                    text: { en: "The hands are right with no wait", tr: "Kollar beklemeden doğru" },
+                    text: { en: "The hands are right without waiting", tr: "Kollar beklemeden doğru" },
                     // WHY both hands: one of them can be at 12 by chance at the moment of the check
                     test: look => look.once("at once", () => {
                         const { minute, second } = look.time();

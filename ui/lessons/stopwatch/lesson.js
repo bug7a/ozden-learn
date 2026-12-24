@@ -92,11 +92,11 @@ OzdenLessons.stopwatch = (function () {
                 key: "switch",
                 title: { en: "On or off", tr: "Açık ya da kapalı" },
                 text: [
-                    { en: "The watch is ready: it is made of three pictures, one on the other. The button calls `startOrStop`.",
+                    { en: "The watch is ready: it is made of three pictures on top of each other. The button calls `startOrStop`.",
                         tr: "Saat hazır: üst üste duran üç resimden oluşuyor. Düğme `startOrStop` fonksiyonunu çağırıyor." },
-                    { en: "`let isRunning = false;` keeps if it runs. Such a value is only `true` or `false`: yes or no.",
+                    { en: "`let isRunning = false;` keeps whether it runs. Such a value is only `true` or `false`: yes or no.",
                         tr: "`let isRunning = false;` çalışıp çalışmadığını tutar. Böyle bir değer yalnız `true` ya da `false` olur: evet ya da hayır." },
-                    { en: "`!` turns it around: `isRunning = !isRunning;` makes yes of no, and no of yes.", tr: "`!` tersine çevirir: `isRunning = !isRunning;` hayırı evet, eveti hayır yapar." },
+                    { en: "`!` turns it around: `isRunning = !isRunning;` turns no into yes, and yes into no.", tr: "`!` tersine çevirir: `isRunning = !isRunning;` ile hayır evet olur, evet hayır olur." },
                 ],
                 task: { en: "At every press turn `isRunning` around and write on the button what the next press will do.",
                     tr: "Her basışta `isRunning` değerini ters çevir ve düğmeye, bir sonraki basışın ne yapacağını yaz." },
@@ -143,7 +143,7 @@ OzdenLessons.stopwatch = (function () {
                 key: "minutes",
                 title: { en: "The minute hand", tr: "Dakika kolu" },
                 text: [
-                    { en: "In 65 seconds there is one whole minute. `seconds / 60` is 1.08; `Math.floor( )` leaves the part after the point out: 1.",
+                    { en: "In 65 seconds there is one whole minute. `seconds / 60` is 1.08; `Math.floor( )` drops the part after the point: 1.",
                         tr: "65 saniyede bir tam dakika vardır. `seconds / 60`, 1.08 eder; `Math.floor( )` noktadan sonrasını atar: 1." },
                     { en: "The place for it is `showTime`: all that is drawn is drawn there.", tr: "Yeri `showTime` fonksiyonudur: gösterilen her şey orada gösterilir." },
                 ],
@@ -195,13 +195,13 @@ OzdenLessons.stopwatch = (function () {
                 text: [
                     { en: "Two hands and a text have to go back to zero. `showTime` draws all of them, so two lines are enough: the new value, then the call.",
                         tr: "İki kol ve bir yazı sıfıra dönecek. `showTime` hepsini gösterir; bu yüzden iki satır yeter: yeni değer, sonra çağrı." },
-                    { en: "Now you see why `loop` did not draw by itself: a work with a name is written once and used in many places.",
+                    { en: "Now you see why `loop` did not draw by itself: work with a name is written once and used in many places.",
                         tr: "`loop` neden kendi çizmiyordu, şimdi görülüyor: adı olan iş bir kez yazılır, birçok yerde kullanılır." },
                 ],
                 task: { en: "Put a second button that takes the watch back to zero.", tr: "Saati sıfıra döndüren ikinci bir düğme koy." },
                 checks: [
                     { text: { en: "The second button is on the page", tr: "İkinci düğme sayfada" }, test: look => look.buttons().length > 1 },
-                    { text: { en: "The two buttons are not one on the other", tr: "İki düğme üst üste değil" }, test: look => isApart(...look.buttons()) },
+                    { text: { en: "The two buttons do not overlap", tr: "İki düğme üst üste değil" }, test: look => isApart(...look.buttons()) },
                     {
                         text: { en: "Both hands go back to 0°", tr: "İki kol da 0°'ye dönüyor" },
                         test: look => {

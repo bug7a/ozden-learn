@@ -59,8 +59,8 @@ OzdenLessons["math-game"] = (function () {
         return { isDone: !wrong, now: wrong?.word || "" };
     };
     const answersAreTold = [
-        { text: { en: "A right answer gets a word of its own", tr: "Doğru cevap kendi sözünü alıyor" }, test: look => hasOwnWord(rights(look), wrongs(look)) },
-        { text: { en: "A wrong answer gets another word", tr: "Yanlış cevap başka bir söz alıyor" }, test: look => hasOwnWord(wrongs(look), rights(look)) },
+        { text: { en: "A right answer gets a word of its own", tr: "Doğru cevapta bir söz yazıyor" }, test: look => hasOwnWord(rights(look), wrongs(look)) },
+        { text: { en: "A wrong answer gets another word", tr: "Yanlış cevapta başka bir söz yazıyor" }, test: look => hasOwnWord(wrongs(look), rights(look)) },
     ];
 
     // *** THE CODE, part by part
@@ -137,7 +137,7 @@ OzdenLessons["math-game"] = (function () {
                 text: [
                     { en: "The two numbers are known only in `askQuestion`. `let answer = 0;` at the top keeps the right answer for the other function.",
                         tr: "İki sayıyı yalnız `askQuestion` bilir. En üstteki `let answer = 0;` doğru cevabı öbür fonksiyon için saklar." },
-                    { en: "`===` asks if two values are the same. What is typed is a text, so make a number of it first: `basic.num(txtAnswer.text)`.",
+                    { en: "`===` asks if two values are the same. What is typed is a text, so turn it into a number first: `basic.num(txtAnswer.text)`.",
                         tr: "`===` iki değer aynı mı diye sorar. Kutuya yazılan bir yazıdır, önce sayı yap: `basic.num(txtAnswer.text)`." },
                     { en: "`if (question) { ... } else { ... }`: the first part when it is true, else the second.", tr: "`if (soru) { ... } else { ... }`: soru doğruysa ilk bölüm, değilse ikincisi." },
                 ],
@@ -186,7 +186,7 @@ OzdenLessons["math-game"] = (function () {
                         // WHY one of three: the same question may come again by chance
                         test: look => rights(look).some(({ asked, next }) => next !== asked.text),
                     },
-                    { text: { en: "The box is empty for it", tr: "Kutu onun için boş" }, test: look => ({ isDone: rights(look).every(({ left }) => left === ""), now: rights(look)[0].left }) },
+                    { text: { en: "The box is empty again", tr: "Kutu yeniden boş" }, test: look => ({ isDone: rights(look).every(({ left }) => left === ""), now: rights(look)[0].left }) },
                     { text: { en: "After a wrong answer the question stays", tr: "Yanlış cevapta soru yerinde kalıyor" }, test: look => wrongs(look).every(({ asked, next }) => next === asked.text) },
                 ],
                 hints: [
@@ -202,7 +202,7 @@ OzdenLessons["math-game"] = (function () {
                     { en: "`random(1, 2)` is a coin: 1 or 2. For 1 ask an addition, for 2 a subtraction.", tr: "`random(1, 2)` bir yazı turadır: 1 ya da 2. 1 gelirse toplama sor, 2 gelirse çıkarma." },
                     { en: "The question and the right answer change together, so both stand in the same `{ }`.", tr: "Soru ile doğru cevap birlikte değişir; bu yüzden ikisi de aynı `{ }` içinde durur." },
                 ],
-                task: { en: "Ask additions and subtractions, by chance.", tr: "Rastgele toplama ya da çıkarma sor." },
+                task: { en: "Ask additions and subtractions at random.", tr: "Rastgele toplama ya da çıkarma sor." },
                 checks: [
                     {
                         text: { en: "Both + and - are asked", tr: "Hem + hem - soruluyor" },

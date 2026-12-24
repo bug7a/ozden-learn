@@ -145,7 +145,7 @@ OzdenLessons.table = (function () {
                 text: [
                     { en: "`txtNumber.text` is what is in the box now. It is always a text, also when it looks like a number.",
                         tr: "`txtNumber.text` o an kutuda olan yazıdır. Sayıya benzese de hep yazıdır." },
-                    { en: "`basic.num(txtNumber.text)` makes a number of it. `*` multiplies.", tr: "`basic.num(txtNumber.text)` ondan bir sayı yapar. `*` çarpar." },
+                    { en: "`basic.num(txtNumber.text)` turns it into a number. `*` multiplies.", tr: "`basic.num(txtNumber.text)` ondan bir sayı yapar. `*` çarpar." },
                     { en: "`+` joins texts: `\"1 x \" + txtNumber.text` is `\"1 x 8\"`.", tr: "`+` yazıları birleştirir: `\"1 x \" + txtNumber.text`, `\"1 x 8\"` olur." },
                 ],
                 task: { en: "When the button is pressed, write the first line for the number in the box.", tr: "Düğmeye basınca kutudaki sayı için ilk satırı yaz." },
@@ -219,7 +219,7 @@ OzdenLessons.table = (function () {
                         tr: "`on` basmaktan başka şeyleri de dinler. `\"input\"`, kutuya her yazışta olur." },
                     { en: "The function is there already: the same work can be called from two places.", tr: "Fonksiyon zaten var: aynı iş iki yerden çağrılabilir." },
                 ],
-                task: { en: "Let the table change while a number is typed, with no press.", tr: "Sayı yazılırken tablo, düğmeye basmadan değişsin." },
+                task: { en: "Let the table change while a number is typed, without a press.", tr: "Sayı yazılırken tablo, düğmeye basmadan değişsin." },
                 checks: [
                     {
                         text: { en: "The table follows the box", tr: "Tablo kutuyu izliyor" },

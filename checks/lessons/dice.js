@@ -25,6 +25,7 @@ module.exports = {
         { step: "turn", what: "a whole turn", from: /random\(0, 90\)/g, to: "random(0, 360)", fails: [2] },
     ],
     otherWays: [
+        { step: "turn", what: "a key rolls too", from: "btnRoll.on(\"click\", rollTheDice);", to: "btnRoll.on(\"click\", rollTheDice);\n    page.on(\"keydown\", rollTheDice);" },
         { step: "second-die", what: "other names", from: /imgDice/g, to: "zar" },
         { step: "second-die", what: "the place is calculated", from: "left: 325", to: "left: imgDice1.left + imgDice1.width + 50" },
         { step: "color", what: "another color", from: "whitesmoke", to: "gold" },

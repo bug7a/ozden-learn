@@ -64,7 +64,7 @@ OzdenLessons.hello = (function () {
                 text: [
                     { en: "`start` runs by itself when the page opens. What you write between `{` and `}` is done from top to bottom.",
                         tr: "Sayfa açılınca `start` kendiliğinden çalışır. `{` ile `}` arasına yazdıkların yukarıdan aşağıya yapılır." },
-                    { en: "`page` is the whole page, `page.color` is its color. The name of a color stands in quotes: \"whitesmoke\", \"gold\", \"skyblue\"...",
+                    { en: "`page` is the whole page, `page.color` is its color. The name of a color is written in quotes: \"whitesmoke\", \"gold\", \"skyblue\"...",
                         tr: "`page` bütün sayfadır, `page.color` onun rengidir. Rengin adı tırnak içinde durur: \"whitesmoke\", \"gold\", \"skyblue\"..." },
                 ],
                 task: { en: "Give the page a color.", tr: "Sayfaya bir renk ver." },
@@ -73,7 +73,7 @@ OzdenLessons.hello = (function () {
                     test: look => !["rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"].includes(look.pageColor()),
                 }],
                 hints: [
-                    { en: "It is the line you have tried at the start: `page.color = \"gold\";`", tr: "Başta denediğin satırın aynısı: `page.color = \"gold\";`" },
+                    { en: "It is the line you tried at the start: `page.color = \"gold\";`", tr: "Başta denediğin satırın aynısı: `page.color = \"gold\";`" },
                 ],
                 opening: say => program(say, 0, place(say, "The color of the page", "Sayfanın rengi").slice(1)),
                 solution: say => program(say, 0, pageColor),
@@ -86,7 +86,7 @@ OzdenLessons.hello = (function () {
                     { en: "`left` and `top` are its place: how many pixels it is from the left and from the top edge. A pixel (px) is one dot of the screen.",
                         tr: "`left` ve `top` yeridir: sol ve üst kenara kaç piksel uzak olduğu. Piksel (px), ekranın bir noktasıdır." },
                     { en: "`let txtMessage;` at the top gives the box a name, so the code can speak of it later.",
-                        tr: "En üstteki `let txtMessage;` kutuya bir ad verir; kod ondan sonra da söz edebilir." },
+                        tr: "En üstteki `let txtMessage;` kutuya bir ad verir; kod onu sonra bu adla bulur." },
                 ],
                 task: { en: "Put a text box 50 px from the left and 50 px from the top.", tr: "Soldan 50, üstten 50 px uzağa bir metin kutusu koy." },
                 checks: [there("There is a text box on the page", "Sayfada bir metin kutusu var", textBox), isAt(textBox, 50, 50)],
@@ -104,7 +104,7 @@ OzdenLessons.hello = (function () {
                 text: [
                     { en: "`Button` makes a button. It is written like `Input`: a name, a place and its values between `{` and `}`.",
                         tr: "`Button` bir düğme yapar. `Input` gibi yazılır: bir ad, bir yer ve `{` ile `}` arasında değerleri." },
-                    { en: "`text` is what is written on it. It is a text, so it stands in quotes.", tr: "`text`, üstünde yazandır. Yazı olduğu için tırnak içinde durur." },
+                    { en: "`text` is what is written on it. It is a text, so it is written in quotes.", tr: "`text`, üstünde yazandır. Yazı olduğu için tırnak içinde durur." },
                     { en: "The box starts at 50 from the top and is 50 high, so it ends at 100. The button starts lower.",
                         tr: "Kutu üstten 50'de başlar, yüksekliği 50'dir; yani 100'de biter. Düğme daha aşağıda başlar." },
                 ],
@@ -170,7 +170,7 @@ OzdenLessons.hello = (function () {
                 task: { en: "Put a second button that clears the box.", tr: "Kutuyu silen ikinci bir düğme koy." },
                 checks: [
                     { text: { en: "The second button is on the page", tr: "İkinci düğme sayfada" }, test: look => look.buttons().length > 1 },
-                    { text: { en: "The two buttons are not one on the other", tr: "İki düğme üst üste değil" }, test: look => isApart(...look.buttons()) },
+                    { text: { en: "The two buttons do not overlap", tr: "İki düğme üst üste değil" }, test: look => isApart(...look.buttons()) },
                     {
                         text: { en: "A press on it empties the box", tr: "Ona basınca kutu boşalıyor" },
                         test: look => ({ isDone: look.buttons().length > 1 && play(look)[1] !== "" && play(look)[2] === "", now: play(look)[2] }),

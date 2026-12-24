@@ -41,7 +41,7 @@ const BookEntries = (function () {
             about: { en: "Says which picture an `Icon` shows. It can be called again: the picture changes.", tr: "Bir `Icon` hangi resmi gösterecek, onu söyler. Yeniden çağrılabilir: resim değişir." },
             example: ["const myIcon = Icon({ left: 40, top: 40, width: 100, height: 100 });", "myIcon.load(\"images/moon.svg\");"],
             points: [
-                { en: "The name of the file is a text, so it stands in quotes.", tr: "Dosyanın adı bir yazıdır, bu yüzden tırnak içinde durur." },
+                { en: "The name of the file is a text, so it is written in quotes.", tr: "Dosyanın adı bir yazıdır, bu yüzden tırnak içinde durur." },
                 { en: "`images/` is the folder the file is in.", tr: "`images/` dosyanın durduğu klasördür." },
             ],
         },
@@ -58,6 +58,7 @@ const BookEntries = (function () {
             example: ["const btnColor = Button({ left: 40, top: 40, text: \"Color\" });", "btnColor.on(\"click\", function () {", "    page.color = \"gold\";", "});"],
             points: [
                 { en: "`\"click\"`: it was pressed. `\"mouseover\"`: the mouse came over it. `\"input\"`: something was typed.", tr: "`\"click\"`: basıldı. `\"mouseover\"`: fare üstüne geldi. `\"input\"`: içine yazıldı." },
+                { en: "`page.on(\"keydown\", ...)` runs when a key of the keyboard is pressed.", tr: "`page.on(\"keydown\", ...)` klavyede bir tuşa basılınca çalışır." },
                 { en: "Only the name of the function is given, with no ( ) after it: it is called later.", tr: "Fonksiyonun yalnız adı verilir, arkasına ( ) konmaz: o sonra çağrılır." },
             ],
         },
@@ -95,9 +96,9 @@ const BookEntries = (function () {
             points: [{ en: "0 is straight, 90 a quarter turn, 360 a whole turn.", tr: "0 düz, 90 çeyrek tur, 360 tam turdur." }],
         },
         random: {
-            about: { en: "Picks a whole number between two numbers. The two can come too.", tr: "İki sayı arasından bir tam sayı seçer. İki uç da gelebilir." },
+            about: { en: "Picks a whole number between two numbers. Both ends can come up too.", tr: "İki sayı arasından bir tam sayı seçer. İki uç da gelebilir." },
             example: ["const btnPick = Button({ left: 40, top: 40, text: \"?\" });", "btnPick.on(\"click\", function () {", "    btnPick.text = random(1, 100);", "});"],
-            points: [{ en: "Every call picks anew, so keep the number under a name when you need it twice.", tr: "Her çağrı yeniden seçer; sayı iki kez gerekiyorsa onu bir adla sakla." }],
+            points: [{ en: "Every call picks a new one, so keep the number under a name when you need it twice.", tr: "Her çağrı yeniden seçer; sayı iki kez gerekiyorsa onu bir adla sakla." }],
         },
         let: {
             about: { en: "Gives a name to a value that may change later.", tr: "Sonradan değişebilen bir değere ad verir." },
@@ -168,7 +169,7 @@ const BookEntries = (function () {
             ],
         },
         "basic.num": {
-            about: { en: "Makes a number of a text, to calculate with it.", tr: "Bir yazıdan sayı yapar; onunla hesap yapılır." },
+            about: { en: "Turns a text into a number, to calculate with it.", tr: "Bir yazıdan sayı yapar; onunla hesap yapılır." },
             example: ["const a = \"2\";", "const b = \"3\";", "Label({ left: 40, top: 40, text: a + b });", "Label({ left: 40, top: 80, text: basic.num(a) + basic.num(b) });"],
             points: [
                 { en: "The first line writes 23: two texts are joined. The second one writes 5.", tr: "İlk satır 23 yazar: iki yazı birleşir. İkincisi 5 yazar." },
@@ -233,7 +234,7 @@ const BookEntries = (function () {
             ],
         },
         "Math.floor": {
-            about: { en: "Leaves the part after the point out: `Math.floor(1.8)` is `1`.", tr: "Noktadan sonrasını atar: `Math.floor(1.8)`, `1` olur." },
+            about: { en: "Drops the part after the point: `Math.floor(1.8)` is `1`.", tr: "Noktadan sonrasını atar: `Math.floor(1.8)`, `1` olur." },
             example: ["const seconds = 200;", "const minutes = Math.floor(seconds / 60);", "Label({ left: 40, top: 40, text: minutes + \" min\", fontSize: 40 });"],
             points: [
                 { en: "`%` gives what is left: `200 % 60` is `20`.", tr: "`%` kalanı verir: `200 % 60`, `20` olur." },

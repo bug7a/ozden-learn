@@ -45,7 +45,7 @@ OzdenLessons.calculator = (function () {
     const divides = works("12 ÷ 3 is 4", "12 ÷ 3, 4 ediyor", [SUM, [9, 2]], (one, other) => one / other);
 
     const stands = count => ({
-        text: { en: "The buttons are not one on the other", tr: "Düğmeler üst üste değil" },
+        text: { en: "The buttons do not overlap", tr: "Düğmeler üst üste değil" },
         test: look => {
             const buttons = look.buttons();
             return buttons.length >= count && buttons.every((one, i) => buttons.slice(i + 1).every(other => isApart(one, other)));
@@ -131,7 +131,7 @@ OzdenLessons.calculator = (function () {
                 title: { en: "Addition", tr: "Toplama" },
                 text: [
                     { en: "What is in a box is always a text. `+` joins two texts: `\"2\" + \"3\"` is `\"23\"`.", tr: "Kutunun içindeki hep yazıdır. `+` iki yazıyı birleştirir: `\"2\" + \"3\"`, `\"23\"` olur." },
-                    { en: "`basic.num(\"2\")` makes the number 2 of the text. Between two numbers `+` adds: `2 + 3` is `5`.",
+                    { en: "`basic.num(\"2\")` turns the text into the number 2. Between two numbers `+` adds: `2 + 3` is `5`.",
                         tr: "`basic.num(\"2\")` yazıdan 2 sayısını yapar. İki sayının arasında `+` toplar: `2 + 3`, `5` olur." },
                 ],
                 task: { en: "Write the sum of the two numbers into the box of the result.", tr: "İki sayının toplamını sonucun kutusuna yaz." },

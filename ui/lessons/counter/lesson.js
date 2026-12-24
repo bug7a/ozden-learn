@@ -133,9 +133,9 @@ OzdenLessons.counter = (function () {
                 text: [
                     { en: "`if (question) { ... }` does its lines only when the question is true.", tr: "`if (soru) { ... }` içindekileri yalnız soru doğruysa yapar." },
                     { en: "`count >= 10` asks: is it 10 or more? `textColor` is the color of the letters.", tr: "`count >= 10` şunu sorar: 10 ya da daha büyük mü? `textColor` harflerin rengidir." },
-                    { en: "What a press on the button has to take back is more now.", tr: "Düğmenin geri alacağı şey artık bir fazla." },
+                    { en: "The button now has one more thing to put back: the color.", tr: "Artık düğmenin geri alacağı bir şey daha var: renk." },
                 ],
-                task: { en: "Paint the number at 10. The button gives it the first color back.", tr: "Sayıyı 10 olunca boya. Düğme ilk rengini geri versin." },
+                task: { en: "Paint the number when it reaches 10. The button gives it the first color back.", tr: "Sayıyı 10 olunca boya. Düğme ilk rengini geri versin." },
                 checks: [
                     { text: { en: "Nothing changes until 9", tr: "9'a kadar renk aynı" }, test: look => play(look).seconds[9].color === play(look).seconds[1].color },
                     { text: { en: "At 10 it has another color", tr: "10'da rengi değişiyor" }, test: look => play(look).seconds[LIMIT].color !== play(look).seconds[LIMIT - 1].color },

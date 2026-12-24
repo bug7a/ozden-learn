@@ -226,7 +226,7 @@ OzdenLessons["tic-tac-toe"] = (function () {
                     { en: "`return` leaves the function at once. `if (square.sign) return;` stops when there is a sign already.",
                         tr: "`return` fonksiyondan hemen çıkar. `if (square.sign) return;` karede zaten bir işaret varsa durur." },
                 ],
-                task: { en: "Let nothing happen when a full square is pressed.", tr: "Dolu kareye basınca hiçbir şey olmasın." },
+                task: { en: "Nothing should happen when a full square is pressed.", tr: "Dolu kareye basınca hiçbir şey olmasın." },
                 checks: [
                     { text: { en: "A full square keeps its sign", tr: "Dolu kare işaretini koruyor" }, test: look => ({ isDone: signsAt(look, 6)[0] === "x" && signsAt(look, 6)[4] === "o", now: signName(signsAt(look, 4)[0]) }) },
                     {
@@ -250,7 +250,7 @@ OzdenLessons["tic-tac-toe"] = (function () {
                 title: { en: "Say who is next", tr: "Sırayı yaz" },
                 text: [
                     { en: "The code knows whose turn it is, the players do not see it. A `Label` can say it.", tr: "Sıranın kimde olduğunu kod biliyor ama oyuncular görmüyor. Bir `Label` söyleyebilir." },
-                    { en: "`toUpperCase()` makes large letters: `\"x\".toUpperCase()` is `\"X\"`.", tr: "`toUpperCase()` büyük harf yapar: `\"x\".toUpperCase()`, `\"X\"` olur." },
+                    { en: "`toUpperCase()` makes capital letters: `\"x\".toUpperCase()` is `\"X\"`.", tr: "`toUpperCase()` büyük harf yapar: `\"x\".toUpperCase()`, `\"X\"` olur." },
                 ],
                 task: { en: "Write beside the board whose turn it is. It changes at every press.", tr: "Tahtanın yanına sıranın kimde olduğunu yaz. Her basışta değişsin." },
                 checks: [

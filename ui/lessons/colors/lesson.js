@@ -87,7 +87,7 @@ OzdenLessons.colors = (function () {
                     { en: "`colorList[0]` is the first item: a list counts from 0. `colorList[0].english` is `\"red\"`.",
                         tr: "`colorList[0]` ilk öğedir: liste 0'dan sayar. `colorList[0].english`, `\"red\"` olur." },
                     { en: "`colorList.length` is how many items there are. So a loop can go through all of them, also when you add one.",
-                        tr: "`colorList.length` kaç öğe olduğudur. Döngü böylece hepsini gezer; listeye yenisini eklesen de." },
+                        tr: "`colorList.length` listede kaç öğe olduğunu söyler. Döngü böylece hepsini gezer; listeye yenisini eklesen de." },
                 ],
                 task: { en: "Write every color of the list on a line of its own, in both languages.", tr: "Listedeki her rengi, iki dildeki adıyla, ayrı bir satıra yaz." },
                 checks: [
@@ -136,7 +136,7 @@ OzdenLessons.colors = (function () {
                 key: "not-there",
                 title: { en: "Not in the list", tr: "Listede yok" },
                 text: [
-                    { en: "Look for a color, then for a word that is not in the list: the old answer stays. The page tells a wrong thing.",
+                    { en: "Look for a color, then for a word that is not in the list: the old answer stays. The page says something wrong.",
                         tr: "Bir renk ara, sonra listede olmayan bir kelime: eski cevap duruyor. Sayfa yanlış bir şey söylüyor." },
                     { en: "Write \"Not in the list\" before the search. When the word is found, the right answer comes in its place.",
                         tr: "Aramadan önce \"Listede yok\" yaz. Kelime bulunursa onun yerine doğru cevap gelir." },
@@ -144,7 +144,7 @@ OzdenLessons.colors = (function () {
                 task: { en: "Say it when the word is not in the list.", tr: "Kelime listede yoksa bunu söyle." },
                 checks: [
                     {
-                        text: { en: "A word that is not there gets an answer", tr: "Olmayan kelimeye bir cevap var" },
+                        text: { en: "A word that is not there gets an answer", tr: "Olmayan kelimede de cevap yazıyor" },
                         test: look => look.once("not there", () => {
                             // WHY after a color: the answer to it is what may stay
                             for (const word of [COLORS[0].turkish, COLORS[0].english, NOT_THERE]) {
