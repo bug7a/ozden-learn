@@ -11,12 +11,11 @@ SPDX-License-Identifier: Apache-2.0
 
 24 Aralık 2026 · Buğra Özden · Apache 2.0
 
-**Durum: on projenin onu da baştan sona yapılabiliyor (55 adım, Türkçe ve İngilizce).** Buğra taslağı 2026-12-24'te onayladı.
-Windows'ta (WebView2) ve macOS penceresinde (WKWebView) denendi, ikisinde de kontrolü geçiyor. Yayınlanmadı; GitHub'daki deposu özel
-(`bug7a/ozden-learn`), yalnız yedek için. Sırada: “Kendi projem” sayfası; taslağı
-[ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm), Buğra'nın onayını bekliyor.
-Taslak: js-components deposunda [ozden-learn.htm](../../_designs/ozden-learn.htm), 13 durum, `minimal` ve `minimalDark`,
-Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
+**Durum: on projenin onu da baştan sona yapılabiliyor (55 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
+da 2026-12-24'te onayladı. Windows penceresinde (WebView2) hepsi kontrolü geçiyor; macOS penceresi (WKWebView) derslerle denendi, kendi
+projelerle henüz denenmedi. Yayınlanmadı; GitHub'daki deposu özel (`bug7a/ozden-learn`), yalnız yedek için.
+Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
+[ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
 ## Ne yapıyoruz
 
@@ -34,7 +33,8 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 | 2. Bir ders | Zar: 7 adım, iki dil, kontroller, ipuçları, çözümler | Hazır, `node checks/lesson-check.js` geçiyor |
 | 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0-dev), Windows ve macOS pencerelerinde denendi |
 | 4. On proje | Taslağın “Projeler” ekranındaki liste | 10 / 10 hazır, winpc'de kontrolleri geçiyor |
-| 5. Yayın | Açık depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
+| 5. Kendi projeler | Parçalar, nesne listesi, resimler, proje listesi | Uygulamada, winpc'de kontrolü geçiyor; Mac penceresi bekliyor |
+| 6. Yayın | Açık depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
 
 ## Kararlar (2026-12-24)
 
@@ -100,7 +100,7 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - “38 proje daha” satırı yok, çünkü o projelerin dersi yok.
 - Ayarlar menüsünde dört yazı boyu satırı daha var; taslakta yalnız dil ve tema vardı.
 
-### “Kendi projem” taslağında alınanlar (2026-12-24, Buğra'nın onayını bekliyor)
+### “Kendi projem” taslağında alınanlar (2026-12-24, Buğra onayladı)
 
 - **Kod bölümü ve sayfa aynı kalır.** Solda dersin adımları yerine parçalar, sağda kontroller yerine “Sayfadaki nesneler” durur.
 - **Parça, koda eklenen birkaç satırdır.** Görsel bir düzenleyici değil: artı işareti ya da “Koduma ekle” satırları `start` içine yazar, adı bir
@@ -111,22 +111,42 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - **Yeni proje** boş sayfayla ya da biten bir projenin kopyasıyla başlar. Sayfa hep 600 × 420.
 - Resimler: derslerin resimleri hazır, “Resim ekle” kişinin kendi resmini kopyalar (kaydın yanında durur, dosyaya da girer).
 
+### “Kendi projem” sayfası yapılırken alınanlar (2026-12-24)
+
+- **Ders ile kendi proje aynı çalışma yerini kullanır** (`ui/workplace.js`): kod, sayfa, hata ve Handbook bir kez yazıldı.
+- **Parçanın adı kitin CodeEditor bileşeninde yazılır** (yeni `startRename()`): iki yerde birden değişir, tek geri almadır.
+- **Yeni parça boş yere konur** (`FreePlace`): sayfada bir şeyin üstüne gelmez.
+- **Resimler kaydın yanında, `pictures/` klasöründe** (`src-tauri/src/pictures.rs`); bütün projeler paylaşır. 1 MB'tan büyük fotoğraf 1200 px'e
+  küçülür. Aynı adlı resim eskisinin üstüne yazılmaz (`kedi-2.png`). Silinirken bir proje onu gösteriyorsa önce söylenir.
+- **Sayfa, yazı tipi gelince “çalıştı” sayılır:** yazının boyu listeye önce yanlış geliyordu.
+- **“Klasörde göster” yalnız son kaydedilen dosyayı açar:** pencere Rust'a yol vermez.
+
+Taslaktan ayrılanlar:
+
+- Ad alanı kitin 28 px'lik TextField'ı; nesne listesinin sayı sütunları daha dar.
+- Nesne listesi elle yapıldı: kitin DataTable'ında farenin üstünde durduğu satırı bildiren bir olay yok.
+- Galerideki saat ve kronometre kendi küçük çizimleri (`clock.svg`, `watch.svg`): derslerdeki kadranlar küçükken aynı görünüyordu.
+- Eklenenler: kişinin resmini silme, listede “resim yok” uyarısı, son dersin sonunda “Bütün projeler bitti”.
+- Kaydedilen dosyanın adı düz harflerle: `Çiçek bahçesi` → `cicek-bahcesi.htm`.
+
 ## Açık sorular
 
-- “Kendi projem” taslağı uygun mu? (Buğra 2026-12-24'te bu sayfayı seçti; yeni dersler ondan sonra)
+- Yeni dersler mi, yayın hazırlığı mı önce gelsin?
 - macOS paketi (`.dmg`) ne zaman yapılsın?
 
 ## Kontrol
 
 Şimdilik hepsi winpc'de (Buğra, 2026-12-24); Mac'te yazım ve derleme bakışı, Buğra söyleyince de pencere kontrolü.
 
-`node tools/winpc-web.js` (yaklaşık 20 saniye) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) yan yana
-koşar. Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde geçmeli, sık yapılan 117 hata
-yakalanmalı, doğru olan 41 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 32 öğrenci sona varmalı, Handbook örnekleri çalışmalı
+`node tools/winpc-web.js` (yaklaşık 40 saniye) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) ve iki
+grupta (dersler, kendi projeler) yan yana koşar. Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde
+geçmeli, sık yapılan 117 hata yakalanmalı, doğru olan 41 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 32 öğrenci sona varmalı, Handbook örnekleri çalışmalı
 (`checks/lessons/<ders>.js`). Pencere kontrolü baştan sona gezer: `checks/window-steps.js`.
 
-`node tools/winpc-web.js rings` dört ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
+`node tools/winpc-web.js rings` dokuz ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
 WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 
 - 2026-12-24: ders kontrolü 777 durum, pencere kontrolü 22 adım (iki boyda), WebView2 ve WKWebView pencerelerinde 23 adım, odak kontrolü dört
   ekran: hepsi geçti.
+- 2026-12-24, “Kendi projem” ile: ders kontrolü 777 durum, pencere kontrolü 38 adım (iki boyda), WebView2 penceresinde 39 adım, 9 Rust testi, odak
+  kontrolü dokuz ekran: hepsi geçti. macOS penceresinde henüz denenmedi.

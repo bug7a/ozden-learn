@@ -9,18 +9,24 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with ten lessons; its design is the approved draft
-`_designs/ozden-learn.htm` of OzdenUI: a change of the look goes there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's
-`CLAUDE.md` and `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
+Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with ten lessons and the person's own projects;
+its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
+there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
+`context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
 
 ## Files
 
-- `src-tauri/`: `kept.rs` (progress.json), `page.rs` (the scheme `page`: the page of the learner and its rules), `frame.rs` (the window),
-  `menu.rs` (macOS), `main.rs` (the commands; the module `check` is the window check). Only `ui/backend.js` may use `window.__TAURI__`: a
+- `src-tauri/`: `kept.rs` (progress.json), `pictures.rs` (the pictures of the person, a folder beside it), `page.rs` (the scheme
+  `page`: the page of the learner and its rules), `frame.rs` (the window), `menu.rs` (macOS), `main.rs` (the commands; the module `check` is the window check). Only `ui/backend.js` may use `window.__TAURI__`: a
   command is a Rust function, its `generate_handler!` entry and a function there, with an answer for the browser.
-- `ui/app.js` (which screen is open, the settings), `first-screen.js`, `projects-screen.js`, `lesson-screen.js` (the controller of a lesson: it
-  joins the three columns `lesson-column.js`, `code-column.js` and `result-column.js`), `look.js` (`LOOKS`, icons, buttons, `sentence()`),
+- `ui/app.js` (which screen is open, the settings), `first-screen.js`, `projects-screen.js` (its two lists; the one of the own projects:
+  `own-projects.js`), `look.js` (`LOOKS`, icons, buttons, `sentence()`, `makePressable()`),
   `texts.js` (`tx()`, the Turkish of every English text), `progress.js` (what is kept), `measures.js` (the numbers on the page).
+- `ui/workplace.js` (`createWorkplace()`): what a lesson and an own project share: the code (`code-column.js`), its page (`result-column.js`), the
+  handbook, the mistakes. `lesson-screen.js` puts the steps at its left (`lesson-column.js`) and the checks under the page (`lesson-under.js`);
+  `own-screen.js` the pieces (`pieces-column.js`) and the list of what is on the page (`objects-list.js`).
+- `ui/pieces.js` (`Pieces`: the lines of each piece; `FreePlace`), `ui/code-insert.js` (`CodeInsert`: where they go into the code, a name that is
+  free), `ui/pictures.js` (`Pictures`: the ones of the app and of the person), `ui/start-drawings.js` (the small drawings of the projects).
 - `ui/runner.js`: two pages for each run, the one that is seen and a hidden copy for the checks. `ui/code-merge.js`: the lines of the lesson come
   into the code of the learner. `ui/mistakes.js`: an error of Chrome or WebKit in the words of a beginner. `ui/book-entries.js`: the handbook.
 - `ui/basic/` and `ui/comp/` are copies: never edit them. After a change in OzdenUI, at its root:
@@ -40,6 +46,9 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
   inline and never an address of the app: WebKit (inline) and Chrome (an address) give such a mistake no line ("Script error.").
 - WebKit forgets the undo of the whole page when an iframe closes, and every run closes one: the code column keeps its own (`ownUndo: 1` of
   CodeEditor), and Undo / Redo of the macOS menu are items of the app (`menu.rs`) that ask the window (`runEditMenu`).
+- A piece only writes lines into the code, through `CodeInsert`; the list of the objects only shows. Nothing of a page is kept anywhere but in its code.
+- A picture of the person has a name of small letters, digits and `-` (`plainName`, `pictures.rs`), never the name of another one; it is `images/<name>`
+  in the code, and goes into the saved page.
 - A guarded code keeps its lines: `LoopGuard` never adds or removes one.
 - A check looks at the running page (`look`), never at the text of the code or at a name. When it can, it answers `now`: what is seen.
   It is not green before its work is done, except for a thing the step before has made (`lesson --green` lists what is green at the start).
@@ -60,9 +69,10 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
 - For Buğra every test runs on winpc, also the ones with Chrome; on the Mac only `node --check` and `cargo fmt`. The macOS window only
   after Buğra says so: `(cd src-tauri && cargo run --features window-check)` (a minute; ask for it after a change of the frame, the code
   column or the menu: WebKit differs there).
-- After a change in `ui/`: `node tools/winpc-web.js` (20 s: the lessons in three parts, the window in two sizes) must end with
-  `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `draft`, `kit`) are in its header. Without winpc: `node checks/lesson-check.js`
-  and `node checks/window-check.js`.
+- After a change in `ui/`: `node tools/winpc-web.js` (40 s: the lessons in three parts, the window in two sizes and two groups
+  of steps: `window --group own` is only the own projects) must end with
+  `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `draft`, `kit`) are in its header.
+  Without winpc: `node checks/lesson-check.js` and `node checks/window-check.js`.
 - Before a commit of `src-tauri/`, and at the end of a larger job: `tools/winpc-check.sh` (the Rust tests, Clippy, the window check in WebView2)
   must end with `WINPC CHECK: ALL PASS`.
 - The window check writes only into a folder of its own. Never start the installed app or `cargo tauri dev` as a check: it opens the real code of
