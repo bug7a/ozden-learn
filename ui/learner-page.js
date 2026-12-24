@@ -26,11 +26,12 @@ const LearnerPage = (function () {
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
         const { width, height } = size || OzdenLessons[lessonKey].page;
+        let isClosed = false;
         Object.assign(frame.style, { width: width + "px", height: height + "px", border: "0" });
         pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt, hasRules: !openPage }).then(async html => {
             if (openPage) frame.src = await openPage(html);
             else frame.srcdoc = html;
-        });
+        }).catch(error => { if (!isClosed) onMessage({ ozdenLearn: "broken", isFileMissing: true, text: String(error) }); });
 
         const listen = event => {
             if (event.source === frame.contentWindow && event.data?.ozdenLearn) onMessage(event.data);
@@ -41,6 +42,7 @@ const LearnerPage = (function () {
             frame,
             ask: question => frame.contentWindow?.postMessage(question, "*"),
             close() {
+                isClosed = true;
                 window.removeEventListener("message", listen);
                 frame.remove();
             },
@@ -57,8 +59,19 @@ const LearnerPage = (function () {
     }
 
     function textOfFile(file) {
-        if (!fileTexts.has(file)) fileTexts.set(file, fetch(file).then(answer => answer.text()));
+        if (!fileTexts.has(file)) fileTexts.set(file, readFile(file));
         return fileTexts.get(file);
+    }
+
+    async function readFile(file) {
+        try {
+            const answer = await fetch(file);
+            if (!answer.ok) throw new Error(file + ": " + answer.status);
+            return await answer.text();
+        } catch (error) {
+            fileTexts.delete(file);     // WHY: the next run asks for it again
+            throw error;
+        }
     }
 
     // Runs in the frame: each text as a file the frame has made itself, one after the other, before "load".

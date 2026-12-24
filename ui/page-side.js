@@ -79,8 +79,11 @@ const OzdenLearn = (function () {
     function reportError(event) {
         if (hasStopped) return;
         hasStopped = true;
-        send("error", { text: event.message.replace(/^Uncaught /, ""), line: lineOf(event) });
+        send("error", { text: withItsLetters(event.message.replace(/^Uncaught /, "")), line: lineOf(event) });
     }
+
+    // Firefox writes a name with letters like "ş" as yanl\u0131\u015F
+    const withItsLetters = text => text.replace(/\\(?:u([0-9A-F]{4})|x([0-9A-F]{2}))/g, (whole, long, short) => String.fromCharCode(parseInt(long || short, 16)));
 
     // A mistake may come out in basic.js: its line is then the one of the learner that called it
     function lineOf(event) {

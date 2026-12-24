@@ -37,6 +37,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
         change(newCode) {
             place.code = newCode;
             typedAt = Date.now();
+            cancelStop?.();
             place.stop = null;
             on.change();
             leaveExample();
@@ -197,7 +198,8 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
 
 // What a stop of the code says: { line, name, text, detail, tone, title, advice }
 function stopOf(message, code) {
-    if (message.ozdenLearn === "broken") return { line: 0, tone: "danger", title: tx("The app could not look at the page"), advice: message.text };
+    if (message.ozdenLearn === "broken") return { line: 0, tone: "danger", title: tx("The app could not look at the page"), 
+        advice: message.isFileMissing ? tx("A file of the app did not come. Look at your internet connection, then run it again.") : message.text };
     if (message.ozdenLearn === "loop") {
         const { text, detail } = Mistakes.explainLoop(message);
         return { line: message.line, name: "", text, detail, tone: "amber", title: tx("The code was stopped at line {line}", { line: message.line }),
