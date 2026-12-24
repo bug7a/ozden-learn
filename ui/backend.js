@@ -44,6 +44,8 @@ const Backend = (function () {
 
     return {
         isDesktop: !!native,
+        // The number of the version, "" in a browser
+        version: () => native ? native.app.getVersion() : Promise.resolve(""),
         // Everything the app keeps, as one JSON text; null: nothing yet
         readProgress: () => native ? call("read_progress") : inBrowser.read(),
         writeProgress: text => native ? call("write_progress", { text }) : inBrowser.write(text),

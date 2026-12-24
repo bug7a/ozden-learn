@@ -244,6 +244,7 @@ const WindowSteps = (function () {
             const textSizes = () => [sizeOf(editor().textareaElem), sizeOf([...document.querySelectorAll(".basic_label")].find(elem => elem.innerText.includes("Sayfaya bir renk ver.")))].join();
             const normal = textSizes();
             press("Ayarlar");
+            expect(!Backend.isDesktop || (/\d/.test(app.version) && textsSeen().includes("Ozden Learn " + app.version)), "the settings do not say the version");
             press("Yazı: daha büyük");
             await until(() => textSizes() === "16,19", "the larger letters, now " + textSizes());
             await picture("1-larger");

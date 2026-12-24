@@ -10,11 +10,12 @@
 
 // Which screen is open, and the settings.
 // projects: the projects screen: which list is open ("lessons" or "own") and which of the own projects is chosen in it
-const app = { root: null, menu: null, projects: { list: "lessons", own: "" } };
+const app = { root: null, menu: null, version: "", projects: { list: "lessons", own: "" } };
 
 const start = async function () {
     await Progress.open();
     await Pictures.open();
+    app.version = await Backend.version();
     systemIsDark.addEventListener("change", () => { if (Progress.get("theme") === "system") draw(); });
     draw();
     page.onResize(fitText);
@@ -111,6 +112,7 @@ function openSettings(target) {
         choice("language", "tr", "Türkçe"), choice("language", "en", "English"), "-",
         choice("theme", "system", tx("As the system")), choice("theme", "minimal", tx("Light")), choice("theme", "minimalDark", tx("Dark")), "-",
         sizeChoice("window", tx("Text as the window")), sizeChoice("normal", tx("Normal text")), sizeChoice("large", tx("Large text")), sizeChoice("larger", tx("Larger text")),
+        ...app.version ? ["-", { text: "Ozden Learn " + app.version, enabled: 0 }] : [],
     ] });
     app.menu.openBelow(target);
 }
