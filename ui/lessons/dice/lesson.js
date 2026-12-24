@@ -20,6 +20,7 @@ var OzdenLessons = window.OzdenLessons || {};
 
 OzdenLessons.dice = (function () {
 
+    const { place } = LessonParts;
     const PRESSES = 120;            // WHY so many: a right die shows all of its six faces in them (a miss: 2 in a billion)
     const DIE = 100;
     const MOST_TURN = 90;
@@ -57,19 +58,13 @@ OzdenLessons.dice = (function () {
     ];
     const THREE = "    imgDice2.load(\"images/dice3.png\");";
     const randomNumbers = say => [say("    // Two random numbers", "    // İki rastgele sayı"), "    const number1 = random(1, 6);", "    const number2 = random(1, 6);"];
-    // Where the learner writes: a comment that says it, and an empty line for the caret
-    const place = (say, english, turkish, indent = "    ") => ["", say(indent + "// " + english + ": write it here", indent + "// " + turkish + ": buraya yaz"), indent];
     const numbersToPictures = ["", "    imgDice1.load(\"images/dice\" + number1 + \".png\");", "    imgDice2.load(\"images/dice\" + number2 + \".png\");"];
     const turns = ["", "    imgDice1.rotate = random(0, 90);", "    imgDice2.rotate = random(0, 90);"];
 
-    // names: the variables at the top. roll: the lines of rollTheDice()
-    function program(say, { names = [], start, roll }) {
-        const lines = names.map(name => "let " + name + ";");
-        if (names.length) lines.push("");
-        lines.push("const start = function () {", "", ...start, "", "};");
-        if (roll) lines.push("", say("// Rolls the two dice", "// İki zarı da atar"), "const rollTheDice = function () {", "", ...roll, "", "};");
-        return lines.join("\n") + "\n";
-    }
+    // roll: the lines of rollTheDice()
+    const program = (say, { names, start, roll }) => LessonParts.program(say, {
+        names, start, functions: roll ? [{ about: ["Rolls the two dice", "İki zarı da atar"], name: "rollTheDice", lines: roll }] : [],
+    });
 
     const NAMES = ["imgDice1", "imgDice2", "btnRoll"];
     const wholeStart = say => [...pageColor, ...firstDie(say), ...secondDie(say), ...rollButton(say)];

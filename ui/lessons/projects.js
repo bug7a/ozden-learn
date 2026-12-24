@@ -22,3 +22,11 @@ const PROJECTS = [
     { key: "math-game", name: { en: "Math game", tr: "Matematik oyunu" }, learns: { en: "Ask, then check the answer", tr: "Sormak ve cevaba bakmak" } },
     { key: "colors", name: { en: "Color dictionary", tr: "Renk sözlüğü" }, learns: { en: "Search in a list", tr: "Listede aramak" } },
 ];
+
+const lessonKeys = () => PROJECTS.map(({ key }) => key).filter(key => Object.hasOwn(OzdenLessons, key));
+// The project after this one that is not finished yet, or null
+function nextLesson(key) {
+    const keys = lessonKeys();
+    const isOpen = next => (Progress.projectOf(next)?.done || 0) < OzdenLessons[next].steps.length;
+    return OzdenLessons[keys.slice(keys.indexOf(key) + 1).find(isOpen)] || null;
+}

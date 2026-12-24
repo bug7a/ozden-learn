@@ -14,6 +14,7 @@ const MISTAKE_REST = 1400;      // ms after the last letter: a mistake is shown.
 const DRAG_REST = 120;          // ms: the checks look at a dragged number
 const LESSON_WIDTH = 292;
 const NARROW_LESSON_WIDTH = 256;
+const MOST_LESSON_PART = .3;    // of the window, also with larger texts
 const RESULT_WIDTH = { least: 340, most: 636, part: .35 };
 
 function drawLessonScreen(root, key) {
@@ -88,7 +89,7 @@ function drawLessonScreen(root, key) {
         goToLine: () => codeColumn.goToLine(stop.line),
         closeExample: () => leaveExample({ runs: true }),
         save: saveAsFile,
-        nextProject: closeLesson,
+        nextProject: () => nextLesson(key) ? openProject(nextLesson(key).key) : closeLesson(),
     } });
     const runner = Runner.create({ stage: resultColumn.stage, lessonKey: key, on: {
         shown() {
@@ -248,12 +249,12 @@ function drawLessonScreen(root, key) {
     function refreshResult() {
         if (example) resultColumn.refresh({ kind: "example", word: example });
         else if (stop) resultColumn.refresh({ kind: "stopped", stop });
-        else if (step === ownStep) resultColumn.refresh({ kind: "finished", lineCount: code.split("\n").filter(line => line.trim()).length, next: null });
+        else if (step === ownStep) resultColumn.refresh({ kind: "finished", lineCount: code.split("\n").filter(line => line.trim()).length, next: nextLesson(key) });
         else resultColumn.refresh({ kind: "task", step: stepNow(), results, hints, isPassed: isPassedNow() });
     }
 
     function placeColumns() {
-        const lessonWidth = page.width < 1040 ? NARROW_LESSON_WIDTH : LESSON_WIDTH;
+        const lessonWidth = Math.min(sized(page.width < 1040 ? NARROW_LESSON_WIDTH : LESSON_WIDTH), Math.round(page.width * MOST_LESSON_PART));
         const resultWidth = Math.round(basic.clamp(page.width * RESULT_WIDTH.part, RESULT_WIDTH.least, RESULT_WIDTH.most));
         lessonColumn.width = lessonWidth;
         codeColumn.props({ left: lessonWidth, width: page.width - lessonWidth - resultWidth });
@@ -273,6 +274,12 @@ function drawLessonScreen(root, key) {
         }
     });
     root.onPageResize(placeColumns);
+    root.fitText = () => {
+        placeColumns();
+        codeColumn.fitText(stop);
+        refreshLesson();
+        refreshResult();
+    };
     Progress.onState(state => codeColumn.showSaved(state));
     root.whenRemoved = () => {
         Progress.onState(() => {});

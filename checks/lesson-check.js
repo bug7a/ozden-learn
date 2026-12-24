@@ -8,12 +8,14 @@
 
 // Runs every step of every lesson in the real frame of the learner, in headless Chrome:
 //   - what a step opens with must run and not pass, its solution must pass, in both languages;
-//   - a learner whose code differs from the lesson (LEARNERS) goes through every step: the lines of the lesson come into
+//   - a learner whose code differs from the lesson (checks/lessons/) goes through every step: the lines of the lesson come into
 //     that code, the opening runs and the solution passes;
-//   - the usual mistakes (MISTAKES) must be seen, with what the page shows now;
-//   - a mistake in the code is reported with its line, a loop that never ends is stopped and the window stays alive.
+//   - the usual mistakes must be seen, with what the page shows now;
+//   - a mistake in the code is reported with its line, a loop that never ends is stopped and the window stays alive;
+//   - every example of the handbook runs.
 //
 //     node checks/lesson-check.js            ends with LESSON CHECK: ALL PASS, or exit code 1
+//     --only hello,table                     only these lessons (the examples of the handbook and the stops: not)
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
@@ -31,50 +33,13 @@ const LONGEST_CASE = 4000;          // ms: a case takes about 0.2 s, one that is
 const MOST_SILENT = 6;              // so many cases with no answer: the frame itself is broken, the rest would only wait
 const LANGUAGES = ["en", "tr"];
 
-// *** THE MISTAKES: what a learner writes, from the solution of a step. fails: the checks that must not pass (their
-// order), now: what the first of them says
-const MISTAKES = [
-    { lesson: "dice", step: "first-die", what: "another place", from: "left: 175", to: "left: 100", fails: [1], now: "100, 50" },
-    { lesson: "dice", step: "first-die", what: "a folder that is not there", from: "images/dice1.png", to: "image/dice1.png", fails: [3] },
-    { lesson: "dice", step: "second-die", what: "side by side", from: "left: 325", to: "left: 275", fails: [2], now: "0 px" },
-    { lesson: "dice", step: "second-die", what: "one on the other", from: "left: 325", to: "left: 175", fails: [2], now: "-100 px" },
-    { lesson: "dice", step: "second-die", what: "lower", from: /top: 50(?![\s\S]*top: 50)/, to: "top: 80", fails: [1], now: "50, 80" },
-    { lesson: "dice", step: "button", what: "nothing calls the function", from: "btnRoll.on(\"click\", rollTheDice);", to: "", fails: [2], now: "6" },
-    { lesson: "dice", step: "button", what: "the button over the dice", from: "top: 200", to: "top: 60", fails: [1] },
-    { lesson: "dice", step: "random", what: "up to 9", from: /random\(1, 6\)/g, to: "random(1, 9)", fails: [1] },
-    { lesson: "dice", step: "random", what: "one pick for both", from: "number2 = random(1, 6)", to: "number2 = number1", fails: [3] },
-    { lesson: "dice", step: "pictures", what: "from 0", from: /random\(1, 6\)/g, to: "random(0, 6)", fails: [0], now: "dice0.png" },
-    { lesson: "dice", step: "pictures", what: "the same number in both", from: "\" + number2", to: "\" + number1", fails: [3] },
-    { lesson: "dice", step: "turn", what: "only one die turns", from: "imgDice2.rotate = random(0, 90);", to: "", fails: [1] },
-    { lesson: "dice", step: "turn", what: "a whole turn", from: /random\(0, 90\)/g, to: "random(0, 360)", fails: [2] },
-];
-
-// Another way of writing that works is right too
-const OTHER_WAYS = [
-    { lesson: "dice", step: "second-die", what: "other names", from: /imgDice/g, to: "zar" },
-    { lesson: "dice", step: "second-die", what: "the place is calculated", from: "left: 325", to: "left: imgDice1.left + imgDice1.width + 50" },
-    { lesson: "dice", step: "color", what: "another color", from: "whitesmoke", to: "gold" },
-    { lesson: "dice", step: "turn", what: "a loop that ends", from: "const number1", to: "for (let i = 0; i < 3; i++) { random(1, 6); }\n    const number1" },
-];
-
-// How a learner writes the same page in another way, at the step named; what is written stays until the end
-const LEARNERS = [
-    { lesson: "dice", what: "changes nothing", change: {} },
-    { lesson: "dice", what: "another color, one line for each die", change: {
-        color: code => code.replace("whitesmoke", "gold"),
-        "first-die": code => code.replace(/Icon\(\{\s+left: 175,\s+top: 50,\s+width: 100,\s+height: 100,\s+\}\)/, "Icon({ left: 175, top: 50, width: 100, height: 100 })"),
-    } },
-    { lesson: "dice", what: "no comments, other quotes, no semicolons", change: {
-        "second-die": code => code.replace(/^\s*\/\/.*\n/gm, "").replace(/"/g, "'").replace(/;$/gm, ""),
-    } },
-    { lesson: "dice", what: "a title of its own over and under the code", change: {
-        color: code => "// My first game\n\n" + code + "\n// The end\n",
-        button: code => code.replace("top: 200", "top: 230").replace("    btnRoll.on(", "    btnRoll.color = \"gold\";\n    btnRoll.on("),
-    } },
-    { lesson: "dice", what: "keeps the line that says where to write", change: {
-        "first-die": (code, opening) => code.replace("// Birinci zar", opening.match(/\/\/ Birinci zar.*/)[0]),
-    } },
-];
+// *** WHAT LEARNERS WRITE: checks/lessons/<key>.js of every lesson, { mistakes, otherWays, learners }
+//   mistakes: [{ step, what, from, to, fails, now }], from the solution of a step. fails: the checks that must not pass
+//             (their order), now: what the first of them says
+//   otherWays: [{ step, what, from, to }]: another way of writing that works is right too
+//   learners: [{ what, change: { <step>: (code, opening) => code } }]: how a learner writes the same page in another way;
+//             what is written stays until the end
+const trialsOf = lesson => require(path.join(__dirname, "lessons", lesson + ".js"));
 
 const ROLL_END = "    imgDice2.rotate = random(0, 90);\n";
 const STOPS = [
@@ -126,10 +91,12 @@ function learnerCases(learner, { steps }) {
     return cases;
 }
 
-// facts: { dice: { steps: [{ key, checkCount, opening: { en, tr }, solution: { en, tr } }] } }
+// facts: { lessons: { dice: { steps: [{ key, checkCount, opening: { en, tr }, solution: { en, tr } }] } }, examples: [{ word, code }] }
 function casesOf(facts) {
     const cases = [];
-    for (const [lesson, { steps }] of Object.entries(facts)) {
+    const isAsked = lesson => !only.length || only.includes(lesson);
+    for (const [lesson, { steps }] of Object.entries(facts.lessons)) {
+        if (!isAsked(lesson)) continue;
         for (const language of LANGUAGES) {
             steps.forEach((step, stepIndex) => {
                 const name = lesson + " · " + step.key + " · " + language;
@@ -138,19 +105,22 @@ function casesOf(facts) {
             });
         }
     }
+    const trials = kind => LESSONS.filter(isAsked).flatMap(lesson => trialsOf(lesson)[kind].map(trial => ({ lesson, ...trial })));
     const fromSolution = ({ lesson, step }) => {
-        const stepIndex = facts[lesson].steps.findIndex(({ key }) => key === step);
-        return { lesson, stepIndex, solution: facts[lesson].steps[stepIndex].solution.tr, count: facts[lesson].steps[stepIndex].checkCount };
+        const stepIndex = facts.lessons[lesson].steps.findIndex(({ key }) => key === step);
+        return { lesson, stepIndex, solution: facts.lessons[lesson].steps[stepIndex].solution.tr, count: facts.lessons[lesson].steps[stepIndex].checkCount };
     };
-    for (const mistake of MISTAKES) {
+    for (const mistake of trials("mistakes")) {
         const { solution, ...place } = fromSolution(mistake);
         cases.push({ ...place, name: mistake.lesson + " · " + mistake.step + " · " + mistake.what, code: changed(solution, mistake), expect: "fails", fails: mistake.fails, now: mistake.now });
     }
-    for (const way of OTHER_WAYS) {
+    for (const way of trials("otherWays")) {
         const { solution, ...place } = fromSolution(way);
         cases.push({ ...place, name: way.lesson + " · " + way.step + " · " + way.what, code: changed(solution, way), expect: "pass" });
     }
-    for (const learner of LEARNERS) cases.push(...learnerCases(learner, facts[learner.lesson]));
+    for (const learner of trials("learners")) cases.push(...learnerCases(learner, facts.lessons[learner.lesson]));
+    if (only.length) return cases;
+    for (const { word, code } of facts.examples) cases.push({ name: "handbook · " + word, lesson: "dice", stepIndex: NO_STEP, code, expect: "run" });
     for (const stop of STOPS) {
         const { solution, ...place } = fromSolution({ lesson: "dice", step: "turn" });
         const code = changed(solution, stop);
@@ -161,6 +131,7 @@ function casesOf(facts) {
 
 // *** THE ANSWERS: "" when the case went as it should
 const NO_ANSWER = "no answer";
+const NO_STEP = 1000;               // a step that is not there: the page runs, nothing is checked
 
 function faultOf(testCase, messages) {
     const broken = messages.find(message => message.ozdenLearn === "broken");
@@ -170,6 +141,7 @@ function faultOf(testCase, messages) {
     if (testCase.expect === "stop") return stopFault(testCase.stop, stopped);
     if (stopped) return "it stopped: " + JSON.stringify(stopped);
     if (!checked) return NO_ANSWER;
+    if (testCase.expect === "run") return "";
     const failed = checked.results.flatMap((result, index) => result.isDone ? [] : [index]);
     if (testCase.expect === "open") return failed.length ? "" : "every check passes before anything is written";
     if (testCase.expect === "pass") {
@@ -191,14 +163,19 @@ function stopFault(stop, stopped) {
 }
 
 // *** IN THE WINDOW
-const HOST_HTML = '<!DOCTYPE html><meta charset="UTF-8"><script src="learner-page.js"><\/script><script src="lessons/dice/lesson.js"><\/script><body></body>';
+const { PROJECTS } = uiScripts(["lessons/projects.js"], ["PROJECTS"]);
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : [];
+const LESSONS = PROJECTS.map(({ key }) => key).filter(key => fs.existsSync(path.join(__dirname, "../ui/lessons", key, "lesson.js")));
+const HOST_FILES = ["learner-page.js", "code-tokens.js", "book-entries.js", "lessons/lesson-parts.js", ...LESSONS.map(key => "lessons/" + key + "/lesson.js")];
+const HOST_HTML = '<!DOCTYPE html><meta charset="UTF-8">' + HOST_FILES.map(file => '<script src="' + file + '"><\/script>').join("") + "<body></body>";
 
 function readFacts() {
     const languages = { en: (english, turkish) => english, tr: (english, turkish) => turkish };
     const inBoth = make => Object.fromEntries(Object.entries(languages).map(([name, say]) => [name, make(say)]));
-    return Object.fromEntries(Object.values(OzdenLessons).map(lesson => [lesson.key, {
+    const lessons = Object.fromEntries(Object.values(OzdenLessons).map(lesson => [lesson.key, {
         steps: lesson.steps.map(step => ({ key: step.key, checkCount: step.checks.length, opening: inBoth(step.opening), solution: inBoth(step.solution) })),
     }]));
+    return { lessons, examples: BookEntries.keys().map(word => ({ word, code: BookEntries.pageOf(word) })) };
 }
 
 // Every text of a lesson stands in both languages

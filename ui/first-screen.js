@@ -52,7 +52,7 @@ function drawFirstScreen(root) {
     drawWindowButtons();
 
     // A line that can not run leaves the page as it was: here nothing is right or wrong yet
-    const runner = Runner.create({ stage, lessonKey: Object.keys(OzdenLessons)[0], on: { shown() {}, stopped() {}, checked() {}, over() {} } });
+    const runner = Runner.create({ stage, lessonKey: lessonKeys()[0], on: { shown() {}, stopped() {}, checked() {}, over() {} } });
     const run = () => runner.run({ code: "const start = function () {\n" + editor.getValue() + "\n};\n", stepIndex: 0, isChecked: false });
     // WHY: it is one line; Enter shows the result at once
     editor.textareaElem.addEventListener("keydown", event => {
@@ -87,5 +87,5 @@ function drawTryColor(name, onClick) {
 
 function startLearning() {
     Progress.set({ hasStarted: true });
-    openProject(Object.keys(OzdenLessons)[0]);
+    openProject(lessonKeys()[0]);
 }

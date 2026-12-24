@@ -59,7 +59,9 @@ const CodeMerge = (function () {
         baseLines.forEach((line, index) => {
             if (!inMine.has(index) || !inTheirs.has(index)) return;
             closePart(index, inMine.get(index), inTheirs.get(index));
-            merged.push(mineLines[inMine.get(index)]);
+            // WHY: a line the learner left as it was takes the new indent of the lesson, when a loop comes around it
+            const own = mineLines[inMine.get(index)];
+            merged.push(own === line ? theirLines[inTheirs.get(index)] : own);
             [baseAt, mineAt, theirAt] = [index + 1, inMine.get(index) + 1, inTheirs.get(index) + 1];
         });
         closePart(baseLines.length, mineLines.length, theirLines.length);

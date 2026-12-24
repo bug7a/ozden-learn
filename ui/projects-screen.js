@@ -15,7 +15,7 @@ const PROJECT_STEPS_WIDTH = 226;
 
 function drawProjectsScreen(root) {
     const kept = Progress.get("openProject");
-    let chosen = Object.hasOwn(OzdenLessons, kept) ? kept : Object.keys(OzdenLessons)[0];
+    let chosen = Object.hasOwn(OzdenLessons, kept) ? kept : lessonKeys()[0];
     let preview = null;
 
     // BOX: The list

@@ -21,7 +21,7 @@ const WindowSteps = (function () {
     const lesson = () => app.root.lesson;
     const editor = () => lesson().codeColumn.editor;
     const code = () => editor().getValue();
-    const kept = () => Progress.projectOf("dice");
+    const kept = () => Progress.projectOf(Progress.get("openProject"));
     const seen = elem => { const { width, height } = elem.getBoundingClientRect(); return width > 0 && height > 0 && getComputedStyle(elem).visibility !== "hidden"; };
     const textsSeen = () => page.elem.innerText;
     const sleep = ms => new Promise(done => setTimeout(done, ms));
@@ -152,9 +152,39 @@ const WindowSteps = (function () {
             expect(/buraya yaz$/.test(code().split("\n")[editor().cursorLine - 2]), "the caret is at line " + editor().cursorLine);
         },
         async "a color passes the first step"() {
-            await write('page.color = "whitesmoke";');
+            await write('page.color = "gold";');
             await untilPassed();
             expect(kept().done === 1 && kept().code === code(), "it is not kept: " + JSON.stringify(kept()));
+        },
+        async "larger texts keep the code and its undo"({ picture }) {
+            const before = code();
+            const sizeOf = elem => parseFloat(getComputedStyle(elem).fontSize);
+            const textSizes = () => [sizeOf(editor().textareaElem), sizeOf([...document.querySelectorAll(".basic_label")].find(elem => elem.innerText.includes("Sayfaya bir renk ver.")))].join();
+            const normal = textSizes();
+            press("Ayarlar");
+            press("Yazı: daha büyük");
+            await until(() => textSizes() === "16,19", "the larger letters, now " + textSizes());
+            await picture("1-larger");
+            expect(code() === before, "the code changed");
+            document.execCommand("undo");
+            expect(code() !== before, "nothing to undo");
+            document.execCommand("redo");
+            key("0", { ctrlKey: true });
+            await until(() => textSizes() === normal, "the size of the window again");
+            await untilPassed();
+        },
+        async "another project is chosen from the list"({ picture }) {
+            press("Projeler");
+            await until(() => document.querySelector('[role="option"]'), "the list");
+            await sleep(400);       // (the page of the chosen project is made)
+            await picture("1-projects");
+            [...document.querySelectorAll('[role="option"]')].find(elem => elem.innerText.includes("Zar")).click();
+            await until(() => hasButton("Başla"), "the dice are chosen");
+            press("Başla");
+            await untilText("Sayfaya bir renk ver.");
+            await write('page.color = "whitesmoke";');
+            await untilPassed();
+            expect(Progress.projectOf("hello").done === 1, "the first project is not kept");
         },
         async "the keys open the next step, the code stays"() {
             key("Enter", { ctrlKey: true });
@@ -261,6 +291,18 @@ const WindowSteps = (function () {
             if (!Backend.isDesktop) return;
             press("Dosya olarak kaydet");
             await untilText("Kaydedildi: zar.htm");
+        },
+        async "the finished project leads to the next one"() {
+            const next = nextLesson("dice");
+            const name = next ? "Sıradaki: " + next.name.tr : "Projeler";
+            press(name);
+            await until(() => !next || Progress.get("openProject") === next.key && app.root.lesson, "the next project");
+            if (next) press("Projeler");
+            await until(() => document.querySelector('[role="option"]'), "the list");
+            [...document.querySelectorAll('[role="option"]')].find(elem => elem.innerText.includes("Zar")).click();
+            await until(() => hasButton("Projeyi aç"), "the dice again");
+            press("Projeyi aç");
+            await untilText("Zar bitti");
         },
         async "another theme and another language keep the code"({ picture }) {
             const before = code();

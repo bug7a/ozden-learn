@@ -13,7 +13,7 @@
 // the commands of the app.
 const LearnerPage = (function () {
 
-    const PAGE_FILES = ["code-tokens.js", "loop-guard.js", "page-side.js"];
+    const PAGE_FILES = ["code-tokens.js", "loop-guard.js", "page-side.js", "lessons/lesson-parts.js"];
     const fileTexts = new Map();
 
     // mode: "show" for the learner, "check" for the hidden copy the checks look at. basicFiles: the library, from the

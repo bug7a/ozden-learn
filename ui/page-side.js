@@ -19,6 +19,8 @@ const OzdenLearn = (function () {
     const CODE_NAME = "code.js";    // the name of the learner's code in the errors
     let runBegan = 0;
     let hasStopped = false;
+    let clock = null;               // the time of the hidden copy
+    const realTimeout = window.setTimeout.bind(window);
     const madeAt = new Map();       // object -> the line of the code that made it
 
     function send(type, more = {}) {
@@ -30,6 +32,7 @@ const OzdenLearn = (function () {
     function startPage({ mode, lessonKey, stepIndex, code }) {
         window.addEventListener("error", reportError);
         rememberLines();
+        if (mode === "check") clock = takeClock();
         runCode(code);
         if (mode === "show") {
             showPage();
@@ -85,7 +88,7 @@ const OzdenLearn = (function () {
         const now = performance.now();
         if (!runBegan) {
             runBegan = now;
-            setTimeout(() => { runBegan = 0; });
+            realTimeout(() => { runBegan = 0; });
         }
         if (!hasStopped && now - runBegan < LONGEST_RUN) return true;
         if (!hasStopped) {
@@ -100,6 +103,76 @@ const OzdenLearn = (function () {
             return Object.fromEntries(Object.entries(seen()).filter(([, value]) => typeof value !== "object").map(([name, value]) => [name, String(value)]));
         } catch {
             return {};
+        }
+    }
+
+    // *** THE CLOCK OF THE CHECKS
+    // In the hidden copy the time stands still until a check lets it pass. WHY: a check can not wait for real seconds,
+    // and a page that counts them must be the same at every look.
+    function takeClock() {
+        const FIRST_TIMER = 1e6;        // WHY: far from the numbers of the real timers that run already
+        const RealDate = Date;
+        const [clearRealTimeout, clearRealInterval] = [window.clearTimeout.bind(window), window.clearInterval.bind(window)];
+        const jobs = new Map();
+        let now = RealDate.now();
+        let lastId = FIRST_TIMER;
+
+        window.Date = new Proxy(RealDate, {
+            construct: (target, values, made) => Reflect.construct(target, values.length ? values : [now], made),
+            apply: () => new RealDate(now).toString(),
+            get: (target, name) => name === "now" ? () => now : target[name],
+        });
+        const add = isRepeated => (run, wait = 0, ...values) => {
+            const every = Math.max(1, Number(wait) || 0);
+            jobs.set(++lastId, { run: () => run(...values), at: now + every, every: isRepeated ? every : 0 });
+            return lastId;
+        };
+        window.setTimeout = add(false);
+        window.setInterval = add(true);
+        window.clearTimeout = window.clearInterval = id => {
+            if (jobs.delete(id)) return;
+            clearRealTimeout(id);
+            clearRealInterval(id);
+        };
+
+        // Lets the time pass: what waits for it runs in its order
+        function wait(ms) {
+            const end = now + ms;
+            while (!hasStopped) {
+                const [next] = [...jobs].filter(([, job]) => job.at <= end).sort(([, one], [, other]) => one.at - other.at);
+                if (!next) break;
+                const [id, job] = next;
+                now = job.at;
+                if (job.every) job.at += job.every;
+                else jobs.delete(id);
+                actAsPerson(job.run);
+            }
+            now = end;
+        }
+
+        // Another time of the day; what waits goes on waiting as long as before
+        function setTime(hour, minute, second) {
+            const time = new RealDate(now);
+            time.setHours(hour, minute, second, 0);
+            const distance = time.getTime() - now;
+            now += distance;
+            jobs.forEach(job => { job.at += distance; });
+        }
+
+        const time = () => {
+            const date = new RealDate(now);
+            return { hour: date.getHours(), minute: date.getMinutes(), second: date.getSeconds() };
+        };
+        return { wait, setTime, time };
+    }
+
+    // One thing the checks do to the page. A mistake in it is told as one of the learner, and each has its own time to run
+    function actAsPerson(run) {
+        runBegan = 0;
+        try {
+            run();
+        } catch (error) {
+            window.reportError(error);
         }
     }
 
@@ -184,16 +257,38 @@ const OzdenLearn = (function () {
     // WHY _type: the classes of basic.js are not global. Its kinds: box, button, textbox, label, image
     const objectsOf = kind => objectsIn(page.mainBox).filter(({ object }) => object._type === kind);
 
-    function icons() {
-        return objectsOf("image").map(({ object: icon, left, top }) => ({
-            left, top, width: icon.width, height: icon.height,
-            file: pictureOf(icon).getAttribute("src") || "", turn: icon.rotate || 0,
-            isShown: pictureOf(icon).complete && pictureOf(icon).naturalWidth > 0,
-        }));
+    // What every object has. color: of its ground, textColor: of its letters, as the browser says them ("rgb(255, 0, 0)")
+    function factsOf({ object, left, top }) {
+        const elem = object.inputElement || object.elem;
+        const { backgroundColor, color, pointerEvents } = getComputedStyle(elem);
+        return {
+            left, top, width: object.width, height: object.height, color: backgroundColor, textColor: color, isSeen: elem.getClientRects().length > 0,
+            // WHY not always: a press on an object that takes none goes to nothing on the real page too
+            press() { if (pointerEvents !== "none") actAsPerson(() => elem.click()); },
+        };
     }
 
-    function buttons() {
-        return objectsOf("button").map(({ object, left, top }) => ({ left, top, text: object.text, press: () => object.elem.click() }));
+    const buttons = () => objectsOf("button").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim() }));
+    const labels = () => objectsOf("label").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim() }));
+    const boxes = () => objectsOf("box").map(factsOf);
+
+    function icons() {
+        return objectsOf("image").map(item => {
+            const picture = pictureOf(item.object);
+            return { ...factsOf(item), file: picture.getAttribute("src") || "", turn: item.object.rotate || 0, isShown: picture.complete && picture.naturalWidth > 0 };
+        });
+    }
+
+    // The text boxes. write(): as a person who types it
+    function inputs() {
+        return objectsOf("textbox").map(item => {
+            const { object } = item;
+            const write = value => actAsPerson(() => {
+                object.inputElement.value = value;
+                for (const name of ["input", "change"]) object.inputElement.dispatchEvent(new Event(name, { bubbles: true }));
+            });
+            return { ...factsOf(item), text: object.text, title: object.titleElement.innerText.trim(), write };
+        });
     }
 
     async function picturesSettled() {
@@ -202,20 +297,28 @@ const OzdenLearn = (function () {
         await Promise.race([Promise.all(settled), new Promise(done => setTimeout(done, LONGEST_PICTURE))]);
     }
 
-    // Presses the first button many times and answers what the page showed after each one. WHY kept: the checks of a
-    // step ask the same presses
-    let presses = null;
-    function pressManyTimes(count) {
-        if (presses) return presses;
-        presses = [];
+    // What a play on the page showed: it is played once for all the checks of the step
+    const played = new Map();
+    function once(name, play) {
+        if (!played.has(name)) played.set(name, play());
+        return played.get(name);
+    }
+
+    // Presses the first button many times and answers what the page showed after each one
+    const pressManyTimes = count => once("presses", () => {
+        const presses = [];
         for (let i = 0; i < count && buttons().length && !hasStopped; i++) {
             buttons()[0].press();
             presses.push({ icons: icons(), text: buttons()[0].text });
         }
         return presses;
-    }
+    });
 
-    const look = { icons, buttons, pressManyTimes, pageColor: () => getComputedStyle(document.body).backgroundColor };
+    const look = {
+        icons, buttons, labels, inputs, boxes, once, pressManyTimes,
+        pageColor: () => getComputedStyle(document.body).backgroundColor,
+        wait: seconds => clock.wait(seconds * 1000), setTime: (...values) => clock.setTime(...values), time: () => clock.time(),
+    };
 
     return { startPage, turn };
 
