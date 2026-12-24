@@ -17,6 +17,7 @@ module.exports = {
         { step: "eight", what: "only the last one", from: "password = password + ", to: "password = ", fails: [0, 1, 2] },
         { step: "pick", what: "no answer", from: "return from[", to: "from[", fails: [0, 1, 2] },
         { step: "pick", what: "the digits are first", from: "password + pick(DIGITS) + pick(DIGITS)", to: "pick(DIGITS) + pick(DIGITS) + password", fails: [0, 1] },
+        { step: "pick", what: "four digits", from: "pick(DIGITS) + pick(DIGITS)", to: "pick(DIGITS) + pick(DIGITS) + pick(DIGITS) + pick(DIGITS)", fails: [0] },
         { step: "pick", what: "always the same digits", from: "pick(DIGITS) + pick(DIGITS)", to: '"22"', fails: [2], now: "22" },
         { step: "length", what: "always eight", from: "i < length", to: "i < 8", fails: [0, 1] },
         { step: "strength", what: "the same number twice", from: "if (length < 8)", to: "if (length < 12)", fails: [0, 2], now: "Zayıf, Zayıf, Güçlü" },

@@ -134,7 +134,7 @@ OzdenLessons.password = (function () {
                 ],
                 task: { en: "Let `pick` give one random letter of `from`. Then put two digits at the end of the password.", tr: "`pick`, `from` içinden rastgele bir harf versin. Sonra şifrenin sonuna iki rakam koy." },
                 checks: [
-                    { text: { en: "Two digits stand at the end", tr: "Sonunda iki rakam var" }, test: always(SOME, text => /[2-9]{2}$/.test(text)) },
+                    { text: { en: "Two digits stand at the end", tr: "Sonunda iki rakam var" }, test: always(SOME, text => /(?:^|[^2-9])[2-9]{2}$/.test(text)) },
                     { text: { en: "Eight letters stand before them", tr: "Önünde sekiz harf var" }, test: always(SOME, text => /^[a-z]{8}(?![a-z])/.test(text)) },
                     { text: { en: "The digits change too", tr: "Rakamlar da değişiyor" }, test: look => ({ isDone: differ(made(look, SOME).map(text => text.slice(-2))) > 10, now: made(look, SOME)[0].slice(-2) }) },
                 ],

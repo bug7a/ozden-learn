@@ -220,7 +220,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     sayfam"): kontrol sayfadaki ilk etikete bakar. 91 adımın 50'sinde böyleydi; artık fazlayı yok sayıp bir daha bakar (`step-check.js`).
   - Kopyalanıp yanlış değiştirilen satırlar yeşil geçiyordu: hesap makinesinde + düğmesinin `multiply` çağırması, rokette `left` değerinin
     `top`'tan hesaplanması ve alt kenarın `left` sorması. Rokette `STEP` 50 yapılınca da doğru oyun kırmızı kalıyordu: kontrolün pilotu artık
-    roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler.
+    roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler. Şifre dersinde
+    sonda dört rakam da "iki rakam" sayılıyordu.
   - Yılan dersinde yanlış oyun yeşil oluyordu: `<` yerine `>` yazınca oyun ilk adımda bitiyor, üst ve alt duvar unutulunca yılan oradan çıkıyor,
     `&&` yerine `||` yazınca elmaya varmadan uzuyordu. Kontrol artık dört duvara da gider ve yılanın yalnız elmada uzadığına bakar. Aranabilir
     listede `<=` ile gelen sekizinci "undefined" adı da görülür.
