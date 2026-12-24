@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with sixteen lessons and the person's own projects;
+Read the current stage in [plan.md](plan.md) before working. The app (0.1.0, not published) has sixteen lessons and the person's own projects;
 its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
 there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
 `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
@@ -37,6 +37,12 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - `ui/lessons/<key>/lesson.js` (`OzdenLessons.<key>`): the texts, checks, hints and solutions of a lesson; its pictures in `images/`.
   `lessons/projects.js`: the order of the projects. `lessons/lesson-parts.js` (`LessonParts`): what the lessons share (also in the frame).
   `lessons/handbook/images/`: the pictures of the examples of the handbook.
+- `README.md`, `PRIVACY.md` (English, for the people who download it), `docs/images/` (two pictures of the window, taken with `winpc-web.js shot`).
+- `tools/make-notices.py` writes `THIRD-PARTY-NOTICES.txt` from Cargo.lock: run it when Cargo.lock changes.
+- `.github/workflows/build.yml`: a tag `v<version of Cargo.toml>` builds the installers of every system into a draft release.
+  `try-deb.yml` tries the `.deb` on other Linux systems. Neither has run yet.
+- `../webpage-ozden-learn/` (not in git, its own `readme.md`): the website; its demo is this `ui/`. A new or renamed project, or another
+  name that `demo/scenes.js` uses, changes it too: `tools/make-site.sh` there stops and says which.
 - `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`). `checks/lessons/<key>.js`: the trials of a lesson.
 
 ## Rules
@@ -79,7 +85,12 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
   Without winpc: `node checks/lesson-check.js` and `node checks/window-check.js`.
 - Before a commit of `src-tauri/`, and at the end of a larger job: `tools/winpc-check.sh` (the Rust tests, Clippy, the window check in WebView2)
   must end with `WINPC CHECK: ALL PASS`.
+- Before a release, and after a change of `tauri.conf.json`: `tools/winpc-check.sh --install` (the same, then the installer is made, installed for
+  the user, opened once with a folder of its own and taken out). The Mac package, without opening it:
+  `(cd src-tauri && CI=true cargo tauri build --bundles app,dmg -- --locked)`.
+- The website: `node tools/winpc-web.js site "?lang=tr" --width 390 --cut`, `site-rings`, and `site-copy` for the copy that goes on the web.
 - The window check writes only into a folder of its own. Never start the installed app or `cargo tauri dev` as a check: it opens the real code of
   the person (`OZDEN_LEARN_CONFIG_DIR` names another folder).
+- Nothing is published without Buğra's word: no open repository, no tag, no release, no page. The steps of that day: plan.md, "Yayın günü".
 - To try the window in a browser: Live Server, `/__projects/ozden-learn/ui/index.html` (it keeps its progress in localStorage).
 - A new screen or button gets its step in `checks/window-steps.js`; a new screen also a line in `SCREENS` of `tools/winpc-web.js`.

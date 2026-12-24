@@ -12,8 +12,8 @@ SPDX-License-Identifier: Apache-2.0
 24 Aralık 2026 · Buğra Özden · Apache 2.0
 
 **Durum: on altı ders baştan sona yapılabiliyor (89 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
-da 2026-12-24'te onayladı. Windows penceresinde (WebView2) hepsi kontrolü geçiyor; macOS penceresi (WKWebView) ilk on ders ve kendi
-projelerle geçti, son altı dersle henüz denenmedi. Yayınlanmadı; GitHub'daki deposu özel (`bug7a/ozden-learn`), yalnız yedek için.
+da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
+**Yayına hazır (0.1.0), yayınlanmadı:** kurulum dosyaları, lisans listesi, README ve site duruyor; GitHub'daki deposu özel (`bug7a/ozden-learn`).
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -31,10 +31,10 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 |---|---|---|
 | 1. Taslak | Pencerenin 13 durumu | Buğra onayladı (2026-12-24) |
 | 2. Bir ders | Zar: 7 adım, iki dil, kontroller, ipuçları, çözümler | Hazır, `node checks/lesson-check.js` geçiyor |
-| 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0-dev), Windows ve macOS pencerelerinde denendi |
+| 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0), Windows ve macOS pencerelerinde denendi |
 | 4. Dersler | Taslağın “Projeler” ekranındaki on ders, ardından altı yeni ders | 16 / 16 hazır, winpc'de kontrolleri geçiyor |
 | 5. Kendi projeler | Parçalar, nesne listesi, resimler, proje listesi | Uygulamada, Windows ve macOS pencerelerinde kontrolü geçiyor |
-| 6. Yayın | Açık depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
+| 6. Yayın | Kurulum dosyaları, lisans listesi, README, gizlilik, site | Hazır; açık depo, sürüm ve sitenin yayını Buğra söyleyince |
 
 ## Kararlar (2026-12-24)
 
@@ -151,9 +151,29 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - Dar pencerede kesilen ders adı, üzerine gelince tam yazar.
 - Handbook 38 sayfa: `visible`, `event.key`, `push`, `includes`, `Math.abs` eklendi. Roket ve yıldız kendi projelerin hazır resimlerinde de var.
 
+### Yayın hazırlığında alınanlar (2026-12-24)
+
+- Sürüm 0.1.0. Numara ayarlar menüsünün son satırında durur; ayrı bir “Hakkında” ekranı yok.
+- En düşük macOS 12.3: pencere `Object.hasOwn` ve `.at()` kullanıyor, daha eski WebKit'te açılmaz. Paket bunu kendisi söyler.
+- Uygulamalar sertifikayla imzalı değil (Ozden FTP gibi): macOS ve Windows ilk açılışta bir kez sorar, README ve site ne yapılacağını anlatır.
+- Windows kurulum dosyası İngilizce ve Türkçe, kullanıcı için kurulur (yönetici izni istemez).
+- Boyutlar: Mac uygulaması 5,9 MB, `.dmg` 2,6 MB; Windows kurulumu 2,2 MB.
+- GitHub'ın kurulum dosyası derlemesi (`build.yml`) hazır ama hiç çalıştırılmadı: özel depoda macOS dakikaları kotadan düşer.
+- Linux hiç denenmedi; site ve README bunu saklamaz.
+- Site: `../webpage-ozden-learn/` (gitignored), İngilizce ve Türkçe, açık temayla başlar. Demosu uygulamanın gerçek penceresi; ziyaretçinin
+  tarayıcısına bir şey yazmaz.
+
+### Yayın günü (yalnız Buğra söyleyince)
+
+1. `tools/winpc-check.sh --install` ve `node tools/winpc-web.js` bir kez daha; macOS penceresi için Buğra'ya sorulur.
+2. Depo herkese açılır (Actions dakikaları o zaman ücretsiz). Actions sayfasında “Run workflow” ile önce etiketsiz derleme, sonra `try-deb.yml`:
+   Linux'un ilk denemesi budur.
+3. `git tag v0.1.0` ve `git push origin v0.1.0`: taslak sürüm. Dosyalara bakılır, sürüm yayınlanır.
+4. Site: `../webpage-ozden-learn/readme.md`, “İlk yayın”.
+
 ## Açık sorular
 
-- macOS paketi (`.dmg`) ne zaman yapılsın?
+Şimdilik yok.
 
 ## Kontrol
 
@@ -172,4 +192,6 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 - 2026-12-24, “Kendi projem” ile: ders kontrolü 777 durum, pencere kontrolü 38 adım (iki boyda), WebView2 penceresinde 39 adım, 9 Rust testi, odak
   kontrolü dokuz ekran: hepsi geçti. macOS penceresi de geçti (39 adım).
 - 2026-12-24, altı yeni dersle: ders kontrolü 1246 durum, pencere kontrolü 39 adım (iki boyda), WebView2 penceresinde 40 adım, 9 Rust testi,
-  odak kontrolü dokuz ekran: hepsi geçti. macOS penceresinde altı yeni ders henüz denenmedi.
+  odak kontrolü dokuz ekran: hepsi geçti. macOS penceresi de geçti (40 adım).
+- 2026-12-24, yayın hazırlığıyla: aynı kontroller yine geçti; Windows kurulumu kuruldu, açıldı, kaldırıldı ve geride dosya bırakmadı. Mac paketinin
+  imzası, içindeki lisans dosyaları ve `.dmg` içeriği açılmadan denetlendi.

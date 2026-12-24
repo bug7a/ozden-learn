@@ -19,6 +19,11 @@
 //                                                    draft ozden-learn "?state=typing&look=minimal" (more than one address) --cut
 //     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (SCREENS
 //                                                    below): a click leaves no ring, the Tab key shows where it is
+//     node tools/winpc-web.js site [arguments]       pictures of the website (../webpage-ozden-learn, not in git) and its demo:
+//                                                    site "?lang=en" "?lang=tr&theme=dark" --width 390 --cut; "demo/index.html?scene=own"
+//     node tools/winpc-web.js site-copy [arguments]  the same of the copy for the web (_dist/webpage-ozden-learn, made by
+//                                                    tools/make-site.sh of the website)
+//     node tools/winpc-web.js site-rings [address]   test/focus-rings.js on the website, a click and the Tab key
 //     node tools/winpc-web.js kit [arguments]        test/run-tests.js of OzdenUI there (Ex: kit behavior --only code-editor)
 // The exit code is 0 only when every part passed.
 
@@ -33,6 +38,8 @@ const PROJECT = path.join(__dirname, "..");
 const OZDENUI = path.join(PROJECT, "../..");
 const PLACE = "__projects/ozden-learn/";
 const PAGE = PLACE + "ui/index.html";
+const SITE = "__projects/webpage-ozden-learn/";
+const SITE_COPY = "_dist/webpage-ozden-learn/";
 // WHY a folder for each kind: a picture can be taken while the lessons are checked; the same kind twice at once can not run
 const REMOTE = "claude/ozden-learn-web" + (process.argv[2] ? "-" + process.argv[2] : "");
 const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "context", "index.htm", "_api-summary.js", "__handbook", "_starter"];
@@ -78,6 +85,19 @@ function partsOf([kind, ...rest]) {
         const asked = options.filter(option => option.startsWith("?"));
         const others = options.filter(option => !option.startsWith("?"));
         return [{ name: "draft", args: ["test/screenshot.js", ...(asked.length ? asked : [""]).map(address => draft + address), ...others], files: [draft, DRAFT_PICTURES] }];
+    }
+    if (kind === "site" || kind === "site-copy") {
+        const folder = kind === "site" ? SITE : SITE_COPY;
+        const isPage = option => option.startsWith("?") || option.startsWith("demo/");
+        const pages = rest.filter(isPage).map(address => folder + (address.startsWith("?") ? "index.html" : "") + address);
+        return [{ name: "site", args: ["test/screenshot.js", ...(pages.length ? pages : [folder + "index.html"]), ...rest.filter(option => !isPage(option))], site: folder }];
+    }
+    if (kind === "site-rings") {
+        const page = SITE + "index.html" + (rest[0] || "?lang=en");
+        return [
+            { name: "a click", args: ["test/focus-rings.js", page], site: SITE },
+            { name: "the Tab key", args: ["test/focus-rings.js", "--keyboard", page], site: SITE },
+        ];
     }
     if (kind === "rings") {
         const names = rest.length ? rest : Object.keys(SCREENS);
@@ -153,12 +173,20 @@ function filesIn(root, folders) {
         .split("\0").filter(file => file && fs.existsSync(path.join(root, file)));
 }
 
+// Every file of a folder that is not in git
+function allFilesIn(root, folder) {
+    return fs.readdirSync(path.join(root, folder), { recursive: true }).map(name => path.join(folder, name))
+        .filter(file => !path.basename(file).startsWith(".") && fs.statSync(path.join(root, file)).isFile());
+}
+
 function main() {
     const parts = partsOf(process.argv.slice(2));
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "ozden-learn-web-"));
     try {
         const files = parts.some(({ needsKit }) => needsKit) ? filesIn(OZDENUI, KIT_FOLDERS) : filesIn(PROJECT, ["ui", "checks"]).map(file => PLACE + file);
         for (const { files: ofPart } of parts) if (ofPart) files.push(...filesIn(OZDENUI, ["basic", ...ofPart]));
+        const { site } = parts.find(part => part.site) || {};
+        if (site) files.push(...allFilesIn(OZDENUI, site), ...filesIn(OZDENUI, ["basic", "comp"]));
         // The page on which focus-rings.js checks itself
         if (parts.some(({ needsBasic }) => needsBasic)) files.push(...filesIn(OZDENUI, ["basic"]));
         fs.writeFileSync(path.join(work, "parts.json"), JSON.stringify(parts));
@@ -168,7 +196,7 @@ function main() {
         remote("New-Item -ItemType Directory -Force -Path \"$HOME\\" + REMOTE.replace("/", "\\") + "\" | Out-Null");
         execFileSync("scp", ["-q", ...CONNECTION, ...["web.tgz", "parts.json", "run.js"].map(name => path.join(work, name)), "winpc:" + REMOTE + "/"], { stdio: ["ignore", "inherit", "ignore"] });
         // WHY the folders go first: a file deleted here must not stay there, nor a picture of an older run
-        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', '_designs', '01-basic-js-by-example', 'test', 'basic', 'comp', 'index', 'context', '02-comp-examples', '__handbook', '_starter', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
+        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', '_dist', '_designs', '01-basic-js-by-example', 'test', 'basic', 'comp', 'index', 'context', '02-comp-examples', '__handbook', '_starter', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
             "New-Item -ItemType Directory _screenshots | Out-Null; tar -xzf web.tgz; $env:NODE_PATH = \"$HOME\\claude\\js-components\\__video\\node_modules\"; " +
             "$env:CHROME_PATH = \"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\"; node run.js; $code = $LASTEXITCODE; " +
             "if (Get-ChildItem _screenshots) { tar -czf pictures.tgz -C _screenshots . } elseif (Test-Path pictures.tgz) { Remove-Item pictures.tgz }; exit $code");
