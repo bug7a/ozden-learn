@@ -62,6 +62,15 @@ const BookEntries = (function () {
                 { en: "Only the name of the function is given, with no ( ) after it: it is called later.", tr: "Fonksiyonun yalnız adı verilir, arkasına ( ) konmaz: o sonra çağrılır." },
             ],
         },
+        "event.key": {
+            words: ["event"],
+            about: { en: "The name of the key that was pressed, in a function that listens to the keyboard.", tr: "Klavyeyi dinleyen fonksiyonda, basılan tuşun adı." },
+            example: ["const lblKey = Label({ left: 40, top: 40, text: \"?\", fontSize: 60 });", "page.on(\"keydown\", function (self, event) {", "    lblKey.text = event.key;", "});"],
+            points: [
+                { en: "The arrows are `\"ArrowLeft\"`, `\"ArrowRight\"`, `\"ArrowUp\"` and `\"ArrowDown\"`.", tr: "Oklar: `\"ArrowLeft\"`, `\"ArrowRight\"`, `\"ArrowUp\"` ve `\"ArrowDown\"`." },
+                { en: "The keys go to the place you clicked last: click the page once, then press a key.", tr: "Tuşlar en son tıkladığın yere gider: önce sayfaya bir kez tıkla, sonra tuşa bas." },
+            ],
+        },
         text: {
             about: { en: "What is written on a button or a label. It can change at any time.", tr: "Düğmenin ya da etiketin üstünde yazan. Her an değişebilir." },
             example: ["const btnCount = Button({ left: 40, top: 40, text: \"0\" });", "let count = 0;", "btnCount.on(\"click\", function () {", "    count = count + 1;", "    btnCount.text = count;", "});"],
@@ -89,6 +98,14 @@ const BookEntries = (function () {
             about: { en: "How high an object is, in pixels.", tr: "Nesnenin yüksekliği, piksel olarak." },
             example: ["Box({ left: 40, top: 40, width: 60, height: 60, color: \"tomato\" });", "Box({ left: 120, top: 40, width: 60, height: 200, color: \"gold\" });"],
             points: [{ en: "It grows downwards: `top` stays where it is.", tr: "Aşağı doğru büyür: `top` yerinde kalır." }],
+        },
+        visible: {
+            about: { en: "Shows an object or hides it.", tr: "Nesneyi gösterir ya da gizler." },
+            example: ["const boxHidden = Box({ left: 40, top: 120, width: 200, height: 80, color: \"tomato\", visible: 0 });", "const btnShow = Button({ left: 40, top: 40, text: \"Show\" });", "btnShow.on(\"click\", function () {", "    boxHidden.visible = 1;", "});"],
+            points: [
+                { en: "`1` or `true` shows it, `0` or `false` hides it.", tr: "`1` ya da `true` gösterir, `0` ya da `false` gizler." },
+                { en: "A hidden object keeps its place, nobody can press it.", tr: "Gizlenen nesne yerini korur, ona basılamaz." },
+            ],
         },
         rotate: {
             about: { en: "Turns an object around its middle, in degrees.", tr: "Nesneyi ortasının çevresinde döndürür, derece olarak." },
@@ -182,6 +199,8 @@ const BookEntries = (function () {
             example: ["const number = random(1, 6);", "if (number === 6) {", "    page.color = \"gold\";", "} else {", "    page.color = \"lightgray\";", "}", "Label({ left: 40, top: 40, text: number, fontSize: 60 });"],
             points: [
                 { en: "`else` is for when it is not true. It can be left out.", tr: "`else`, doğru değilse yapılandır. Yazılmayabilir." },
+                { en: "`else if` asks one more question. The first one that is true is done.", tr: "`else if` bir soru daha sorar. İlk doğru olan yapılır." },
+                { en: "`&&` means and: both are true. `||` means or: one is enough.", tr: "`&&` ve demektir: ikisi de doğru. `||` ya da demektir: biri yeter." },
                 { en: "`===` the same, `!==` not the same, `>` larger, `<` smaller, `>=` larger or the same.", tr: "`===` aynı, `!==` aynı değil, `>` büyük, `<` küçük, `>=` büyük ya da aynı." },
             ],
         },
@@ -194,12 +213,13 @@ const BookEntries = (function () {
             ],
         },
         loop: {
+            words: ["setLoopTimer"],
             isPage: true,       // the example is a whole page, not lines of start()
             about: { en: "The function that basic.js runs every second by itself.", tr: "basic.js'in her saniye kendiliğinden çalıştırdığı fonksiyon." },
             example: ["let count = 0;", "let lblCount;", "", "const start = function () {", "    lblCount = Label({ left: 40, top: 40, text: \"0\", fontSize: 60 });", "};", "", "const loop = function () {", "    count = count + 1;", "    lblCount.text = count;", "};"],
             points: [
                 { en: "It runs for the first time after one second.", tr: "İlk kez bir saniye sonra çalışır." },
-                { en: "`setLoopTimer(500);` runs it every half second: 1000 is a second.", tr: "`setLoopTimer(500);` yarım saniyede bir çalıştırır: 1000, bir saniyedir." },
+                { en: "`setLoopTimer(500);` runs it every half second: 1000 is a second. `setLoopTimer(0);` stops it.", tr: "`setLoopTimer(500);` yarım saniyede bir çalıştırır: 1000, bir saniyedir. `setLoopTimer(0);` onu durdurur." },
             ],
         },
         "basic.time": {
@@ -210,11 +230,31 @@ const BookEntries = (function () {
             ],
         },
         length: {
-            about: { en: "How many items a list has.", tr: "Listede kaç öğe olduğu." },
+            about: { en: "How many items a list has, or how many letters a text.", tr: "Listede kaç öğe, yazıda kaç harf olduğu." },
             example: ["const colors = [\"tomato\", \"gold\", \"skyblue\"];", "for (let i = 0; i < colors.length; i++) {", "    Box({ left: 40 + i * 90, top: 40, width: 80, height: 80, color: colors[i] });", "}"],
             points: [
                 { en: "A list stands between `[` and `]`, its items have a comma between them.", tr: "Liste `[` ile `]` arasında durur, öğelerinin arasında virgül olur." },
                 { en: "`colors[0]` is the first item: a list counts from 0.", tr: "`colors[0]` ilk öğedir: liste 0'dan sayar." },
+                { en: "`\"Hello\".length` is 5, and `\"Hello\"[0]` is \"H\".", tr: "`\"Merhaba\".length` 7'dir, `\"Merhaba\"[0]` ise \"M\"." },
+            ],
+        },
+        push: {
+            words: ["pop", "unshift", "join"],
+            about: { en: "Puts one more item at the end of a list.", tr: "Listenin sonuna bir öğe ekler." },
+            example: ["const names = [\"Ada\"];", "names.push(\"Can\");", "names.push(\"Elif\");", "Label({ left: 40, top: 40, text: names.join(\", \"), fontSize: 30 });"],
+            points: [
+                { en: "`names.pop()` takes the last item out and gives it to you.", tr: "`names.pop()` son öğeyi çıkarır ve sana verir." },
+                { en: "`names.unshift(\"Ada\")` puts an item in at the beginning.", tr: "`names.unshift(\"Ada\")` öğeyi en başa koyar." },
+                { en: "`names.join(\", \")` makes one text of the whole list.", tr: "`names.join(\", \")` bütün listeyi tek bir yazı yapar." },
+            ],
+        },
+        includes: {
+            words: ["startsWith", "toLowerCase"],
+            about: { en: "Asks if a text has another text in it. The answer is `true` or `false`.", tr: "Bir yazının içinde başka bir yazı var mı diye sorar. Cevap `true` ya da `false` olur." },
+            example: ["const word = \"Watermelon\";", "if (word.includes(\"melon\")) {", "    Label({ left: 40, top: 40, text: \"There is a melon in it\", fontSize: 30 });", "}"],
+            points: [
+                { en: "A large and a small letter are not the same. `word.toLowerCase()` gives the text in small letters.", tr: "Büyük harf ile küçük harf aynı değildir. `word.toLowerCase()` yazıyı küçük harflerle verir." },
+                { en: "`word.startsWith(\"Wa\")` asks how it begins.", tr: "`word.startsWith(\"Wa\")` nasıl başladığını sorar." },
             ],
         },
         true: {
@@ -233,10 +273,18 @@ const BookEntries = (function () {
                 { en: "It can bring a value too: `return a + b;`", tr: "Bir değer de getirebilir: `return a + b;`" },
             ],
         },
+        "Math.abs": {
+            about: { en: "How far a number is from 0: `Math.abs(-30)` is `30`.", tr: "Bir sayının 0'a uzaklığı: `Math.abs(-30)`, `30` olur." },
+            example: ["const first = 120;", "const second = 300;", "Label({ left: 40, top: 40, text: Math.abs(first - second) + \" px apart\", fontSize: 40 });"],
+            points: [
+                { en: "So it does not matter which of the two is larger.", tr: "Böylece ikisinden hangisinin büyük olduğu önemli değildir." },
+            ],
+        },
         "Math.floor": {
             about: { en: "Drops the part after the point: `Math.floor(1.8)` is `1`.", tr: "Noktadan sonrasını atar: `Math.floor(1.8)`, `1` olur." },
             example: ["const seconds = 200;", "const minutes = Math.floor(seconds / 60);", "Label({ left: 40, top: 40, text: minutes + \" min\", fontSize: 40 });"],
             points: [
+                { en: "`Math.round(1.8)` is `2`: the nearest whole number.", tr: "`Math.round(1.8)`, `2` olur: en yakın tam sayı." },
                 { en: "`%` gives what is left: `200 % 60` is `20`.", tr: "`%` kalanı verir: `200 % 60`, `20` olur." },
             ],
         },
@@ -252,9 +300,9 @@ const BookEntries = (function () {
     // The list of the words: GROUPS says which stand together
     const GROUPS = [
         { name: { en: "What stands on the page", tr: "Sayfada duranlar" }, keys: ["page", "Box", "Label", "Button", "Input", "Icon"] },
-        { name: { en: "How they look", tr: "Nasıl göründükleri" }, keys: ["left", "top", "width", "height", "color", "text", "textColor", "fontSize", "title", "rotate", "load"] },
-        { name: { en: "The words of the code", tr: "Kodun kelimeleri" }, keys: ["start", "function", "let", "const", "if", "for", "loop", "return", "true", "length", "on"] },
-        { name: { en: "Ready helpers", tr: "Hazır yardımcılar" }, keys: ["random", "basic.num", "basic.time", "basic.twoDigitFormat", "Math.floor"] },
+        { name: { en: "How they look", tr: "Nasıl göründükleri" }, keys: ["left", "top", "width", "height", "color", "text", "textColor", "fontSize", "title", "rotate", "visible", "load"] },
+        { name: { en: "The words of the code", tr: "Kodun kelimeleri" }, keys: ["start", "function", "let", "const", "if", "for", "loop", "return", "true", "length", "push", "includes", "on", "event.key"] },
+        { name: { en: "Ready helpers", tr: "Hazır yardımcılar" }, keys: ["random", "basic.num", "basic.time", "basic.twoDigitFormat", "Math.floor", "Math.abs"] },
     ];
 
     // Every word of a code that opens a page -> the key of the page. "basic.num" is known by its last word.

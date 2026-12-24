@@ -14,7 +14,7 @@ const Pictures = (function () {
 
     const FOLDER = "images/";
     // In the gallery: the ones a page starts with. The others (the face and the hands of the clock) are known by their names too
-    const SHOWN = ["sun.svg", "moon.svg", "clock.svg", "watch.svg", "dice1.png", "dice2.png", "dice3.png", "dice4.png", "dice5.png", "dice6.png", "xox-x.svg", "xox-o.svg"];
+    const SHOWN = ["sun.svg", "moon.svg", "clock.svg", "watch.svg", "dice1.png", "dice2.png", "dice3.png", "dice4.png", "dice5.png", "dice6.png", "xox-x.svg", "xox-o.svg", "rocket.svg", "star.svg"];
     const OF_HANDBOOK = ["images/sun.svg", "images/moon.svg", "images/clock.svg", "images/watch.svg"];
     const KEPT_KINDS = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/svg+xml": "svg" };
     const LARGE_FILE = 1024 * 1024;     // bytes: a larger photo is made smaller

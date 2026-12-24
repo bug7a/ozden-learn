@@ -9,7 +9,8 @@
 "use strict";
 
 // The projects in the order they are learned.
-const PROJECTS = ["hello", "table", "calculator", "dice", "tic-tac-toe", "counter", "clock", "stopwatch", "math-game", "colors"];
+const PROJECTS = ["hello", "table", "calculator", "dice", "tic-tac-toe", "counter", "clock", "stopwatch", "math-game", "colors",
+    "letters", "average", "password", "rocket", "search", "snake"];
 
 const isLessonDone = key => (Progress.projectOf(key)?.done || 0) >= OzdenLessons[key].steps.length;
 
