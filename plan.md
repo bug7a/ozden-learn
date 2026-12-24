@@ -11,9 +11,9 @@ SPDX-License-Identifier: Apache-2.0
 
 24 Aralık 2026 · Buğra Özden · Apache 2.0
 
-**Durum: on projenin onu da baştan sona yapılabiliyor (55 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
-da 2026-12-24'te onayladı. Windows penceresinde (WebView2) hepsi kontrolü geçiyor; macOS penceresi (WKWebView) derslerle denendi, kendi
-projelerle henüz denenmedi. Yayınlanmadı; GitHub'daki deposu özel (`bug7a/ozden-learn`), yalnız yedek için.
+**Durum: on altı ders baştan sona yapılabiliyor (89 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
+da 2026-12-24'te onayladı. Windows penceresinde (WebView2) hepsi kontrolü geçiyor; macOS penceresi (WKWebView) ilk on ders ve kendi
+projelerle geçti, son altı dersle henüz denenmedi. Yayınlanmadı; GitHub'daki deposu özel (`bug7a/ozden-learn`), yalnız yedek için.
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -32,8 +32,8 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 | 1. Taslak | Pencerenin 13 durumu | Buğra onayladı (2026-12-24) |
 | 2. Bir ders | Zar: 7 adım, iki dil, kontroller, ipuçları, çözümler | Hazır, `node checks/lesson-check.js` geçiyor |
 | 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0-dev), Windows ve macOS pencerelerinde denendi |
-| 4. On proje | Taslağın “Projeler” ekranındaki liste | 10 / 10 hazır, winpc'de kontrolleri geçiyor |
-| 5. Kendi projeler | Parçalar, nesne listesi, resimler, proje listesi | Uygulamada, winpc'de kontrolü geçiyor; Mac penceresi bekliyor |
+| 4. Dersler | Taslağın “Projeler” ekranındaki on ders, ardından altı yeni ders | 16 / 16 hazır, winpc'de kontrolleri geçiyor |
+| 5. Kendi projeler | Parçalar, nesne listesi, resimler, proje listesi | Uygulamada, Windows ve macOS pencerelerinde kontrolü geçiyor |
 | 6. Yayın | Açık depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
 
 ## Kararlar (2026-12-24)
@@ -129,18 +129,39 @@ Taslaktan ayrılanlar:
 - Eklenenler: kişinin resmini silme, listede “resim yok” uyarısı, son dersin sonunda “Bütün projeler bitti”.
 - Kaydedilen dosyanın adı düz harflerle: `Çiçek bahçesi` → `cicek-bahcesi.htm`.
 
+### Altı yeni ders yapılırken alınanlar (2026-12-24)
+
+Buğra yayın hazırlığından önce yeni dersleri seçti.
+
+| Ders | Öğrettiği |
+|---|---|
+| Harf sayacı | Yazının uzunluğu, `else` |
+| Not ortalaması | Büyüyen liste (`push`), `else if`, `&&` |
+| Şifre üretici | Cevap veren fonksiyon (`return`) |
+| Roketi sür | Klavye (`event.key`), iki şeyin birbirine değmesi |
+| Aranabilir liste | Göstermek ve gizlemek, `includes`, `toLowerCase` |
+| Yılan oyunu | Hepsi bir arada: liste, `loop`, klavye, oyunun bitmesi |
+
+- **Kontroller tuşa kendileri basar** (`look.key`, `ui/page-side.js`). Öğrencinin tuşları ise en son tıkladığı yere gider: iki klavye dersi
+  “önce sayfaya bir kez tıkla” der.
+- **Yılanı ve roketi kontrol kendisi sürer:** elmaya ve yıldıza en kısa yoldan gider, bu yüzden rastgele yer doğru kodu bozmaz. Bunun için
+  ders kontrolüne `--repeat` eklendi: yılan dersi 25 kez üst üste denendi (2675 durum).
+- **“Şu an” sözü bozuk değer göstermez:** henüz bir şey yazılmamışken “undefined px” yerine hiçbir şey ya da “yerinde duruyor” yazar.
+- **Hedef çerçevesi iki renkli:** koyu sayfada (roket) görünmüyordu.
+- Dar pencerede kesilen ders adı, üzerine gelince tam yazar.
+- Handbook 38 sayfa: `visible`, `event.key`, `push`, `includes`, `Math.abs` eklendi. Roket ve yıldız kendi projelerin hazır resimlerinde de var.
+
 ## Açık sorular
 
-- Yeni dersler mi, yayın hazırlığı mı önce gelsin?
 - macOS paketi (`.dmg`) ne zaman yapılsın?
 
 ## Kontrol
 
 Şimdilik hepsi winpc'de (Buğra, 2026-12-24); Mac'te yazım ve derleme bakışı, Buğra söyleyince de pencere kontrolü.
 
-`node tools/winpc-web.js` (yaklaşık 40 saniye) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) ve iki
+`node tools/winpc-web.js` (yaklaşık bir dakika) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) ve iki
 grupta (dersler, kendi projeler) yan yana koşar. Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde
-geçmeli, sık yapılan 117 hata yakalanmalı, doğru olan 41 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 32 öğrenci sona varmalı, Handbook örnekleri çalışmalı
+geçmeli, sık yapılan 200 hata yakalanmalı, doğru olan 68 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 51 öğrenci sona varmalı, Handbook örnekleri çalışmalı
 (`checks/lessons/<ders>.js`). Pencere kontrolü baştan sona gezer: `checks/window-steps.js`.
 
 `node tools/winpc-web.js rings` dokuz ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
@@ -149,4 +170,6 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 - 2026-12-24: ders kontrolü 777 durum, pencere kontrolü 22 adım (iki boyda), WebView2 ve WKWebView pencerelerinde 23 adım, odak kontrolü dört
   ekran: hepsi geçti.
 - 2026-12-24, “Kendi projem” ile: ders kontrolü 777 durum, pencere kontrolü 38 adım (iki boyda), WebView2 penceresinde 39 adım, 9 Rust testi, odak
-  kontrolü dokuz ekran: hepsi geçti. macOS penceresinde henüz denenmedi.
+  kontrolü dokuz ekran: hepsi geçti. macOS penceresi de geçti (39 adım).
+- 2026-12-24, altı yeni dersle: ders kontrolü 1246 durum, pencere kontrolü 39 adım (iki boyda), WebView2 penceresinde 40 adım, 9 Rust testi,
+  odak kontrolü dokuz ekran: hepsi geçti. macOS penceresinde altı yeni ders henüz denenmedi.

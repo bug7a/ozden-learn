@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with ten lessons and the person's own projects;
+Read the current stage in [plan.md](plan.md) before working. The window works (0.1.0-dev) with sixteen lessons and the person's own projects;
 its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
 there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
 `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
@@ -51,9 +51,12 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
   in the code, and goes into the saved page.
 - A guarded code keeps its lines: `LoopGuard` never adds or removes one.
 - A check looks at the running page (`look`), never at the text of the code or at a name. When it can, it answers `now`: what is seen.
+  `now` is a value of the page, or `{ en, tr }` when it is said in words (`moveText`); never "undefined" while nothing is written yet.
   It is not green before its work is done, except for a thing the step before has made (`lesson --green` lists what is green at the start).
 - The checks have a clock of their own (`look.wait(65)`, `look.setTime(10, 30)`): never wait for the real one. Only in the hidden copy.
-- A check over random numbers presses enough times that a right code practically never fails (`PRESSES`).
+- A check over random numbers presses enough times that a right code practically never fails (`PRESSES`). A lesson with random places is tried
+  many times: `node tools/winpc-web.js lesson --only snake --repeat 20`.
+- A check presses a key with `look.key("ArrowRight")`. The learner clicks the page once before the keys reach it: the text of the step says so.
 - Every text is `{ en, tr }`. The words are for somebody who has never written code: a new word is explained where it is first used.
 - A new lesson brings its usual mistakes, other right ways and learners with names of their own: `checks/lessons/<key>.js`. Its key goes into
   `projects.js`, its `<script>` into index.html, its new words into the handbook.
@@ -69,9 +72,10 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - For Buğra every test runs on winpc, also the ones with Chrome; on the Mac only `node --check` and `cargo fmt`. The macOS window only
   after Buğra says so: `(cd src-tauri && cargo run --features window-check)` (a minute; ask for it after a change of the frame, the code
   column or the menu: WebKit differs there).
-- After a change in `ui/`: `node tools/winpc-web.js` (40 s: the lessons in three parts, the window in two sizes and two groups
+- After a change in `ui/`: `node tools/winpc-web.js` (a minute: the lessons in three parts, the window in two sizes and two groups
   of steps: `window --group own` is only the own projects) must end with
   `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `draft`, `kit`) are in its header.
+  Two runs of different kinds (`shot` beside `lesson`) may go side by side, two of the same kind not: they share a folder there.
   Without winpc: `node checks/lesson-check.js` and `node checks/window-check.js`.
 - Before a commit of `src-tauri/`, and at the end of a larger job: `tools/winpc-check.sh` (the Rust tests, Clippy, the window check in WebView2)
   must end with `WINPC CHECK: ALL PASS`.
