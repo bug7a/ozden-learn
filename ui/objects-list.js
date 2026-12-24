@@ -14,10 +14,20 @@
 const NUMBER_WIDTHS = { left: 56, top: 48, width: 50, height: 52 };
 const OBJECT_ROW = 28;
 const OBJECT_EDGE = 8;
+const NAME_ROOM = 80;           // of a name of ten letters
 
-// size: of the page. on: { over(row or null), open(row) }. The answer has show(rows, isOn): rows: what page-side.js tells
+// The sizes in the list. WHY not sized(): with large texts in a narrow column the numbers would leave no room for the names
+function listSizes(room) {
+    const least = Object.values(NUMBER_WIDTHS).reduce((sum, width) => sum + width, 2 * OBJECT_EDGE + NAME_ROOM);
+    const scale = Math.max(1, Math.min(textSize.scale, room / least));
+    const inList = value => Math.round(value * scale);
+    return { inList, text: (fontSize, lineHeight) => ({ fontSize: inList(fontSize), lineHeight: inList(lineHeight) + "px" }) };
+}
+
+// size: of the page. room: how wide the list is. on: { over(row or null), open(row) }. The answer has show(rows, isOn): rows: what page-side.js tells
 // with { name, says } added: says: the measures the code gives itself
-function drawObjectsList({ size, on }) {
+function drawObjectsList({ size, room, on }) {
+    const sizes = listSizes(room);
     const list = VGroup({ width: "100%", height: "auto", align: "left top", gap: 0, clipContent: 0 });
         HGroup({ width: "100%", height: "auto", align: "left center" });
             word(tx("On the page"), { ...reading(15, 20), fontFamily: FONT.bold, css: { whiteSpace: "pre", flexGrow: 1 } });
@@ -46,11 +56,11 @@ function drawObjectsList({ size, on }) {
             sentence(tx("Nothing yet. Take a piece from the left, or write your own code."), { textColor: colors.soft });
             return [];
         }
-        HGroup({ width: "100%", height: sized(24), align: "left center", padding: [OBJECT_EDGE, 0], css: { borderBottom: "1px solid " + colors.grid } });
+        HGroup({ width: "100%", height: sizes.inList(24), align: "left center", padding: [OBJECT_EDGE, 0], css: { borderBottom: "1px solid " + colors.grid } });
             word("", { css: { flexGrow: 1 } });
-            for (const [prop, width] of Object.entries(NUMBER_WIDTHS)) word(prop, { width: sized(width), textAlign: "right", fontFamily: FONT.code, ...reading(11, 16), textColor: measureColor(prop) });
+            for (const [prop, width] of Object.entries(NUMBER_WIDTHS)) word(prop, { width: sizes.inList(width), textAlign: "right", fontFamily: FONT.code, ...sizes.text(11, 16), textColor: measureColor(prop) });
         endGroup();
-        return rows.map(row => drawObjectRow(row, on));
+        return rows.map(row => drawObjectRow(row, sizes, on));
     }
 
     return list;
@@ -58,12 +68,12 @@ function drawObjectsList({ size, on }) {
 
 const measureColor = prop => colors.measure[prop] || colors.measure.size;
 
-function drawObjectRow(row, on) {
-    const box = HGroup({ width: "100%", height: sized(OBJECT_ROW), align: "left center", padding: [OBJECT_EDGE, 0], round: 4, clipContent: 0 });
-        const lblName = word("", { fontFamily: FONT.code, ...reading(12, 18), shrink: 1, ellipsis: 1, css: { whiteSpace: "pre", minWidth: "0" } });
-        const lblMore = word("", { ...reading(12, 18), textColor: colors.soft });
+function drawObjectRow(row, sizes, on) {
+    const box = HGroup({ width: "100%", height: sizes.inList(OBJECT_ROW), align: "left center", padding: [OBJECT_EDGE, 0], round: 4, clipContent: 0 });
+        const lblName = word("", { fontFamily: FONT.code, ...sizes.text(12, 18), shrink: 1, ellipsis: 1, css: { whiteSpace: "pre", minWidth: "0" } });
+        const lblMore = word("", { ...sizes.text(12, 18), textColor: colors.soft });
         Box({ width: 0, height: 1, color: "transparent", position: "relative", css: { flexGrow: 1 } });
-        const numbers = Object.entries(NUMBER_WIDTHS).map(([prop, width]) => drawObjectNumber(prop, sized(width)));
+        const numbers = Object.entries(NUMBER_WIDTHS).map(([prop, width]) => drawObjectNumber(prop, sizes.inList(width), sizes));
     endGroup();
     box.row = row;
     const paint = isOver => {
@@ -94,9 +104,9 @@ function drawObjectRow(row, on) {
 }
 
 // A number the code does not say (the size of a text) is soft: basic.js has measured it
-function drawObjectNumber(prop, width) {
-    HGroup({ width, height: sized(18), align: "right center", shrink: 0, clipContent: 0 });
-        const label = word("", { fontFamily: FONT.code, ...reading(12, 16), round: 2, css: { whiteSpace: "pre", padding: "0 3px", marginRight: "-3px" } });
+function drawObjectNumber(prop, width, sizes) {
+    HGroup({ width, height: sizes.inList(18), align: "right center", shrink: 0, clipContent: 0 });
+        const label = word("", { fontFamily: FONT.code, ...sizes.text(12, 16), round: 2, css: { whiteSpace: "pre", padding: "0 3px", marginRight: "-3px" } });
     endGroup();
     label.paint = ({ least, most, says }, isOver) => {
         const isInCode = says.includes(prop);

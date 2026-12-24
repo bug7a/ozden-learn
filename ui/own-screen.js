@@ -130,7 +130,7 @@ function drawOwnScreen(root, id) {
         return drawUnderParts({
             gap: 0,
             words() {
-                list = drawObjectsList({ size: OWN_PAGE, on: {
+                list = drawObjectsList({ size: OWN_PAGE, room: resultColumn.under.width, on: {
                     over: showRow,
                     open: row => codeColumn.goToLine(row.line),
                 } });

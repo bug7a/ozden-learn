@@ -204,6 +204,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Tarayıcıda dersin bir dosyası gelmezse sonuç boş kalıyor, "Yeniden çalıştır" da işe yaramıyordu: artık söylenir ve yeniden istenir.
   - Kayıttaki adım dersin adımlarından büyükse (ders kısalırsa) pencere hep boş açılırdı.
   - Pencere kapanırken yolda olan ya da yapılamamış son kayıt beklenmiyordu.
+  - "Yazı: daha büyük" ile dar sütunda "Sayfadaki nesneler" listesinin adları "i…" kadar kalıyordu (`listSizes`, `objects-list.js`).
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
 
 ## Açık sorular

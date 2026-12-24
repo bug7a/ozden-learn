@@ -574,6 +574,13 @@ const WindowSteps = (function () {
             expect(editor().cursorLine === rowOf("square").line, "the line " + editor().cursorLine);
             row.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
         },
+        async "larger texts leave room for the names in the list"() {
+            setTextSize("larger");
+            const name = () => [...own().resultColumn.under.elem.querySelectorAll('[role="button"] .basic_label')].find(elem => elem.innerText === "btnÇal");
+            expect(name(), "the name is not in the list");
+            expect(name().scrollWidth <= name().clientWidth, "it is cut: " + name().clientWidth + " px of " + name().scrollWidth);
+            setTextSize("window");
+        },
         async "loop() is written only once"() {
             press(pieceButton("clock"));
             await untilRow("lblSeconds");

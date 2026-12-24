@@ -45,7 +45,8 @@ function startInBrowser() {
 
 // WHY: a window on one half of the screen has no room for three columns
 function fitNarrowWindow() {
-    page.zoom = Math.min(1, document.documentElement.clientWidth / LEAST_WIDTH);
+    const zoom = Math.min(1, document.documentElement.clientWidth / LEAST_WIDTH);
+    if (zoom !== page.zoom) page.zoom = zoom;
 }
 
 // The website opens the app in the language it is read in, and at a project: ?lang=tr&project=dice
