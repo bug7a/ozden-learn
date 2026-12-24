@@ -86,16 +86,21 @@ impl Kept {
 
     /// The theme that was chosen; none: the one of the system
     pub fn theme(&self) -> Option<Theme> {
-        match self.value("theme")?.as_str() {
-            "minimal" => Some(Theme::Light),
-            "minimalDark" => Some(Theme::Dark),
-            _ => None,
-        }
+        theme_of(&self.value("theme")?)
     }
 
     #[cfg(target_os = "macos")]
     pub fn language(&self) -> Option<String> {
         self.value("language")
+    }
+}
+
+/// The name of a theme in ui/look.js; none: "system"
+pub fn theme_of(name: &str) -> Option<Theme> {
+    match name {
+        "minimal" => Some(Theme::Light),
+        "minimalDark" => Some(Theme::Dark),
+        _ => None,
     }
 }
 

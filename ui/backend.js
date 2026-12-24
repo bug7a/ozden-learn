@@ -63,6 +63,8 @@ const Backend = (function () {
         isMaximized: () => native ? native.window.getCurrentWindow().isMaximized() : Promise.resolve(false),
         // The color of the theme, for the window behind the page
         ground: color => native?.event.emit("ground", color),
+        // The chosen theme: with "system" the page is asked what the system has
+        theme: name => native?.event.emit("theme", name),
         // For the menu of macOS: its language, and its Undo and Redo (run("undo") or run("redo"))
         language: name => native?.event.emit("language", name),
         onEditMenu: run => native?.event.listen("edit-menu", ({ payload }) => run(payload)),

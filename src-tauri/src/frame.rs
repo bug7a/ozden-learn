@@ -9,6 +9,8 @@
 // The buttons of the window are the page's own, at its left corner on every system (close, minimize, maximize): Windows and
 // Linux have no title bar (main() turns the decorations off), macOS hides its three buttons. The page asks for their work
 // and for a drag of the window by events, as it keeps only core:default. (from Ozden Files)
+#[cfg(windows)]
+use crate::kept::theme_of;
 use crate::kept::Kept;
 use tauri::{window::Color, AppHandle, Listener, Manager, Theme};
 
@@ -32,7 +34,8 @@ pub fn draw_while_covered(view: *mut std::ffi::c_void) {
 }
 
 /// drag-title: a press on a free part of a title bar moves the window. window-control: close, minimize, maximize (or
-/// restore). ground: the color of a new theme, seen behind the page while the window grows.
+/// restore). ground: the color of a new theme, seen behind the page while the window grows. theme: its name, for the
+/// page that asks what the system has (Windows).
 pub fn listen(app: &AppHandle) {
     let handle = app.clone();
     app.listen("drag-title", move |_| {
@@ -58,10 +61,18 @@ pub fn listen(app: &AppHandle) {
         let color = color_of(event.payload().trim_matches('"'));
         if let (Some(window), Some(color)) = (handle.get_webview_window(MAIN), color) {
             let _ = window.set_background_color(Some(color));
-            #[cfg(windows)]
-            let _ = window.set_theme(handle.state::<Kept>().theme());
         }
     });
+    // WHY the name from the page: the file has the theme before this one for another half a second
+    #[cfg(windows)]
+    {
+        let handle = app.clone();
+        app.listen("theme", move |event| {
+            if let Some(window) = handle.get_webview_window(MAIN) {
+                let _ = window.set_theme(theme_of(event.payload().trim_matches('"')));
+            }
+        });
+    }
 }
 
 /// The window comes forward: the app was started a second time

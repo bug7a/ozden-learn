@@ -51,6 +51,7 @@ function useLook() {
     page.color = colors.ground;
     document.documentElement.lang = Progress.get("language");
     Backend.ground(colors.ground);
+    Backend.theme(theme);
     Backend.language(Progress.get("language"));
 }
 
@@ -186,12 +187,13 @@ function iconButton(icon, name, onClick, params = {}) {
 // A part of a title bar that moves the window; a second press makes it large or gives its size back
 const DOUBLE_PRESS = 400;       // ms
 const TITLE_DRAG_START = 4;     // px
+const HAS_OWN_PRESS = 'button, input, [role="button"], [role="tab"], [role="link"]';
 function dragsWindow(box) {
     let pressedAt = 0;
     let start = null;
     box.clickable = 1;
     box.on("mousedown", (self, event) => {
-        if (event.button !== 0 || event.target.closest('button, [role="button"]')) return;
+        if (event.button !== 0 || event.target.closest(HAS_OWN_PRESS)) return;
         // WHY a time of its own: the system takes the release of the first press for the drag, so no dblclick comes
         if (event.timeStamp - pressedAt < DOUBLE_PRESS) {
             pressedAt = 0;
