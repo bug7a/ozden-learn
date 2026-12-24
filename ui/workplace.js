@@ -158,8 +158,9 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
 
     // *** UNDER THE PAGE
     function refreshUnder() {
+        const { stop } = place;     // WHY: while the person writes there is none, and the words of the last one are still there
         if (place.example) resultColumn.showUnder(() => drawExampleUnder(place.example, () => leaveExample({ runs: true })));
-        else if (place.stop) resultColumn.showUnder(() => drawStopUnder(place.stop, { goToLine: () => codeColumn.goToLine(place.stop.line), again: run }));
+        else if (stop) resultColumn.showUnder(() => drawStopUnder(stop, { goToLine: () => codeColumn.goToLine(stop.line), again: run }));
         else resultColumn.showUnder(drawUnder);
     }
 

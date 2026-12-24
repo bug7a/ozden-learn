@@ -210,6 +210,9 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Kendi projeler listesinde dosya kaydedilince uzun dosya adı öbür düğmeleri eziyordu.
   - "Sayfadaki nesneler" pencere daraltılınca ölçüsünü yenilemiyordu; sayfa açılır açılmaz başlık çubuğuna basmak çift basış sayılıyordu.
   - macOS'ta "Geri al" (⌘Z) ilk ekranda ve yeni projenin ad kutusunda çalışmıyordu: `root.own`, basic.js'in `own()` işleviyle çakışıyordu.
+  - Hata varken yazmaya devam edip "Satıra git"e basınca bir şey olmuyordu.
+  - Üç dersin son önerileri denenince yanlış ya da sığmayan bir sonuç veriyordu: tabloda 20 satır, "çift satırlar" (tekleri yazıyordu) ve boş
+    kutuda `NaN`; aranabilir listede 9. ad; şifre üreticide alt alta beş şifre. Öbür derslerin önerileri de kodlarıyla karşılaştırıldı.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
 
 ## Açık sorular

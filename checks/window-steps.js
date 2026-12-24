@@ -306,6 +306,12 @@ const WindowSteps = (function () {
             await untilText("Kod " + line + ". satırda durdu");
             expect(textsSeen().includes("page"), "it does not say what was meant");
             await picture("2-mistake");
+            await write(" ");
+            await sleep(100);
+            lesson().codeColumn.placeCaret(1, 1);
+            press("Satıra git");
+            expect(editor().cursorLine === line, "the button leads to line " + editor().cursorLine);
+            press("Geri al");
             await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with the mistake");
         },
         async "a missing bracket and a mistake in basic.js have the line of the learner"() {
