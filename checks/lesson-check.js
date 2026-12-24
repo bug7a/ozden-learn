@@ -24,7 +24,7 @@
 const path = require("path");
 const fs = require("fs");
 const chrome = require(path.join(__dirname, "../../../test/_chrome.js"));
-const { CodeMerge } = uiScripts(["code-merge.js"], ["CodeMerge"]);
+const { CodeMerge } = uiScripts(["code-tokens.js", "code-merge.js"], ["CodeMerge"]);
 
 const UI = "/__projects/ozden-learn/ui/";
 const HOST = UI + "__lesson-check__.htm";

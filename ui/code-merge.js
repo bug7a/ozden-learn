@@ -9,6 +9,7 @@
 "use strict";
 
 // Brings the lines of a lesson into the code of the learner, which may differ from the code of the lesson.
+// A name the learner has changed is changed in those lines too.
 // base: the code both started from, mine: what the learner made of it, theirs: what the lesson makes of it.
 const CodeMerge = (function () {
 
@@ -46,9 +47,42 @@ const CodeMerge = (function () {
         return pairs;
     }
 
+    // *** THE NAMES OF THE LEARNER
+    const DECLARES = ["let", "const", "var", "function"];
+
+    function declaredNames(code) {
+        const tokens = CodeTokens.of(code);
+        return [...new Set(tokens.filter((token, index) => CodeTokens.isName(token) && DECLARES.includes(CodeTokens.textBefore(tokens, index))).map(({ text }) => text))];
+    }
+
+    // The name of the lesson -> the name the learner gave to the same thing. Between two names that both codes have, the
+    // others stand in the same order; where their counts differ, nobody can say which is which.
+    function ownNames(base, mine) {
+        const [lesson, own] = [base, mine].map(declaredNames);
+        const inBoth = lesson.filter(name => own.includes(name));
+        if (inBoth.join() !== own.filter(name => inBoth.includes(name)).join()) return new Map();
+        const partsOf = names => names.reduce((parts, name) => {
+            if (inBoth.includes(name)) parts.push([]);
+            else parts.at(-1).push(name);
+            return parts;
+        }, [[]]);
+        const ownParts = partsOf(own);
+        const stillUsed = new Set(CodeTokens.of(mine).map(({ text }) => text));
+        const pairs = partsOf(lesson).flatMap((part, i) => part.length === ownParts[i].length ? part.map((name, at) => [name, ownParts[i][at]]) : []);
+        return new Map(pairs.filter(([name]) => !stillUsed.has(name)));
+    }
+
+    function renamed(code, names) {
+        const tokens = CodeTokens.of(code);
+        const isKey = index => tokens[CodeTokens.nextIndex(tokens, index)]?.text === ":" && ["{", ","].includes(CodeTokens.textBefore(tokens, index));
+        const isVariable = index => names.has(tokens[index].text) && CodeTokens.textBefore(tokens, index) !== "." && !isKey(index);
+        return tokens.map((token, index) => isVariable(index) ? names.get(token.text) : token.text).join("");
+    }
+
     // Where the learner and the lesson changed the same place, keepMine: both stay, the learner's first; else the lesson's
     function merge(base, mine, theirs, { keepMine = false } = {}) {
-        const [baseLines, mineLines, theirLines] = [base, mine, theirs].map(linesOf);
+        const names = ownNames(base, mine);
+        const [baseLines, mineLines, theirLines] = [renamed(base, names), mine, renamed(theirs, names)].map(linesOf);
         const inMine = stayedLines(baseLines, mineLines);
         const inTheirs = stayedLines(baseLines, theirLines);
         const merged = [];
