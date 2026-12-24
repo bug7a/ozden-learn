@@ -24,7 +24,10 @@
   },
   "bundle": {
     "active": true,
+    "targets": "all",
     "category": "Education",
+    "shortDescription": "Learn to write code by making small projects",
+    "homepage": "https://bug7a.github.io/ozden-learn/",
     "publisher": "Bugra Ozden",
     "copyright": "Copyright 2026 Bugra Ozden",
     "license": "Apache-2.0",
@@ -37,7 +40,17 @@
     ],
     "resources": {
       "../NOTICE": "NOTICE.txt",
-      "../LICENSE": "LICENSE.txt"
+      "../LICENSE": "LICENSE.txt",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "12.3"
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["English", "Turkish"]
+      }
     }
   }
 }
