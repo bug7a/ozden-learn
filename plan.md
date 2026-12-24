@@ -12,8 +12,9 @@ SPDX-License-Identifier: Apache-2.0
 24 Aralık 2026 · Buğra Özden · Apache 2.0
 
 **Durum: on projenin onu da baştan sona yapılabiliyor (55 adım, Türkçe ve İngilizce).** Buğra taslağı 2026-12-24'te onayladı.
-Windows'ta (WebView2) denendi, macOS penceresinde (WKWebView) henüz denenmedi: en son, Buğra'nın onayıyla. Yayınlanmadı; GitHub'daki deposu
-özel (`bug7a/ozden-learn`), yalnız yedek için.
+Windows'ta (WebView2) ve macOS penceresinde (WKWebView) denendi, ikisinde de kontrolü geçiyor. Yayınlanmadı; GitHub'daki deposu özel
+(`bug7a/ozden-learn`), yalnız yedek için. Sırada: “Kendi projem” sayfası; taslağı
+[ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm), Buğra'nın onayını bekliyor.
 Taslak: js-components deposunda [ozden-learn.htm](../../_designs/ozden-learn.htm), 13 durum, `minimal` ve `minimalDark`,
 Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -31,7 +32,7 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 |---|---|---|
 | 1. Taslak | Pencerenin 13 durumu | Buğra onayladı (2026-12-24) |
 | 2. Bir ders | Zar: 7 adım, iki dil, kontroller, ipuçları, çözümler | Hazır, `node checks/lesson-check.js` geçiyor |
-| 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0-dev); macOS penceresinde denenecek |
+| 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0-dev), Windows ve macOS pencerelerinde denendi |
 | 4. On proje | Taslağın “Projeler” ekranındaki liste | 10 / 10 hazır, winpc'de kontrolleri geçiyor |
 | 5. Yayın | Açık depo, site, kurulum dosyaları, THIRD-PARTY-NOTICES (Ozden Files'taki `make-notices.py`) | Buğra söyleyince |
 
@@ -42,8 +43,9 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - **Bitmeyen döngü kodun içinden durdurulur** (`ui/loop-guard.js`): her `while` ve `for` sorusuna bir sayaç eklenir, satır numaraları
   değişmez. Bir saniyeyi geçen kod durur ve o andaki değerler gösterilir. Tarayıcı motorunun bir özelliğine dayanmaz.
 - **Öğrencinin kodu ayrı bir çerçevede çalışır:** `sandbox="allow-scripts"`, başka izin yok. Uygulamanın verisine ve Tauri'ye ulaşamaz.
-- **Kütüphane çerçeveye yazı olarak konur** (`ui/learner-page.js`). Adresle yüklenince çerçevenin kökeni olmadığı için hata yalnız
-  “Script error.” oluyor, satırı gelmiyordu. Hata basic.js'in içinde çıksa da öğrencinin onu çağıran satırı gösterilir.
+- **Çerçevedeki her kod, çerçevenin kendi yaptığı bir blob dosyasıdır** (`ui/learner-page.js`). Uygulamanın adresinden yüklenince Chrome,
+  sayfanın içine yazılınca WebKit hatanın satırını gizliyor, yalnız “Script error.” diyordu. Hata basic.js'in içinde çıksa da öğrencinin onu
+  çağıran satırı gösterilir.
 - **5. adım sayıları düğmenin üstüne yazar**, çünkü `println` yalnız konsola yazar ve öğrenci konsolu görmez.
 - Lisans Apache-2.0: diğer Ozden uygulamalarıyla aynı alındı, Buğra ayrıca söylemedi.
 
@@ -80,6 +82,15 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - **Handbook 33 kelime, dört grup:** derslerde geçen her kelime var, her örnek kontrolde çalıştırılır.
 - **Resimler elle çizilmiş SVG** (XOX kareleri, saat, kronometre, güneş, ay); zarlar OzdenUI'nin örneğinden.
 
+### macOS penceresi denenince alınanlar (2026-12-24)
+
+İlk denemede kontrol iki yerde durdu; ikisi de yalnız WebKit'te olan şeylerdi ve düzeltildi:
+
+- **Geri alma çalışmıyordu.** WebKit, bir çerçeve kapanınca bütün sayfanın geri alma geçmişini siliyor; her çalıştırma bir çerçeve kapatır.
+  Kod bölümü artık kendi geçmişini tutuyor (kitin CodeEditor bileşenine eklenen `ownUndo`). Menüdeki Geri Al / Yinele de ona gidiyor.
+- **Hataların satırı gelmiyordu** (yukarıda, blob dosyaları).
+- Pencere kontrolüne on dersin bütün çözümleri de eklendi: dersler her pencerenin kendi motorunda da denenir.
+
 ### Taslaktan ayrılanlar
 
 - Hata notu altındaki satırları aşağı itmez, üstlerini örter (editörün satırları arasına boşluk açılamıyor). İmleç örtülen satıra gelince
@@ -91,12 +102,12 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 
 ## Açık sorular
 
-- Pencere macOS'ta denensin mi? (`cd src-tauri && cargo run --features window-check`, sonra paket)
-- On projeden sonra ne gelsin: yeni dersler mi, dersi olmayan boş bir “Kendi projem” sayfası mı?
+- “Kendi projem” taslağı uygun mu? (Buğra 2026-12-24'te bu sayfayı seçti; yeni dersler ondan sonra)
+- macOS paketi (`.dmg`) ne zaman yapılsın?
 
 ## Kontrol
 
-Şimdilik hepsi winpc'de (Buğra, 2026-12-24); Mac'te yalnız yazım ve derleme bakışı.
+Şimdilik hepsi winpc'de (Buğra, 2026-12-24); Mac'te yazım ve derleme bakışı, Buğra söyleyince de pencere kontrolü.
 
 `node tools/winpc-web.js` (yaklaşık 20 saniye) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) yan yana
 koşar. Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde geçmeli, sık yapılan 117 hata
@@ -106,5 +117,5 @@ yakalanmalı, doğru olan 41 başka yazım geçmeli, kendi adlarını veren ya d
 `node tools/winpc-web.js rings` dört ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
 WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 
-- 2026-12-24: ders kontrolü 777 durum, pencere kontrolü 20 adım (iki boyda), WebView2 penceresinde 21 adım, odak kontrolü dört ekran: hepsi
-  geçti. macOS penceresi (WKWebView) derlendi, denenmedi.
+- 2026-12-24: ders kontrolü 777 durum, pencere kontrolü 22 adım (iki boyda), WebView2 ve WKWebView pencerelerinde 23 adım, odak kontrolü dört
+  ekran: hepsi geçti.

@@ -36,7 +36,10 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
 ## Rules
 
 - The frame of the learner has `sandbox="allow-scripts"` only. Never add `allow-same-origin`, `allow-popups` or `allow-top-navigation`.
-- basic.js and the scripts of the frame are written into it, not loaded by an address: else a mistake has no line ("Script error.").
+- Every script of the frame (basic.js, the ones of the app, the code of the learner) is a blob the frame makes itself (`runScripts`), never
+  inline and never an address of the app: WebKit (inline) and Chrome (an address) give such a mistake no line ("Script error.").
+- WebKit forgets the undo of the whole page when an iframe closes, and every run closes one: the code column keeps its own (`ownUndo: 1` of
+  CodeEditor), and Undo / Redo of the macOS menu are items of the app (`menu.rs`) that ask the window (`runEditMenu`).
 - A guarded code keeps its lines: `LoopGuard` never adds or removes one.
 - A check looks at the running page (`look`), never at the text of the code or at a name. When it can, it answers `now`: what is seen.
   It is not green before its work is done, except for a thing the step before has made (`lesson --green` lists what is green at the start).
@@ -55,7 +58,8 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
 ## Verification
 
 - For Buğra every test runs on winpc, also the ones with Chrome; on the Mac only `node --check` and `cargo fmt`. The macOS window only
-  after Buğra says so: `(cd src-tauri && cargo run --features window-check)`.
+  after Buğra says so: `(cd src-tauri && cargo run --features window-check)` (a minute; ask for it after a change of the frame, the code
+  column or the menu: WebKit differs there).
 - After a change in `ui/`: `node tools/winpc-web.js` (20 s: the lessons in three parts, the window in two sizes) must end with
   `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `kit`) are in its header. Without winpc: `node checks/lesson-check.js`
   and `node checks/window-check.js`.
