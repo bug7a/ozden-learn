@@ -61,7 +61,7 @@ Read the current stage in [plan.md](plan.md) before working. The window works (0
   after Buğra says so: `(cd src-tauri && cargo run --features window-check)` (a minute; ask for it after a change of the frame, the code
   column or the menu: WebKit differs there).
 - After a change in `ui/`: `node tools/winpc-web.js` (20 s: the lessons in three parts, the window in two sizes) must end with
-  `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `kit`) are in its header. Without winpc: `node checks/lesson-check.js`
+  `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `draft`, `kit`) are in its header. Without winpc: `node checks/lesson-check.js`
   and `node checks/window-check.js`.
 - Before a commit of `src-tauri/`, and at the end of a larger job: `tools/winpc-check.sh` (the Rust tests, Clippy, the window check in WebView2)
   must end with `WINPC CHECK: ALL PASS`.

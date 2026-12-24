@@ -15,6 +15,8 @@
 //     node tools/winpc-web.js window [arguments]     only checks/window-check.js; --pictures: they come to _screenshots/
 //     node tools/winpc-web.js shot [arguments]       a picture: test/screenshot.js of OzdenUI with these arguments, the page
 //                                                    is the window; --kept '{...}': what the app has kept (progress.js)
+//     node tools/winpc-web.js draft <name> [arguments]   pictures of a draft of the window, _designs/<name>.htm of OzdenUI:
+//                                                    draft ozden-learn "?state=typing&look=minimal" (more than one address) --cut
 //     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (first, lesson,
 //                                                    lesson-dark, projects): a click leaves no ring, the Tab key shows where it is
 //     node tools/winpc-web.js kit [arguments]        test/run-tests.js of OzdenUI there (Ex: kit behavior --only code-editor)
@@ -43,6 +45,7 @@ const SCREENS = {
 };
 // Two stops of the Tab key with no ring that are right: the code (its caret shows) and a text that scrolls (Chrome stops at it)
 const KNOWN_STOPS = "only the caret|the browser stops at it";
+const DRAFT_PICTURES = "01-basic-js-by-example/_first-coding-projects/images";
 const SCREEN_WAIT = 2600;       // ms: the page of the learner has run and its checks have answered
 // The warnings of the SSH server of winpc about its key exchange, on every call
 const NOISE = /post-quantum|store now, decrypt later|openssh\.com\/pq|may need to be upgraded/;
@@ -58,6 +61,13 @@ function partsOf([kind, ...rest]) {
         const kept = at < 0 ? [] : rest.splice(at, 2);
         const keeps = kept.length ? ["--init", "try { localStorage.setItem('ozden-learn', " + JSON.stringify(kept[1]) + ") } catch (error) {}"] : [];
         return [{ name: "shot", args: ["test/screenshot.js", PAGE, ...keeps, ...rest] }];
+    }
+    if (kind === "draft") {
+        const [name, ...options] = rest;
+        const draft = "_designs/" + name + ".htm";
+        const asked = options.filter(option => option.startsWith("?"));
+        const others = options.filter(option => !option.startsWith("?"));
+        return [{ name: "draft", args: ["test/screenshot.js", ...(asked.length ? asked : [""]).map(address => draft + address), ...others], files: [draft, DRAFT_PICTURES] }];
     }
     if (kind === "rings") {
         const names = rest.length ? rest : Object.keys(SCREENS);
@@ -139,6 +149,7 @@ function main() {
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "ozden-learn-web-"));
     try {
         const files = parts.some(({ needsKit }) => needsKit) ? filesIn(OZDENUI, KIT_FOLDERS) : filesIn(PROJECT, ["ui", "checks"]).map(file => PLACE + file);
+        for (const { files: ofPart } of parts) if (ofPart) files.push(...filesIn(OZDENUI, ["basic", ...ofPart]));
         // The page on which focus-rings.js checks itself
         if (parts.some(({ needsBasic }) => needsBasic)) files.push(...filesIn(OZDENUI, ["basic"]));
         fs.writeFileSync(path.join(work, "parts.json"), JSON.stringify(parts));
@@ -148,7 +159,7 @@ function main() {
         remote("New-Item -ItemType Directory -Force -Path \"$HOME\\" + REMOTE.replace("/", "\\") + "\" | Out-Null");
         execFileSync("scp", ["-q", ...CONNECTION, ...["web.tgz", "parts.json", "run.js"].map(name => path.join(work, name)), "winpc:" + REMOTE + "/"], { stdio: ["ignore", "inherit", "ignore"] });
         // WHY the folders go first: a file deleted here must not stay there, nor a picture of an older run
-        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', 'test', 'basic', 'comp', 'index', 'context', '02-comp-examples', '__handbook', '_starter', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
+        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', '_designs', '01-basic-js-by-example', 'test', 'basic', 'comp', 'index', 'context', '02-comp-examples', '__handbook', '_starter', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
             "New-Item -ItemType Directory _screenshots | Out-Null; tar -xzf web.tgz; $env:NODE_PATH = \"$HOME\\claude\\js-components\\__video\\node_modules\"; " +
             "$env:CHROME_PATH = \"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\"; node run.js; $code = $LASTEXITCODE; " +
             "if (Get-ChildItem _screenshots) { tar -czf pictures.tgz -C _screenshots . } elseif (Test-Path pictures.tgz) { Remove-Item pictures.tgz }; exit $code");

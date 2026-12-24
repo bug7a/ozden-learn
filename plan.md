@@ -100,6 +100,17 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - “38 proje daha” satırı yok, çünkü o projelerin dersi yok.
 - Ayarlar menüsünde dört yazı boyu satırı daha var; taslakta yalnız dil ve tema vardı.
 
+### “Kendi projem” taslağında alınanlar (2026-12-24, Buğra'nın onayını bekliyor)
+
+- **Kod bölümü ve sayfa aynı kalır.** Solda dersin adımları yerine parçalar, sağda kontroller yerine “Sayfadaki nesneler” durur.
+- **Parça, koda eklenen birkaç satırdır.** Görsel bir düzenleyici değil: artı işareti ya da “Koduma ekle” satırları `start` içine yazar, adı bir
+  kez yazılır ve iki yerde birden değişir. Parçanın sayfası sıradaki parçayı da gösterir (düğmeden sonra “Basılınca”).
+- **Nesne listesi yalnız gösterir, oradan bir şey değiştirilmez:** değişen yer hep koddur. Kodda yazmayan ölçü soluktur. Döngünün
+  yaptıkları tek satırdır (`square × 9`).
+- **Projeler ekranı iki liste olur:** “Dersler” ve “Kendi projelerim”, başlık çubuğunda. İkisi de baştan açıktır; kilit yok.
+- **Yeni proje** boş sayfayla ya da biten bir projenin kopyasıyla başlar. Sayfa hep 600 × 420.
+- Resimler: derslerin resimleri hazır, “Resim ekle” kişinin kendi resmini kopyalar (kaydın yanında durur, dosyaya da girer).
+
 ## Açık sorular
 
 - “Kendi projem” taslağı uygun mu? (Buğra 2026-12-24'te bu sayfayı seçti; yeni dersler ondan sonra)
