@@ -38,6 +38,14 @@ OzdenLessons.search = (function () {
     };
     const names = look => first(look).map(({ text }) => text);
     const differentNames = look => new Set(names(look).filter(Boolean)).size;
+    // The names a search finds alone. WHY: a learner may write a list of their own, where "Ali" is in "Halil" too, and the capitals
+    // of "Işıl" do not become its small letters again (toLowerCase() makes an i of the I)
+    function clearNames(look) {
+        const lower = name => name.toLowerCase();
+        const isAlone = name => names(look).filter(other => lower(other).includes(lower(name))).length === 1;
+        const clear = names(look).filter(name => isAlone(name) && lower(name.toUpperCase()) === lower(name));
+        return clear.length ? clear : names(look);
+    }
     // A loop that goes one too far
     const isTooFar = look => names(look).includes("undefined");
     const namesAfter = (look, text) => typed(look, text).rows.map(row => row.text);
@@ -125,9 +133,9 @@ OzdenLessons.search = (function () {
                 ],
                 task: { en: "While something is typed, show only the fruits that have it in their name.", tr: "Kutuya yazıldıkça yalnız adında o yazı geçen meyveleri göster." },
                 checks: [
-                    { text: { en: "A whole name leaves only itself", tr: "Bir adın tamamı yalnız onu bırakıyor" }, test: look => ({ isDone: names(look).length >= COUNT && isOnly(look, names(look)[0], [names(look)[0]]).isDone, now: say(namesAfter(look, names(look)[0])) }) },
+                    { text: { en: "A whole name leaves only itself", tr: "Bir adın tamamı yalnız onu bırakıyor" }, test: look => ({ isDone: names(look).length >= COUNT && isOnly(look, clearNames(look)[0], [clearNames(look)[0]]).isDone, now: say(namesAfter(look, clearNames(look)[0])) }) },
                     { text: { en: "A part of a name finds it too", tr: "Adın bir parçası da buluyor" }, test: look => isOnly(look, sharedPart(look).letter, sharedPart(look).having) },
-                    { text: { en: "With an empty box all are back", tr: "Kutu boşalınca hepsi geri geliyor" }, test: look => ({ isDone: namesAfter(look, names(look)[1]).length === 1 && namesAfter(look, "").length === names(look).length, now: say(namesAfter(look, "")) }) },
+                    { text: { en: "With an empty box all are back", tr: "Kutu boşalınca hepsi geri geliyor" }, test: look => ({ isDone: namesAfter(look, clearNames(look).at(-1)).length === 1 && namesAfter(look, "").length === names(look).length, now: say(namesAfter(look, "")) }) },
                 ],
                 hints: [
                     { en: "The same loop as in `showFruits`", tr: "`showFruits` içindeki döngünün aynısı" },
@@ -148,7 +156,7 @@ OzdenLessons.search = (function () {
                     {
                         text: { en: "The last name comes to the first place", tr: "Son ad ilk yere geliyor" },
                         test: look => {
-                            const [row] = typed(look, names(look).at(-1)).rows;
+                            const [row] = typed(look, clearNames(look).at(-1)).rows;
                             return { isDone: row?.top === first(look)[0].top, now: "top " + row?.top };
                         },
                     },
@@ -156,7 +164,7 @@ OzdenLessons.search = (function () {
                         text: { en: "The ones that are found have the same distance as before", tr: "Bulunanların arası ilk baştaki kadar" },
                         test: look => typed(look, sharedPart(look).letter).rows.every(({ top }, index) => top === first(look)[index].top),
                     },
-                    { text: { en: "With an empty box each is in its first place", tr: "Kutu boşalınca her biri ilk yerinde" }, test: look => namesAfter(look, names(look).at(-1)).length === 1 && typed(look, "").rows.every(({ text, top }, index) => text === names(look)[index] && top === first(look)[index].top) },
+                    { text: { en: "With an empty box each is in its first place", tr: "Kutu boşalınca her biri ilk yerinde" }, test: look => namesAfter(look, clearNames(look).at(-1)).length === 1 && typed(look, "").rows.every(({ text, top }, index) => text === names(look)[index] && top === first(look)[index].top) },
                 ],
                 hints: [
                     { en: "Before the loop: `let top = 130;`", tr: "Döngüden önce: `let top = 130;`" },
@@ -175,9 +183,9 @@ OzdenLessons.search = (function () {
                 ],
                 task: { en: "Let small and capital letters find the same fruit.", tr: "Küçük harfle de büyük harfle de aynı meyve bulunsun." },
                 checks: [
-                    { text: { en: "A name in small letters is found", tr: "Küçük harfle yazılan ad bulunuyor" }, test: look => isOnly(look, names(look)[0].toLowerCase(), [names(look)[0]]) },
-                    { text: { en: "In capital letters too", tr: "Büyük harfle yazılan da" }, test: look => isOnly(look, names(look)[0].toUpperCase(), [names(look)[0]]) },
-                    { text: { en: "As it is written, still", tr: "Olduğu gibi yazılan yine bulunuyor" }, test: look => isOnly(look, names(look)[0], [names(look)[0]]) },
+                    { text: { en: "A name in small letters is found", tr: "Küçük harfle yazılan ad bulunuyor" }, test: look => isOnly(look, clearNames(look)[0].toLowerCase(), [clearNames(look)[0]]) },
+                    { text: { en: "In capital letters too", tr: "Büyük harfle yazılan da" }, test: look => isOnly(look, clearNames(look)[0].toUpperCase(), [clearNames(look)[0]]) },
+                    { text: { en: "As it is written, still", tr: "Olduğu gibi yazılan yine bulunuyor" }, test: look => isOnly(look, clearNames(look)[0], [clearNames(look)[0]]) },
                 ],
                 hints: [
                     { en: "The fruit: `fruits[i].toLowerCase()`", tr: "Meyve: `fruits[i].toLowerCase()`" },
@@ -195,12 +203,12 @@ OzdenLessons.search = (function () {
                 ],
                 task: { en: "Write into `lblCount` how many fruits are found, and a sentence when there is none.", tr: "Kaç meyve bulunduğunu `lblCount` içine yaz; hiç yoksa bir söz yaz." },
                 checks: [
-                    { text: { en: "With one fruit it says 1", tr: "Bir meyvede 1 yazıyor" }, test: look => ({ isDone: numbersIn(typed(look, names(look)[0]).said)[0] === 1, now: typed(look, names(look)[0]).said }) },
+                    { text: { en: "With one fruit it says 1", tr: "Bir meyvede 1 yazıyor" }, test: look => ({ isDone: numbersIn(typed(look, clearNames(look)[0]).said)[0] === 1, now: typed(look, clearNames(look)[0]).said }) },
                     { text: { en: "With an empty box it says how many there are", tr: "Kutu boşken hepsinin sayısı yazıyor" }, test: look => look.once("all of them", () => {
-                        typed(look, names(look)[0]);
+                        typed(look, clearNames(look)[0]);
                         return { isDone: numbersIn(typed(look, "").said)[0] === names(look).length, now: typed(look, "").said };
                     }) },
-                    { text: { en: "When nothing is found it says so in words", tr: "Hiçbir şey bulunmayınca sözle söylüyor" }, test: look => ({ isDone: !typed(look, NOT_THERE).rows.length && isOtherSaying(typed(look, NOT_THERE).said, typed(look, names(look)[0]).said), now: typed(look, NOT_THERE).said }) },
+                    { text: { en: "When nothing is found it says so in words", tr: "Hiçbir şey bulunmayınca sözle söylüyor" }, test: look => ({ isDone: !typed(look, NOT_THERE).rows.length && isOtherSaying(typed(look, NOT_THERE).said, typed(look, clearNames(look)[0]).said), now: typed(look, NOT_THERE).said }) },
                 ],
                 hints: [
                     { en: "Before the loop `let count = 0;`, in the `if` `count = count + 1;`", tr: "Döngüden önce `let count = 0;`, `if` içinde `count = count + 1;`" },

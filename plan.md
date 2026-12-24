@@ -222,6 +222,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     `top`'tan hesaplanması ve alt kenarın `left` sorması. Rokette `STEP` 50 yapılınca da doğru oyun kırmızı kalıyordu: kontrolün pilotu artık
     roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler. Şifre dersinde
     sonda dört rakam da "iki rakam" sayılıyordu.
+  - Aranabilir listede kendi adlarını yazan öğrencide doğru kod kırmızı kalabiliyordu: "Ali" araması "Halil"i de bulur, "IŞIL" küçülünce
+    "işil" olur. Kontrol artık tek başına bulunan bir ad seçer (`clearNames`).
   - Yılan dersinde yanlış oyun yeşil oluyordu: `<` yerine `>` yazınca oyun ilk adımda bitiyor, üst ve alt duvar unutulunca yılan oradan çıkıyor,
     `&&` yerine `||` yazınca elmaya varmadan uzuyordu. Kontrol artık dört duvara da gider ve yılanın yalnız elmada uzadığına bakar. Aranabilir
     listede `<=` ile gelen sekizinci "undefined" adı da görülür.

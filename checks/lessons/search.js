@@ -36,6 +36,9 @@ module.exports = {
         { what: "a list and names of its own", change: {
             list: code => code.replace(/const fruits = \[[^\]]*\];/, 'const fruits = ["Ankara", "Bursa", "Sivas", "Van", "Rize", "Mersin", "Tokat"];').replace(/\bfruits\b/g, "sehirler").replace(/\blabels\b/g, "etiketler"),
         } },
+        { what: "a list whose names are in each other, with Turkish letters", change: {
+            list: code => code.replace(/const fruits = \[[^\]]*\];/, 'const fruits = ["Işıl", "Ali", "Halil", "İnci", "Can", "Ceren", "Alican"];'),
+        } },
         { what: "no comments, other quotes, no semicolons", change: {
             hide: code => code.replace(/^\s*\/\/.*\n/gm, "").replace(/"/g, "'").replace(/;$/gm, ""),
         } },
