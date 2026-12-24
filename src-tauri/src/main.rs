@@ -13,8 +13,10 @@ mod kept;
 #[cfg(target_os = "macos")]
 mod menu;
 mod page;
+mod pictures;
 
 use kept::Kept;
+use pictures::Pictures;
 use std::{
     path::PathBuf,
     sync::{
@@ -53,9 +55,84 @@ fn save_page(app: AppHandle, name: String, html: String) -> Reply<Option<String>
         return Ok(None);
     };
     std::fs::write(&path, html).map_err(|error| error.to_string())?;
-    Ok(path
+    let name = path
         .file_name()
-        .map(|name| name.to_string_lossy().into_owned()))
+        .map(|name| name.to_string_lossy().into_owned());
+    let saved = app.state::<Saved>();
+    *saved.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(path);
+    Ok(name)
+}
+
+/// The page that was saved last
+#[derive(Default)]
+struct Saved(Mutex<Option<PathBuf>>);
+
+/// Opens the folder of the page that was saved last. WHY no path from the window: it can only show what it has saved
+#[tauri::command(async)]
+fn show_saved_page(saved: State<Saved>) -> Reply<()> {
+    let path = saved.0.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    match path {
+        Some(path) if path.exists() => show_in_folder(&path).map_err(|error| error.to_string()),
+        _ => Err("There is no saved page".into()),
+    }
+}
+
+#[cfg(all(target_os = "macos", not(feature = "window-check")))]
+fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
+    std::process::Command::new("/usr/bin/open")
+        .arg("-R")
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+}
+
+#[cfg(all(windows, not(feature = "window-check")))]
+fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
+    use std::os::windows::process::CommandExt;
+    // WHY raw: the Explorer reads its line itself, and wants the quotes around the path only
+    std::process::Command::new("explorer.exe")
+        .raw_arg(format!("/select,\"{}\"", path.display()))
+        .spawn()
+        .map(|_| ())
+}
+
+#[cfg(all(not(any(target_os = "macos", windows)), not(feature = "window-check")))]
+fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
+    std::process::Command::new("xdg-open")
+        .arg(path.parent().unwrap_or(path))
+        .spawn()
+        .map(|_| ())
+}
+
+// The check opens no other window
+#[cfg(feature = "window-check")]
+fn show_in_folder(_path: &std::path::Path) -> std::io::Result<()> {
+    Ok(())
+}
+
+#[tauri::command(async)]
+fn picture_names(pictures: State<Pictures>) -> Reply<Vec<String>> {
+    pictures.names().map_err(|error| error.to_string())
+}
+
+#[tauri::command(async)]
+fn read_picture(pictures: State<Pictures>, name: String) -> Reply<tauri::ipc::Response> {
+    pictures
+        .read(&name)
+        .map(tauri::ipc::Response::new)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command(async)]
+fn write_picture(pictures: State<Pictures>, name: String, bytes: Vec<u8>) -> Reply<()> {
+    pictures
+        .write(&name, &bytes)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command(async)]
+fn remove_picture(pictures: State<Pictures>, name: String) -> Reply<()> {
+    pictures.remove(&name).map_err(|error| error.to_string())
 }
 
 #[cfg(not(feature = "window-check"))]
@@ -127,7 +204,9 @@ fn save_then_exit(app: &AppHandle) {
 
 fn main() {
     let mut context = tauri::generate_context!();
-    let kept = Kept::new(folder().expect("The folder of the settings is not known"));
+    let folder = folder().expect("The folder of the settings is not known");
+    let pictures = Pictures::new(folder.clone());
+    let kept = Kept::new(folder);
     let ground = frame::first_ground(&kept);
     for window in &mut context.config_mut().app.windows {
         // WHY: F5, Ctrl+F and F1 of the browser are not for this window
@@ -153,6 +232,8 @@ fn main() {
     let language = kept.language().unwrap_or_else(system_language);
     let builder = tauri::Builder::default()
         .manage(kept)
+        .manage(pictures)
+        .manage(Saved::default())
         .manage(Closing::default())
         .manage(Mutex::new(page::Pages::default()));
     // WHY first: a second start gives way to the open window; two of them would write over each other's code
@@ -172,10 +253,12 @@ fn main() {
             let app = context.app_handle().clone();
             tauri::async_runtime::spawn_blocking(move || {
                 let assets = app.asset_resolver();
-                let asset = |path: &str| {
-                    assets
+                let pictures = app.state::<Pictures>();
+                let asset = |path: &str| match path.strip_prefix(page::PICTURES) {
+                    Some(name) => pictures.file(name),
+                    None => assets
                         .get(path.to_owned())
-                        .map(|asset| (asset.bytes, asset.mime_type))
+                        .map(|asset| (asset.bytes, asset.mime_type)),
                 };
                 responder.respond(page::answer(
                     &app.state::<Mutex<page::Pages>>(),
@@ -198,7 +281,12 @@ fn main() {
             read_progress,
             write_progress,
             open_page,
-            save_page
+            save_page,
+            show_saved_page,
+            picture_names,
+            read_picture,
+            write_picture,
+            remove_picture
         ])
         .build(context)
         .expect("Could not start Ozden Learn");

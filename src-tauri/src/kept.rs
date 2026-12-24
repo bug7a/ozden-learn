@@ -6,7 +6,8 @@
 // Licensed under the Apache License, Version 2.0
 // SPDX-License-Identifier: Apache-2.0
 
-// What the app keeps: one file, progress.json, with the language, the theme and the code of each project.
+// What the app keeps: one file, progress.json, with the language, the theme and the code of each project. (The pictures of the
+// person: pictures.rs)
 use std::{
     fs, io,
     io::Write,

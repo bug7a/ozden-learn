@@ -8,7 +8,7 @@
 
 // The page of the learner, on an address of its own (page://localhost/<number>): another origin than the app, no network,
 // no command. ui/learner-page.js makes the page and its sandboxed frame. The files the page loads (the style, the fonts,
-// the pictures of a lesson) come from the app too.
+// the pictures of a lesson) come from the app too, and the pictures of the person.
 use std::{
     collections::VecDeque,
     sync::{Arc, Mutex},
@@ -29,7 +29,9 @@ const SOURCE: &str = "page:";
 // The page that is seen, the one that comes and its hidden copy, with some room for a person who types fast
 const KEPT: usize = 16;
 // Only these folders of the app: the page has no business with the rest of the window
-const SHARED: [&str; 2] = ["/basic/", "/lessons/"];
+const SHARED: [&str; 3] = ["/basic/", "/lessons/", PICTURES];
+// The pictures of the person (pictures.rs)
+pub const PICTURES: &str = "/pictures/";
 
 #[derive(Default)]
 pub struct Pages {
@@ -67,7 +69,7 @@ fn rules() -> String {
     )
 }
 
-/// asset: a file of the app (its bytes and its type)
+/// asset: a file of the app or a picture of the person (its bytes and its type)
 pub fn answer(
     pages: &Mutex<Pages>,
     asset: impl Fn(&str) -> Option<(Vec<u8>, String)>,
@@ -113,7 +115,9 @@ mod tests {
     fn ask(pages: &Mutex<Pages>, address: &str) -> Response<Vec<u8>> {
         let asset = |path: &str| {
             Some(match path {
-                "/lessons/dice/images/dice1.png" => (b"a picture".to_vec(), "image/png".to_owned()),
+                "/lessons/dice/images/dice1.png" | "/pictures/cat.png" => {
+                    (b"a picture".to_vec(), "image/png".to_owned())
+                }
                 _ => (b"the window".to_vec(), "text/html".to_owned()),
             })
         };
@@ -148,6 +152,7 @@ mod tests {
         let pages = Mutex::new(Pages::default());
         let status = |path: &str| ask(&pages, &format!("{ORIGIN}{path}")).status();
         assert_eq!(status("/lessons/dice/images/dice1.png"), StatusCode::OK);
+        assert_eq!(status("/pictures/cat.png"), StatusCode::OK);
         for path in [
             "/lessons/dice/images/dice9.png",
             "/app.js",
