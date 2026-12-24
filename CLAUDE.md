@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 # Ozden Learn development
 
 Read the current stage in [plan.md](plan.md) before working. The app (0.1.0) has sixteen lessons and the person's own projects,
-and runs in a browser (the same `ui/`, on the website: published, https://bug7a.github.io/ozden-learn/) and as a desktop app (not published);
+and runs in a browser (the same `ui/`, on the website, https://bug7a.github.io/ozden-learn/) and as a desktop app (the releases of this repository, public since 2026-12-24);
 its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
 there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
 `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
@@ -43,7 +43,7 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - `README.md`, `PRIVACY.md` (English, for the people who download it), `docs/images/` (two pictures of the window, taken with `winpc-web.js shot`).
 - `tools/make-notices.py` writes `THIRD-PARTY-NOTICES.txt` from Cargo.lock: run it when Cargo.lock changes.
 - `.github/workflows/build.yml`: a tag `v<version of Cargo.toml>` builds the installers of every system into a draft release.
-  `try-deb.yml` tries the `.deb` on other Linux systems. Neither has run yet.
+  `try-deb.yml` tries the `.deb` on two versions of Ubuntu.
 - `../webpage-ozden-learn/` (not in git, its own `readme.md`): the website; its `app/` (the version in the browser, and the demo) is this `ui/`.
   A new or renamed project, or another name that `app/scenes.js` uses, changes it too: `tools/make-site.sh` there stops and says which.
 - `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`). `checks/lessons/<key>.js`: the trials of a lesson.
@@ -104,7 +104,7 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
   the app in that copy: `web --page /_dist/webpage-ozden-learn/app/index.html`.
 - The window check writes only into a folder of its own. Never start the installed app or `cargo tauri dev` as a check: it opens the real code of
   the person (`OZDEN_LEARN_CONFIG_DIR` names another folder).
-- Nothing is published without Buğra's word: no open repository, no tag, no release, no renewed page (a change of `ui/` does not reach the website
-  by itself). The steps: plan.md, "Yayın günü", and the readme.md of the website.
+- Nothing is published without Buğra's word: no tag, no release, no renewed page (a change of `ui/` does not reach the website by itself). The
+  steps: plan.md, "Yeni bir sürüm", and the readme.md of the website.
 - To try the window in a browser: Live Server, `/__projects/ozden-learn/ui/index.html` (what it keeps: `browser-store.js`).
 - A new screen or button gets its step in `checks/window-steps.js`; a new screen also a line in `SCREENS` of `tools/winpc-web.js`.
