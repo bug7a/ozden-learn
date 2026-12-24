@@ -11,6 +11,8 @@
 #   tools/winpc-check.sh --no-build   only the window again, with the program built there last
 #   tools/winpc-check.sh --install    the same, then the installer: it is made, installed for the user, the installed app
 #                                     opens once with a folder of its own, then it is uninstalled again
+#   tools/winpc-check.sh --installer <file>   only the installer, and this one (the -setup.exe of a draft release:
+#                                     gh release download vX.Y.Z --pattern "*-setup.exe")
 # The picture of the window goes to _screenshots/. The exit code is 0 only when every step passed.
 #
 # Started Date: December 2026
@@ -25,11 +27,14 @@ cd "$(dirname "$0")/.."
 WINDOW=1
 BUILD=1
 INSTALL=0
-for option in "$@"; do
+GIVEN=""
+while [ $# -gt 0 ]; do
+    option="$1"; shift
     case "$option" in
         --no-window) WINDOW=0 ;;
         --no-build) BUILD=0 ;;
         --install) INSTALL=1 ;;
+        --installer) WINDOW=0; BUILD=0; INSTALL=1; GIVEN="${1:?--installer needs a file}"; shift ;;
         *) echo "unknown option: $option (see the top of $0)" >&2; exit 2 ;;
     esac
 done
@@ -73,6 +78,13 @@ fi
 if [ "$INSTALL" = 1 ]; then
     echo "== the installer on winpc"
     script() { remote "powershell -ExecutionPolicy Bypass -File \"\$env:USERPROFILE\\$REMOTE\\winpc-check.ps1\" $1"; }
+    remote "Set-Location \"\$env:USERPROFILE\\$REMOTE\"; if (Test-Path given) { cmd /c rmdir /s /q given }"
+    THERE="winpc:$(echo "$REMOTE" | tr '\\' '/')"
+    scp -q tools/winpc-check.ps1 "$THERE/" 2> /dev/null
+    if [ -n "$GIVEN" ]; then
+        remote "New-Item -ItemType Directory \"\$env:USERPROFILE\\$REMOTE\\given\" | Out-Null"
+        scp -q "$GIVEN" "$THERE/given/" 2> /dev/null
+    fi
     script install | tee "$WORK/install.txt"
     grep -q "^installed: " "$WORK/install.txt" || exit 1
     FOLDER="$(sed -n 's/^folder: //p' "$WORK/install.txt")"

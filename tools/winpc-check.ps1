@@ -32,11 +32,13 @@ function Entry {
 if ($Mode -eq "install") {
     # WHY: an app the person at winpc has installed is not changed and not taken out by a check
     if (Entry) { "OZDEN LEARN IS INSTALLED ON WINPC ALREADY: the check of the installer would change it"; exit 1 }
-    Push-Location src-tauri
-    cargo tauri build --bundles nsis -- --locked *> ..\installer-build.log
-    Step ..\installer-build.log "INSTALLER BUILD FAILED"
-    Pop-Location
-    $setup = Get-ChildItem target\release\bundle\nsis\*-setup.exe | Sort-Object LastWriteTime | Select-Object -Last 1
+    if (Test-Path given) { $setup = Get-ChildItem given\*-setup.exe | Select-Object -First 1 } else {
+        Push-Location src-tauri
+        cargo tauri build --bundles nsis -- --locked *> ..\installer-build.log
+        Step ..\installer-build.log "INSTALLER BUILD FAILED"
+        Pop-Location
+        $setup = Get-ChildItem target\release\bundle\nsis\*-setup.exe | Sort-Object LastWriteTime | Select-Object -Last 1
+    }
     $run = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait -PassThru
     if ($run.ExitCode) { "INSTALL FAILED: exit code " + $run.ExitCode; exit 1 }
     $entry = Entry

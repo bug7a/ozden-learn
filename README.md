@@ -71,6 +71,9 @@ The apps are not signed with a certificate yet, so the system asks once:
 - **Linux**: the AppImage carries its own WebKitGTK, so it is larger. Give it the right to run:
   `chmod +x Ozden*.AppImage`.
 
+All the lessons were tried in the window of the app on macOS (Apple Silicon) and Windows 11. On Linux only the start of the `.deb` was
+tried (Ubuntu 22.04 and 24.04), the build for Intel Macs not yet: tell me [what you see](https://github.com/bug7a/ozden-learn/issues).
+
 ## Your code stays with you
 
 No account and no telemetry; the desktop app needs no internet connection. What you write is kept on your computer: [privacy](PRIVACY.md). The page
