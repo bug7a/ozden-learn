@@ -9,7 +9,8 @@
 // Runs every step of every lesson in the real frame of the learner, in headless Chrome:
 //   - what a step opens with must run, not pass and not say "now undefined"; its solution must pass, in both languages;
 //   - a learner whose code differs from the lesson (checks/lessons/) goes through every step: the lines of the lesson come into
-//     that code, the opening runs and the solution passes;
+//     that code, the opening runs and the solution passes; so does one who solved a step in another right way, one with names
+//     and things of their own, one who takes the comments out;
 //   - the usual mistakes must be seen, with what the page shows now;
 //   - a mistake in the code is reported with its line, a loop that never ends is stopped and the window stays alive;
 //   - every example of the handbook runs.
@@ -29,7 +30,7 @@
 const path = require("path");
 const fs = require("fs");
 const chrome = require(path.join(__dirname, "../../../test/_chrome.js"));
-const { CodeMerge } = uiScripts(["code-tokens.js", "code-merge.js"], ["CodeMerge"]);
+const { CodeMerge, CodeTokens } = uiScripts(["code-tokens.js", "code-merge.js"], ["CodeMerge", "CodeTokens"]);
 
 const UI = "/__projects/ozden-learn/ui/";
 const HOST = UI + "__lesson-check__.htm";
@@ -41,10 +42,35 @@ const LANGUAGES = ["en", "tr"];
 // *** WHAT LEARNERS WRITE: checks/lessons/<key>.js of every lesson, { mistakes, otherWays, learners }
 //   mistakes: [{ step, what, from, to, fails, now }], from the solution of a step. fails: the checks that must not pass
 //             (their order), now: what the first of them says
-//   otherWays: [{ step, what, from, to }]: another way of writing that works is right too
+//   otherWays: [{ step, what, from, to, isAlone }]: another way of writing that works is right too, and the steps after it can
+//             be finished with it. isAlone: a later step does not fit into it, the window shows the code of the lesson then
 //   learners: [{ what, change: { <step>: (code, opening) => code } }]: how a learner writes the same page in another way;
 //             what is written stays until the end
 const trialsOf = lesson => require(path.join(__dirname, "lessons", lesson + ".js"));
+
+// *** WHAT ANY LEARNER MAY DO TO ANY CODE: their habits, in every step of every lesson
+const HABITS = [
+    { what: "every name is their own, and things of their own", change: code => withOwnThings(withOwnNames(code)) },
+    { what: "no comments", change: code => code.split("\n").filter(line => line.trim() && !line.trim().startsWith("//")).join("\n") },
+    { what: "arrow functions", change: code => code.replace(/^const (\w+) = function (\(.*?\)) \{/gm, "const $1 = $2 => {") },
+];
+const OWN_END = "Benim";
+const OWN_THING = "ownThing";
+
+function withOwnNames(code) {
+    const tokens = CodeTokens.of(code);
+    const before = index => CodeTokens.textBefore(tokens, index);
+    const isDeclared = ({ text }, index) => ["let", "const"].includes(before(index)) && !["start", "loop"].includes(text) && !text.startsWith(OWN_THING) && !text.endsWith(OWN_END);
+    const names = new Set(tokens.filter((token, index) => CodeTokens.isName(token) && isDeclared(token, index)).map(({ text }) => text));
+    const isKey = index => tokens[CodeTokens.nextIndex(tokens, index)]?.text === ":" && ["{", ","].includes(before(index));
+    return tokens.map(({ text }, index) => names.has(text) && before(index) !== "." && !isKey(index) ? text + OWN_END : text).join("");
+}
+
+// One more in each step: a name over start() and a function at the end
+function withOwnThings(code) {
+    const name = OWN_THING + code.split(OWN_THING).length;
+    return code.replace(/^const start\b/m, "let " + name + " = 5;\n\nconst start").trimEnd() + "\n\n// " + name + "\nconst " + name + "Twice = function () {\n    return " + name + " * 2;\n};\n";
+}
 
 const ROLL_END = "    imgDice2.rotate = random(0, 90);\n";
 const STOPS = [
@@ -76,6 +102,7 @@ function lineOf(code, text) {
 }
 
 // A learner goes from step to step: the opening comes into the code, then the solution, then the learner's own change
+// isMade: the change is made by HABITS, it may find nothing to change
 function learnerCases(learner, { steps }) {
     const inTurkish = steps.map(step => ({ key: step.key, opening: step.opening.tr, solution: step.solution.tr }));
     const cases = [];
@@ -88,12 +115,24 @@ function learnerCases(learner, { steps }) {
         const change = learner.change[key];
         if (change) {
             const mine = change(code, opening);
-            if (mine === code) throw new Error("The change of the learner changes nothing: " + name);
+            if (mine === code && !learner.isMade) throw new Error("The change of the learner changes nothing: " + name);
             code = mine;
         }
         cases.push({ name: name + " · solution", lesson: learner.lesson, stepIndex, code, expect: "pass" });
     });
     return cases;
+}
+
+// The solutions of the steps after another right way, and of every step for a learner with a habit
+const solutionsOf = (learner, facts) => learnerCases(learner, facts).filter(({ expect }) => expect === "pass");
+
+function carriedCases(way, facts) {
+    const learner = { lesson: way.lesson, what: way.lesson + " · " + way.step + " · " + way.what, change: { [way.step]: code => changed(code, way) } };
+    return solutionsOf(learner, facts).slice(facts.steps.findIndex(({ key }) => key === way.step) + 1);
+}
+
+function habitCases({ what, change }, lesson, facts) {
+    return solutionsOf({ lesson, what: lesson + " · " + what, isMade: true, change: Object.fromEntries(facts.steps.map(({ key }) => [key, change])) }, facts);
 }
 
 // facts: { lessons: { dice: { steps: [{ key, checkCount, opening: { en, tr }, solution: { en, tr } }] } }, examples: [{ word, code }] }
@@ -124,6 +163,8 @@ function casesOf(facts) {
         cases.push({ ...place, name: way.lesson + " · " + way.step + " · " + way.what, code: changed(solution, way), expect: "pass" });
     }
     for (const learner of trials("learners")) cases.push(...learnerCases(learner, facts.lessons[learner.lesson]));
+    for (const way of trials("otherWays")) if (!way.isAlone) cases.push(...carriedCases(way, facts.lessons[way.lesson]));
+    for (const lesson of PROJECTS.filter(isAsked)) HABITS.forEach(habit => cases.push(...habitCases(habit, lesson, facts.lessons[lesson])));
     if (only.length) return cases;
     for (const { word, code } of facts.examples) cases.push({ name: "handbook · " + word, lesson: "dice", folder: "handbook", stepIndex: NO_STEP, code, expect: "run" });
     for (const stop of STOPS) {

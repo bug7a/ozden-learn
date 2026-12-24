@@ -22,7 +22,7 @@ module.exports = {
     ],
     otherWays: [
         { step: "loop", what: "count++ and a text around it", from: "count = count + 1;", to: "count++;" },
-        { step: "loop", what: "the number of the label itself", from: /    count = count \+ 1;\n    lblCount\.text = count;/, to: "    lblCount.text = basic.num(lblCount.text) + 1;" },
+        { step: "loop", what: "the number of the label itself", isAlone: true, from: /    count = count \+ 1;\n    lblCount\.text = count;/, to: "    lblCount.text = basic.num(lblCount.text) + 1;" },
         { step: "loop", what: "setInterval", from: /const loop = function \(\) \{([\s\S]*?)\};/, to: (whole, lines) => "setInterval(function () {" + lines + "}, 1000);" },
         { step: "color", what: "the loop gives both colors", from: /\n    if \(count >= 10\) \{[\s\S]*?\n    \}/, to: '\n    lblCount.textColor = count < 10 ? "black" : "red";' },
     ],

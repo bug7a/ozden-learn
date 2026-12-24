@@ -214,6 +214,10 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Üç dersin son önerileri denenince yanlış ya da sığmayan bir sonuç veriyordu: tabloda 20 satır, "çift satırlar" (tekleri yazıyordu) ve boş
     kutuda `NaN`; aranabilir listede 9. ad; şifre üreticide alt alta beş şifre. Öbür derslerin önerileri de kodlarıyla karşılaştırıldı.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
+  - "Çözümü göster" bazı öğrencilere çalışmayan kod getiriyordu: adları değiştirip kendi `let`'ini de ekleyene, yorumları silene, `length` gibi
+    bir adı değiştirene, `start`'ı ok işleviyle yazana, bir adımı başka doğru yolla çözene (`code-merge.js`). Bunun üstüne bir güvence:
+    birleşen kod gizli sayfada denenir, kontrolleri geçmezse dersin bütün kodu gösterilir ve söylenir (`tryOut`, `runner.js`). Ders kontrolü
+    artık her doğru yolu sonraki adımlara taşır ve her derste üç alışkanlığı dener (`HABITS`).
 
 ## Açık sorular
 

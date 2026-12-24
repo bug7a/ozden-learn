@@ -22,6 +22,7 @@ const Runner = (function () {
         let shown = null;
         let coming = null;
         let checking = null;
+        let trying = null;
         let ticket = 0;
         const answers = new Map();
         // BOX: The hidden copy. WHY not visible: 0: a page that is not laid out has no sizes to look at
@@ -88,6 +89,19 @@ const Runner = (function () {
             checking = copy;
         }
 
+        // The checks of a step look at a code that is not the one of the learner yet. onWrong(): it does not pass them
+        function tryOut({ code, stepIndex, onWrong }) {
+            trying?.close();
+            const copy = openPage("check", { code, stepIndex, container: hiddenBox.elem }, message => {
+                if (copy !== trying || !(isStop(message) || message.ozdenLearn === "checked")) return;
+                trying.close();
+                trying = null;
+                const isWrong = message.ozdenLearn !== "checked" || message.results.some(result => !result.isDone);
+                if (isWrong && message.ozdenLearn !== "broken") onWrong();
+            });
+            trying = copy;
+        }
+
         // Where the object made at these lines of the code is now, or null. set: { prop, value }: a new value first
         function measure({ first, last, set }) {
             return new Promise(answer => {
@@ -101,13 +115,13 @@ const Runner = (function () {
         }
 
         function close() {
-            [shown, coming, checking].forEach(opened => opened?.close());
-            shown = coming = checking = null;
+            [shown, coming, checking, trying].forEach(opened => opened?.close());
+            shown = coming = checking = trying = null;
             answers.clear();
             hiddenBox.remove();
         }
 
-        return { run, check, measure, close };
+        return { run, check, tryOut, measure, close };
     }
 
     return { create, FILES };

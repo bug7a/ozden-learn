@@ -23,7 +23,7 @@ module.exports = {
         { step: "reset", what: "one on the other", from: "left: 310", to: "left: 170", fails: [1] },
     ],
     otherWays: [
-        { step: "switch", what: "the word is asked", from: /    isRunning = !isRunning;\n    if \(isRunning\)/, to: '    if (btnStart.text === "Başlat")' },
+        { step: "switch", what: "the word is asked", isAlone: true, from: /    isRunning = !isRunning;\n    if \(isRunning\)/, to: '    if (btnStart.text === "Başlat")' },
         { step: "seconds", what: "return", from: /    if \(isRunning\) \{\n        (seconds.*)\n        (showTime\(\);)\n    \}/, to: (whole, one, other) => "    if (!isRunning) return;\n    " + one + "\n    " + other },
         { step: "minutes", what: "it goes slowly", from: "minutes * 6", to: "seconds / 10" },
         { step: "text", what: "two digits for the minutes too", from: 'minutes + ":"', to: 'basic.twoDigitFormat(minutes) + ":"' },

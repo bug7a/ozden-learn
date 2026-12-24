@@ -55,28 +55,79 @@ const CodeMerge = (function () {
         return [...new Set(tokens.filter((token, index) => CodeTokens.isName(token) && DECLARES.includes(CodeTokens.textBefore(tokens, index))).map(({ text }) => text))];
     }
 
-    // The name of the lesson -> the name the learner gave to the same thing. Between two names that both codes have, the
-    // others stand in the same order; where their counts differ, nobody can say which is which.
+    // Not a property (x.left) and not the name of a value ({ left: 40 })
+    function isVariable(tokens, index) {
+        if (!CodeTokens.isName(tokens[index])) return false;
+        const before = CodeTokens.textBefore(tokens, index);
+        const isKey = tokens[CodeTokens.nextIndex(tokens, index)]?.text === ":" && ["{", ","].includes(before);
+        return before !== "." && !isKey;
+    }
+
+    // The name of the lesson -> the name the learner gave to the same thing
     function ownNames(base, mine) {
         const [lesson, own] = [base, mine].map(declaredNames);
         const inBoth = lesson.filter(name => own.includes(name));
-        if (inBoth.join() !== own.filter(name => inBoth.includes(name)).join()) return new Map();
+        const tokens = CodeTokens.of(mine);
+        const stillUsed = new Set(tokens.filter((token, index) => isVariable(tokens, index)).map(({ text }) => text));
+        const lost = lesson.filter(name => !inBoth.includes(name) && !stillUsed.has(name));
+        if (!lost.length) return new Map();
+        const pairs = namesByLines(base, mine, lost, own.filter(name => !inBoth.includes(name)));
+        for (const [name, ownName] of namesByOrder(lesson, own, inBoth)) {
+            if (lost.includes(name) && !pairs.has(name) && ![...pairs.values()].includes(ownName)) pairs.set(name, ownName);
+        }
+        return pairs;
+    }
+
+    // The same line with another name in it: the name that stands there in the most lines. WHY a long line is worth more:
+    // "let x;" is the same for every name
+    function namesByLines(base, mine, lost, added) {
+        const [baseLines, mineLines] = [linesWithout(base, lost), linesWithout(mine, added)];
+        const votes = new Map();
+        for (const [baseAt, mineAt] of stayedLines(baseLines.map(({ form }) => form), mineLines.map(({ form }) => form))) {
+            const { form, names } = baseLines[baseAt];
+            names.forEach((name, i) => {
+                const pair = name + " " + mineLines[mineAt].names[i];
+                votes.set(pair, (votes.get(pair) || 0) + form.trim().length);
+            });
+        }
+        const pairs = new Map();
+        for (const [pair] of [...votes].sort(([, one], [, other]) => other - one)) {
+            const [name, ownName] = pair.split(" ");
+            if (!pairs.has(name) && ![...pairs.values()].includes(ownName)) pairs.set(name, ownName);
+        }
+        return pairs;
+    }
+
+    // The lines of a code with a sign in the place of these names: [{ form, names }]
+    function linesWithout(code, names) {
+        const tokens = CodeTokens.of(code);
+        const lines = [{ form: "", names: [] }];
+        tokens.forEach(({ text }, index) => {
+            const isOne = names.includes(text) && isVariable(tokens, index);
+            if (isOne) lines.at(-1).names.push(text);
+            const [first, ...others] = (isOne ? "\u0000" : text).split("\n");
+            lines.at(-1).form += first;
+            others.forEach(form => lines.push({ form, names: [] }));
+        });
+        return lines;
+    }
+
+    // Between two names that both codes have, the others stand in the same order; where their counts differ, nobody can
+    // say which is which
+    function namesByOrder(lesson, own, inBoth) {
+        if (inBoth.join() !== own.filter(name => inBoth.includes(name)).join()) return [];
         const partsOf = names => names.reduce((parts, name) => {
             if (inBoth.includes(name)) parts.push([]);
             else parts.at(-1).push(name);
             return parts;
         }, [[]]);
         const ownParts = partsOf(own);
-        const stillUsed = new Set(CodeTokens.of(mine).map(({ text }) => text));
-        const pairs = partsOf(lesson).flatMap((part, i) => part.length === ownParts[i].length ? part.map((name, at) => [name, ownParts[i][at]]) : []);
-        return new Map(pairs.filter(([name]) => !stillUsed.has(name)));
+        return partsOf(lesson).flatMap((part, i) => part.length === ownParts[i].length ? part.map((name, at) => [name, ownParts[i][at]]) : []);
     }
 
     function renamed(code, names) {
         const tokens = CodeTokens.of(code);
-        const isKey = index => tokens[CodeTokens.nextIndex(tokens, index)]?.text === ":" && ["{", ","].includes(CodeTokens.textBefore(tokens, index));
-        const isVariable = index => names.has(tokens[index].text) && CodeTokens.textBefore(tokens, index) !== "." && !isKey(index);
-        return tokens.map((token, index) => isVariable(index) ? names.get(token.text) : token.text).join("");
+        return tokens.map(({ text }, index) => names.has(text) && isVariable(tokens, index) ? names.get(text) : text).join("");
     }
 
     // Where the learner and the lesson changed the same place, keepMine: both stay, the learner's first; else the lesson's
@@ -104,9 +155,27 @@ const CodeMerge = (function () {
 
     function mergePart(base, mine, theirs, keepMine) {
         if (isSame(base, theirs) || isSame(mine, theirs)) return mine;
-        if (isSame(base, mine) || !keepMine) return theirs;
-        const old = new Set(stayedLines(theirs, base).keys());
-        return [...mine, ...theirs.filter((line, index) => !old.has(index))];
+        if (isSame(base, mine) || !keepMine || isOnlyTidied(base, mine)) return theirs;
+        const old = [...stayedLines(theirs, base).keys()].filter(index => hasWords(theirs[index]));
+        if (!old.length && isRewritten(base, mine)) return theirs;
+        const firstOld = old.length ? Math.min(...old) : 0;
+        const rest = theirs.slice(firstOld).filter((line, index) => !old.includes(firstOld + index));
+        return [...theirs.slice(0, firstOld), ...mine, ...rest];
+    }
+
+    const hasWords = line => line.trim() !== "";
+    const isWork = line => hasWords(line) && !line.trim().startsWith("//");
+
+    // The learner took out comments and empty lines, and wrote nothing
+    function isOnlyTidied(base, mine) {
+        const isNothingNew = mine.filter(hasWords).every(line => base.some(other => formOf(other) === formOf(line)));
+        return isNothingNew && isSame(base.filter(isWork), mine.filter(isWork));
+    }
+
+    // The learner's own way of the lines that the lesson takes away now
+    function isRewritten(base, mine) {
+        const count = base.filter(isWork).length;
+        return count > 0 && mine.filter(isWork).length === count;
     }
 
     // The indexes of the lines of code that are not in the code before

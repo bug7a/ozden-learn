@@ -294,19 +294,25 @@ function drawCodeColumn({ code, on }) {
     }
 
     // *** THE SOLUTION: the code as it would be, its new lines on a ground of their own, until it is taken or left
-    column.showSolution = (merged, newLines) => {
+    column.showSolution = (merged, newLines, note = "") => {
         column.hideSolution();
         forgetMarks();
         column.solution = createIn(column, () => {
             const cover = startBox({ left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + HEAD_HEIGHT + "px)", color: colors.ground, clickable: 1 });
-                cover.view = CodeEditor({ styleName, left: 0, top: 0, width: "100%", height: "calc(100% - 56px)", language: CODE_LANGUAGE, value: merged, readOnly: 1, style: { ...codeStyle(), activeLine: { color: "transparent" } }, ariaLabel: tx("The solution") });
+                cover.view = CodeEditor({ styleName, left: 0, top: 0, width: "100%", height: "100%", language: CODE_LANGUAGE, value: merged, readOnly: 1, style: { ...codeStyle(), activeLine: { color: "transparent" } }, ariaLabel: tx("The solution") });
                 cover.view.createOverCode(() => {
                     newLines.forEach(index => markedLine(cover.view, index + 1));
                 });
-                HGroup({ left: 0, bottom: 0, width: "100%", height: 56, align: "left center", justify: "space-between", padding: [EDGE, 0], gap: 8, clipContent: 0, css: { borderTop: "1px solid " + colors.line } });
-                    button("I will write it", () => on.solution(false));
-                    cover.btnTake = button("Put it into my code", () => on.solution(true), { look: "primary" });
+                const foot = VGroup({ left: 0, bottom: 0, width: "100%", height: "auto", align: "left top", clipContent: 0, css: { borderTop: "1px solid " + colors.line } });
+                    if (note) sentence(note, { ...reading(13, 20), role: "status", css: { padding: "10px " + EDGE + "px 0" } });
+                    HGroup({ width: "100%", height: 56, align: "left center", justify: "space-between", padding: [EDGE, 0], gap: 8, clipContent: 0 });
+                        button("I will write it", () => on.solution(false));
+                        cover.btnTake = button("Put it into my code", () => on.solution(true), { look: "primary" });
+                    endGroup();
                 endGroup();
+                const fitView = () => { cover.view.height = "calc(100% - " + foot.height + "px)"; };
+                foot.onResize(fitView);
+                fitView();
             endBox();
             return cover;
         });

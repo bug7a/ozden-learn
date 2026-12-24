@@ -513,6 +513,26 @@ const WindowSteps = (function () {
             expect(looks[0] === looks[1], "after dark: " + looks[0] + ", after light: " + looks[1]);
             await choose("Açık", () => styleName === "minimal");
         },
+        async "a code the lines of the lesson do not fit into gets the whole code of the lesson"({ picture }) {
+            const { steps } = OzdenLessons.counter;
+            const stepIndex = steps.findIndex(({ key }) => key === "color");
+            const before = steps[stepIndex - 1].solution(inLanguage);
+            const ownWay = before.replace(/    count = count \+ 1;\n    lblCount\.text = count;/, "    lblCount.text = basic.num(lblCount.text) + 1;");
+            expect(ownWay !== before, "the code of the lesson is another one now");
+            const ownCode = CodeMerge.merge(before, ownWay, steps[stepIndex].opening(inLanguage), { keepMine: true });
+            Progress.setProject("counter", { step: stepIndex, done: stepIndex, hints: 0, code: ownCode });
+            openProject("counter");
+            while (!hasButton("Çözümü göster")) press("İpucu");
+            press("Çözümü göster");
+            await untilText("dersin bütün kodu");
+            await picture("10-whole");
+            press("Koduma ekle");
+            await untilPassed();
+            press("Geri al");
+            expect(code() === ownCode, "Undo does not bring the code of the person back");
+            openProject("dice");
+            await untilText("Zar bitti");
+        },
         async "another theme and another language keep the code"({ picture }) {
             const before = code();
             press("Ayarlar");

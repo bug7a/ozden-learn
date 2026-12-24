@@ -42,6 +42,7 @@ const TURKISH = {
     "The picture is too large": "Resim çok büyük", "This is not a file of Ozden Learn": "Bu bir Ozden Learn dosyası değil", "A newer Ozden Learn has made this file": "Bu dosyayı daha yeni bir Ozden Learn yapmış",
     "Ozden Learn goes on in another tab": "Ozden Learn başka bir sekmede sürüyor", "What you wrote last is there. You can go on here too.": "En son yazdıkların orada. İstersen burada da devam edebilirsin.", "Go on here": "Burada devam et",
     "Code": "Kod", "Saved": "Kaydedildi", "Not saved": "Kaydedilemedi", "Undo": "Geri al", "The solution": "Çözüm",
+    "This is the whole code of the lesson: with yours it did not work. Undo brings yours back.": "Bu, dersin bütün kodu: seninkiyle birleşince çalışmadı. Geri al, seninkini geri getirir.",
     "I will write it": "Kendim yazacağım", "Put it into my code": "Koduma ekle", "Esc: back to {value}": "Esc: {value} değerine dön",
     "Find": "Bul", "Replace with": "Yerine yaz", "Match case": "Büyük küçük harf ayrımı", "Whole word": "Tam kelime", "Previous": "Önceki", "Next": "Sonraki", "Replace": "Değiştir",
     "Replace all": "Hepsini değiştir", "No results": "Bulunamadı", "{count} replaced": "{count} tane değişti",
