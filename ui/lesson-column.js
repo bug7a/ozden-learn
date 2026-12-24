@@ -18,7 +18,8 @@ function drawLessonColumn({ lesson, on }) {
         dragsWindow(startBox({ left: 0, top: 0, width: "100%", height: HEAD_HEIGHT, color: "transparent", css: { borderBottom: "1px solid " + colors.line } }));
             HGroup({ left: WINDOW_LEAF.width, top: 0, width: "calc(100% - " + WINDOW_LEAF.width + "px)", height: "100%", align: "left center", gap: 2, padding: [8, 0] });
                 iconButton("back", "Projects", on.back);
-                columnTitle(textOf(lesson.name), { width: "100%", shrink: 1, ellipsis: 1 });
+                column.lblName = columnTitle(textOf(lesson.name), { width: "100%", shrink: 1, ellipsis: 1 });
+                tellsWholeText(column.lblName, textOf(lesson.name));
                 iconButton("book", "Handbook (F1)", () => on.openBook(null));
             endGroup();
         endBox();

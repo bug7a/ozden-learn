@@ -128,6 +128,16 @@ function columnTitle(value, props = {}) {
     return word(value, { fontSize: 15, lineHeight: "20px", fontFamily: FONT.bold, ...props });
 }
 
+// A text that ends with "..." says the whole of it when the pointer is over it
+function tellsWholeText(label, value) {
+    let bubble = null;
+    label.clickable = 1;
+    label.onHoverChange((self, isOver) => {
+        bubble?.remove();
+        bubble = isOver && label.elem.scrollWidth > label.elem.clientWidth ? label.own(Tooltip.show(label, value, Tooltip.looks[styleName], "bottom")) : null;
+    });
+}
+
 // An object of the page that is pressed as a button is, also with the keyboard
 function makePressable(object, action, { role = "button" } = {}) {
     object.props({ clickable: 1, cursor: "pointer", role, tabIndex: 0 });

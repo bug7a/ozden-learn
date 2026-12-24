@@ -272,6 +272,21 @@ const WindowSteps = (function () {
             await untilPassed();
             expect(Progress.projectOf("hello").done === 1, "the first project is not kept");
         },
+        async "a name that is cut is told whole under the pointer"() {
+            const { lblName } = lesson().lessonColumn;
+            const whole = lblName.elem.innerText;
+            const saysIt = () => [...document.querySelectorAll('[role="status"]')].some(elem => elem.innerText === whole);
+            const point = type => lblName.elem.dispatchEvent(new MouseEvent(type));
+            point("mouseenter");
+            expect(!saysIt(), "a name that fits is told again");
+            point("mouseleave");
+            lblName.elem.style.width = "20px";
+            point("mouseenter");
+            expect(saysIt(), "the whole name is not told");
+            point("mouseleave");
+            expect(!saysIt(), "it stays when the pointer is gone");
+            lblName.elem.style.width = "100%";
+        },
         async "the keys open the next step, the code stays"() {
             key("Enter", { ctrlKey: true });
             await until(() => kept().step === 1, "the second step");
@@ -616,7 +631,7 @@ const WindowSteps = (function () {
                 const { steps } = OzdenLessons[name];
                 Progress.setProject(name, { step: steps.length, done: steps.length, hints: 0, code: steps.at(-1).solution(inLanguage) });
             }
-            openProject("colors");
+            openProject(PROJECTS.at(-1));
             messages.length = 0;
             await untilText("All the projects are finished");
             await until(() => messages.some(message => message.ozdenLearn === "ran"), "the page of the lesson");
