@@ -13,6 +13,7 @@ module.exports = {
         { step: "list", what: "all at one place", from: "130 + i * 36", to: "130", fails: [1] },
         { step: "list", what: "the text is forgotten", from: /text: fruits\[i\],?/, to: "", fails: [0, 2], now: "0" },
         { step: "list", what: "too far apart", from: "i * 36", to: "i * 60", fails: [0, 2], now: "5" },
+        { step: "list", what: "one too far", from: "i < fruits.length", to: "i <= fruits.length", fails: [0], now: "8" },
         { step: "list", what: "from 1", from: "let i = 0", to: "let i = 1", fails: [0, 2], now: "6" },
         { step: "hide", what: "the wrong way round", from: "= fruits[i].includes(", to: "= !fruits[i].includes(", fails: [0, 1, 2] },
         { step: "hide", what: "only the whole name", from: "fruits[i].includes(txtSearch.text)", to: "fruits[i] === txtSearch.text", fails: [1, 2] },

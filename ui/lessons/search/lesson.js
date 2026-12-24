@@ -38,6 +38,8 @@ OzdenLessons.search = (function () {
     };
     const names = look => first(look).map(({ text }) => text);
     const differentNames = look => new Set(names(look).filter(Boolean)).size;
+    // A loop that goes one too far
+    const isTooFar = look => names(look).includes("undefined");
     const namesAfter = (look, text) => typed(look, text).rows.map(row => row.text);
     const say = found => found.join(", ") || { en: "none", tr: "hiçbiri" };
     const isOnly = (look, text, wanted) => ({ isDone: namesAfter(look, text).join() === wanted.join(), now: say(namesAfter(look, text)) });
@@ -98,7 +100,7 @@ OzdenLessons.search = (function () {
                 ],
                 task: { en: "Make a label for every fruit, one under the other, and keep it in `labels`.", tr: "Her meyve için alt alta birer etiket yap ve onu `labels` içinde sakla." },
                 checks: [
-                    { text: { en: "There are seven names", tr: "Yedi ad var" }, test: look => ({ isDone: differentNames(look) >= COUNT, now: String(differentNames(look)) }) },
+                    { text: { en: "There are seven names", tr: "Yedi ad var" }, test: look => ({ isDone: differentNames(look) >= COUNT && !isTooFar(look), now: String(differentNames(look)) }) },
                     {
                         text: { en: "None covers another", tr: "Hiçbiri öbürünün üstünde değil" },
                         test: look => names(look).length > 1 && rows(look).every((label, index, all) => !index || label.top >= bottomOf(all[index - 1])),

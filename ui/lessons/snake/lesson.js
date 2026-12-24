@@ -113,25 +113,37 @@ OzdenLessons.snake = (function () {
         return best;
     }
 
-    // Drives the head to the apple. The answer: where the head is then
+    // Drives the head to the apple. The answer: where the head is then, and whether the snake grew on the way
     // WHY at least one step: the apple can jump to the place where the head is
     function eat(look, start) {
         const { apple } = parts(look);
+        const count = () => parts(look).snake.length;
         let head = goTowards(look, start, apple);
-        for (let i = 0; i < MOST_STEPS && placeOf(head) !== placeOf(apple); i++) head = goTowards(look, head, apple);
-        return head;
+        const first = count();
+        let isEarly = false;
+        for (let i = 0; i < MOST_STEPS && placeOf(head) !== placeOf(apple); i++) {
+            isEarly ||= count() !== first;
+            head = goTowards(look, head, apple);
+        }
+        return { head, isEarly };
     }
 
     const meal = look => look.once("meal", () => {
         const view = () => ({ count: parts(look).snake.length, apple: parts(look).apple });
         const views = [view()];
         let head = headNow(look);
+        let isEarly = false;
         for (let i = 0; i < APPLES; i++) {
-            head = eat(look, head);
+            const eaten = eat(look, head);
+            head = eaten.head;
+            isEarly ||= eaten.isEarly;
             views.push(view());
         }
-        return { views, head };
+        return { views, head, isEarly };
     });
+    // So many parts after so many apples, and none before the head was at one
+    const EARLY = { en: "it grows before it is there", tr: "elmaya varmadan uzuyor" };
+    const partsAfter = (look, apples) => ({ isDone: !meal(look).isEarly && meal(look).views[apples].count === 3 + apples, now: String(meal(look).views[apples].count) });
 
     const endText = look => look.labels().map(({ text }) => text).join(" ").trim();
     // What the page shows after the head has met the wall or the body, and after one more key
@@ -144,11 +156,39 @@ OzdenLessons.snake = (function () {
         }
         return { text, isStill: places === placesOf(look).join(" | "), isInside: parts(look).snake.every(isOnPage) };
     }
+    // The four walls: the key that leads there, the place of the head at it, and how it is said that the snake goes out
+    const WALLS = [
+        { name: "ArrowRight", isAt: ({ left }) => left === PAGE.width - SIZE, out: { en: "it goes out at the right", tr: "sağdan çıkıyor" } },
+        { name: "ArrowDown", isAt: ({ top }) => top === PAGE.height - SIZE, out: { en: "it goes out at the bottom", tr: "aşağıdan çıkıyor" } },
+        { name: "ArrowLeft", isAt: ({ left }) => left === 0, out: { en: "it goes out at the left", tr: "soldan çıkıyor" } },
+        { name: "ArrowUp", isAt: ({ top }) => top === 0, out: { en: "it goes out at the top", tr: "yukarıdan çıkıyor" } },
+    ];
+    // Drives the head on until it stands, outside of the page or at a wall
+    function meetWall(look, { name, isAt }) {
+        const before = placesOf(look);
+        look.key(name);
+        look.wait(PAGE.width / SIZE * LONGEST_TURN);
+        const { snake } = parts(look);
+        // WHY the last place in the way of the key: the head may be any part of the list
+        const isHead = part => snake.every(other => WAYS[name][0] * (part.left - other.left) >= 0 && WAYS[name][1] * (part.top - other.top) >= 0);
+        return { hasMoved: before.join() !== placesOf(look).join(), isInside: snake.every(isOnPage), head: snake.find(isHead), isAtWall: snake.filter(isHead).some(isAt) };
+    }
     const wall = look => look.once("wall", () => {
         const first = endText(look);
-        look.key("ArrowRight");
-        look.wait(PAGE.width / SIZE * LONGEST_TURN);
-        return { first, ...ending(look) };
+        const met = [{ ...WALLS[0], ...meetWall(look, WALLS[0]) }];
+        const end = ending(look);
+        // WHY the loop again: only one wall can be met in a game, and the others may have been forgotten. A game that has
+        // another way to stop does not go on: then the first wall says it all
+        for (const other of WALLS.slice(1)) {
+            if (!end.isInside || !end.isStill || !met.at(-1).isInside) break;
+            look.labels().forEach(label => label.put(""));
+            setLoopTimer(200);
+            const found = meetWall(look, other);
+            if (!found.hasMoved) break;
+            met.push({ ...other, ...found });
+        }
+        const early = met.find(({ isInside, isAtWall }) => isInside && !isAtWall);
+        return { first, ...end, early: early?.head || null, out: met.find(({ isInside }) => !isInside)?.out || null };
     });
     // The keys that lead the head around a square of four places, back to where it is now. WHY room behind it too: a snake
     // that does not feel its body goes on there, and the wall must not end the game
@@ -336,8 +376,8 @@ OzdenLessons.snake = (function () {
                 ],
                 task: { en: "When the head is at the apple, let the snake grow and put the apple at another place.", tr: "Baş elmaya gelince yılan uzasın, elma başka bir yere geçsin." },
                 checks: [
-                    { text: { en: "One apple: the snake has 4 parts", tr: "Bir elma: yılan 4 parça" }, test: look => ({ isDone: meal(look).views[1].count === 4, now: String(meal(look).views[1].count) }) },
-                    { text: { en: "Three apples: 6 parts", tr: "Üç elma: 6 parça" }, test: look => ({ isDone: meal(look).views[APPLES].count === 3 + APPLES, now: String(meal(look).views[APPLES].count) }) },
+                    { text: { en: "One apple: the snake has 4 parts", tr: "Bir elma: yılan 4 parça" }, test: look => ({ ...partsAfter(look, 1), ...meal(look).isEarly && { now: EARLY } }) },
+                    { text: { en: "Three apples: 6 parts", tr: "Üç elma: 6 parça" }, test: look => partsAfter(look, APPLES) },
                     {
                         text: { en: "The apple jumps, and stays on the page", tr: "Elma yer değiştiriyor ve sayfada kalıyor" },
                         test: look => {
@@ -365,8 +405,14 @@ OzdenLessons.snake = (function () {
                 ],
                 task: { en: "Let `endGame` stop the loop and write \"Game over\". Call it when the next place is outside.", tr: "`endGame` döngüyü durdursun ve \"Oyun bitti\" yazsın. Sıradaki yer dışarıdaysa onu çağır." },
                 checks: [
-                    { text: { en: "At the wall something is written", tr: "Duvara gelince bir şey yazıyor" }, test: look => ({ isDone: wall(look).first === "" && wall(look).text !== "", now: wall(look).text }) },
-                    { text: { en: "The snake stays on the page", tr: "Yılan sayfada kalıyor" }, test: look => wall(look).isInside },
+                    {
+                        text: { en: "At the wall something is written", tr: "Duvara gelince bir şey yazıyor" },
+                        test: look => {
+                            const { first, text, early } = wall(look);
+                            return { isDone: first === "" && text !== "" && !early, now: early ? { en: "it ends at " + placeOf(early), tr: "oyun " + placeOf(early) + " yerinde bitiyor" } : text };
+                        },
+                    },
+                    { text: { en: "The snake stays on the page", tr: "Yılan sayfada kalıyor" }, test: look => ({ isDone: wall(look).isInside && !wall(look).out, now: wall(look).out }) },
                     { text: { en: "No key moves it any more", tr: "Artık hiçbir tuş onu yürütmüyor" }, test: look => wall(look).text !== "" && wall(look).isStill },
                 ],
                 hints: [
@@ -388,7 +434,7 @@ OzdenLessons.snake = (function () {
                 ],
                 task: { en: "End the game when the next place of the head is on the body.", tr: "Başın sıradaki yeri gövdenin üstündeyse oyunu bitir." },
                 checks: [
-                    { text: { en: "The snake eats and grows as before", tr: "Yılan eskisi gibi yiyor ve uzuyor" }, test: look => ({ isDone: meal(look).views[APPLES].count === 3 + APPLES, now: String(meal(look).views[APPLES].count) }) },
+                    { text: { en: "The snake eats and grows as before", tr: "Yılan eskisi gibi yiyor ve uzuyor" }, test: look => partsAfter(look, APPLES) },
                     { text: { en: "When it bites itself the game is over", tr: "Kendini ısırınca oyun bitiyor" }, test: look => ({ isDone: bite(look).before === "" && bite(look).text !== "", now: bite(look).text }) },
                     { text: { en: "Then it stands still", tr: "Sonra yerinde duruyor" }, test: look => bite(look).text !== "" && bite(look).isStill },
                 ],
