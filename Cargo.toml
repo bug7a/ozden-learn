@@ -1,0 +1,19 @@
+# Bismillah
+# Cargo.toml · Ozden Learn v0.1
+# Started Date: December 2026
+# Webpage: https://bug7a.github.io/
+# Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+# Licensed under the Apache License, Version 2.0
+# SPDX-License-Identifier: Apache-2.0
+
+[workspace]
+members = ["src-tauri"]
+resolver = "2"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+lto = true
+strip = true
+opt-level = "s"

@@ -1,0 +1,68 @@
+#!/bin/bash
+# Bismillah
+# winpc-check.sh · Ozden Learn v0.1
+# Checks Ozden Learn on winpc (the Windows computer of the author, `ssh winpc`) in one command: it sends the build files
+# of this checkout (committed or not) to %USERPROFILE%\claude\ozden-learn, runs the Rust tests and Clippy, and lets the
+# window go through a whole project by itself in a real WebView2 window (checks/window-steps.js), through
+# _ai-tools/winpc-window.sh of the OzdenUI repository around this project. The window writes only into a folder of its own.
+#
+#   tools/winpc-check.sh              tests, Clippy, the window check
+#   tools/winpc-check.sh --no-window  without the window (nobody signed in at winpc, or no screen free)
+#   tools/winpc-check.sh --no-build   only the window again, with the program built there last
+# The picture of the window goes to _screenshots/. The exit code is 0 only when every step passed.
+#
+# Started Date: December 2026
+# Webpage: https://bug7a.github.io/
+#
+# Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+# Licensed under the Apache License, Version 2.0
+# SPDX-License-Identifier: Apache-2.0
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+WINDOW=1
+BUILD=1
+for option in "$@"; do
+    case "$option" in
+        --no-window) WINDOW=0 ;;
+        --no-build) BUILD=0 ;;
+        *) echo "unknown option: $option (see the top of $0)" >&2; exit 2 ;;
+    esac
+done
+REMOTE='claude\ozden-learn'
+OZDENUI="../.."
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+# The warnings of the SSH server of winpc about its key exchange, on every call
+quiet() { grep -v -e "post-quantum" -e "store now, decrypt later" -e "openssh.com/pq" -e "may need to be upgraded" || true; }
+# WHY LC_ALL=C: a letter in the code page of Windows is no UTF-8, and tr and grep of macOS stop at it
+remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 winpc "$1" 2>&1 | LC_ALL=C tr -d '\r' | LC_ALL=C quiet; }
+
+if [ "$BUILD" = 1 ]; then
+    echo "== build, tests and Clippy on winpc"
+    git ls-files -z --cached --others --exclude-standard -- Cargo.lock Cargo.toml LICENSE NOTICE src-tauri ui checks/window-steps.js |
+        COPYFILE_DISABLE=1 tar --null -T - -czf "$WORK/source.tgz"
+    remote "New-Item -ItemType Directory -Force -Path \"\$env:USERPROFILE\\$REMOTE\" | Out-Null"
+    scp -q "$WORK/source.tgz" tools/winpc-check.ps1 "winpc:$(echo "$REMOTE" | tr '\\' '/')/"
+    remote "powershell -ExecutionPolicy Bypass -File \"\$env:USERPROFILE\\$REMOTE\\winpc-check.ps1\"" | tee "$WORK/build.txt"
+    grep -q "window check build: ok" "$WORK/build.txt" || exit 1
+fi
+
+if [ "$WINDOW" = 1 ]; then
+    echo "== window check (an Ozden Learn window on a free screen of winpc for half a minute)"
+    HOME_THERE="$(remote 'Write-Output $env:USERPROFILE' | tail -1)"
+    mkdir -p _screenshots
+    status=0
+    (cd "$OZDENUI" && _ai-tools/winpc-window.sh --title "Ozden Learn" --out "$OLDPWD/_screenshots/$(date +%Y-%m-%d-%H%M%S)-winpc-window.png" \
+        --wait 6 --dir "$HOME_THERE\\$REMOTE\\src-tauri" --exe "$HOME_THERE\\$REMOTE\\target\\debug\\ozden-learn.exe" \
+        --no-hide --exit-wait 100) > "$WORK/window.txt" 2>&1 || status=$?
+    quiet < "$WORK/window.txt" | grep -E "^(screen |the window opens|moved|the keyboard)" || true
+    quiet < "$WORK/window.txt" | sed -n '/what the program printed/,$p'
+    if [ "$status" = 3 ]; then
+        echo "no screen of winpc is free: run again later, or --no-window"
+        exit 3
+    fi
+    grep -q "WINDOW CHECK: ALL PASS" "$WORK/window.txt" || { tail -20 "$WORK/window.txt"; exit 1; }
+fi
+echo "WINPC CHECK: ALL PASS"

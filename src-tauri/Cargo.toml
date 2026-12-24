@@ -1,0 +1,38 @@
+# Bismillah
+# Cargo.toml · Ozden Learn v0.1
+# Started Date: December 2026
+# Webpage: https://bug7a.github.io/
+# Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+# Licensed under the Apache License, Version 2.0
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "ozden-learn"
+version = "0.1.0-dev"
+authors = ["Bugra Ozden"]
+description = "Learn to write code by making small projects, built with OzdenUI"
+edition = "2021"
+rust-version = "1.90"
+license = "Apache-2.0"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+dirs = "6"
+serde_json = "1"
+tempfile = "3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSButton", "NSControl", "NSResponder", "NSView", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSUserDefaults"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry"] }
+
+[features]
+window-check = []

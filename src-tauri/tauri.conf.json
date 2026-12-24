@@ -1,0 +1,43 @@
+{
+  "productName": "Ozden Learn",
+  "identifier": "io.github.bug7a.ozden-learn",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Ozden Learn",
+        "width": 1140,
+        "height": 642,
+        "minWidth": 1000,
+        "minHeight": 560,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; frame-src page: http://page.localhost; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Education",
+    "publisher": "Bugra Ozden",
+    "copyright": "Copyright 2026 Bugra Ozden",
+    "license": "Apache-2.0",
+    "icon": [
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/32x32.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../NOTICE": "NOTICE.txt",
+      "../LICENSE": "LICENSE.txt"
+    }
+  }
+}

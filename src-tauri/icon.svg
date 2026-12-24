@@ -1,0 +1,15 @@
+<!-- Bismillah
+Ozden Learn v0.1 · Application icon
+Started Date: December 2026
+Webpage: https://bug7a.github.io/
+Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+Licensed under the Apache License, Version 2.0
+SPDX-License-Identifier: Apache-2.0 -->
+<!-- The one idea of the app: a number of the code is a measure on the page. The braces of a code in white, a
+measure that can be dragged between them in yellow, on the black square of the Ozden apps. The square is the macOS grid (824 of 1024);
+tools/make-icons.sh makes every size from it and cuts the room around the square off for Windows and Linux. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#121212"/>
+  <path fill="none" stroke="#f4f4f2" stroke-width="50" stroke-linejoin="round" stroke-linecap="round" d="M382 292q-86 0-86 86v52q0 82-76 82q76 0 76 82v52q0 86 86 86M642 292q86 0 86 86v52q0 82 76 82q-76 0-76 82v52q0 86-86 86"/>
+  <path fill="none" stroke="#ffda64" stroke-width="50" stroke-linejoin="round" stroke-linecap="round" d="M414 512H610M472 454L414 512L472 570M552 454L610 512L552 570"/>
+</svg>
