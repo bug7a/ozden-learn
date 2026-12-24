@@ -16,7 +16,8 @@ const CodeNumbers = (function () {
     const OPENS = "([{";
     const CLOSES = ")]}";
 
-    // [{ kind, name, line, endLine, numbers: [{ prop, value, line, column, length }] }]: name is its variable, or ""
+    // [{ kind, name, at, line, endLine, numbers: [{ prop, value, line, column, length }], values }]: name is its variable, or "".
+    // values: every measure the call says, also a calculated one: [{ prop, text, line, column, length }]
     function find(code) {
         const tokens = CodeTokens.of(code);
         const made = [];
@@ -24,11 +25,12 @@ const CodeNumbers = (function () {
             if (!MAKERS.includes(token.text) || CodeTokens.textBefore(tokens, index) === ".") return;
             const open = CodeTokens.nextIndex(tokens, index);
             if (tokens[open]?.text !== "(") return;
-            const { numbers, end } = readCall(tokens, open);
+            const { numbers, values, end } = readCall(tokens, open);
             made.push({
-                kind: token.text, name: nameOf(tokens, index), line: CodeTokens.positionOf(code, token.at).line,
+                kind: token.text, name: nameOf(tokens, index), at: token.at, line: CodeTokens.positionOf(code, token.at).line,
                 endLine: CodeTokens.positionOf(code, end).line,
                 numbers: numbers.map(({ prop, first, last }) => numberAt(code, prop, first.at, last.at + last.text.length)),
+                values: values.map(({ prop, first, last }) => valueAt(code, prop, first.at, last.at + last.text.length)).filter(({ text }) => !text.includes("\n")),
             });
         });
         return made;
@@ -38,6 +40,8 @@ const CodeNumbers = (function () {
         return { prop, value: Number(code.slice(start, end)), ...CodeTokens.positionOf(code, start), length: end - start };
     }
 
+    const valueAt = (code, prop, start, end) => ({ prop, text: code.slice(start, end), ...CodeTokens.positionOf(code, start), length: end - start });
+
     function nameOf(tokens, index) {
         const equals = CodeTokens.previousIndex(tokens, index);
         if (tokens[equals]?.text !== "=") return "";
@@ -45,22 +49,27 @@ const CodeNumbers = (function () {
         return CodeTokens.isName(name) ? name.text : "";
     }
 
-    // From the ( of the call to its ): the numbers that stand alone, by their place or by their name
+    // From the ( of the call to its ): the measures, by their place or by their name, and which of them are a number that
+    // stands alone
     function readCall(tokens, open) {
         const numbers = [];
+        const values = [];
         let depth = 0;
         let place = 0;
         for (let i = open; i < tokens.length; i++) {
             const { text } = tokens[i];
             if (OPENS.includes(text)) depth++;
             if (CLOSES.includes(text)) depth--;
-            if (depth === 0) return { numbers, end: tokens[i].at };
+            if (depth === 0) return { numbers, values, end: tokens[i].at };
             if (text === "," && depth === 1) place++;
             const prop = propAt(tokens, i, depth, place);
-            const number = prop && aloneNumber(tokens, i);
+            // (a bracket that closes comes after the last comma)
+            if (!prop || CodeTokens.isSpace(tokens[i]) || CLOSES.includes(text)) continue;
+            const number = aloneNumber(tokens, i);
             if (number) numbers.push({ prop, ...number });
+            values.push({ prop, ...valueFrom(tokens, i) });
         }
-        return { numbers, end: tokens[tokens.length - 1].at };
+        return { numbers, values, end: tokens[tokens.length - 1].at };
     }
 
     // What a value that starts at the token would be: "left", or "" when it is no measure
@@ -71,6 +80,20 @@ const CodeNumbers = (function () {
         if (depth !== 2 || sign !== ":") return "";
         const { text } = tokens[CodeTokens.previousIndex(tokens, before)];
         return BY_PLACE.includes(text) ? text : "";
+    }
+
+    // Up to the comma or the bracket after it
+    function valueFrom(tokens, index) {
+        let depth = 0;
+        let last = index;
+        for (let i = index; i < tokens.length; i++) {
+            const { text } = tokens[i];
+            if (depth === 0 && (text === "," || CLOSES.includes(text))) break;
+            if (OPENS.includes(text)) depth++;
+            if (CLOSES.includes(text)) depth--;
+            if (!CodeTokens.isSpace(tokens[i])) last = i;
+        }
+        return { first: tokens[index], last: tokens[last] };
     }
 
     // 175 or -20 with nothing calculated around it

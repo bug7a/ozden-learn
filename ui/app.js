@@ -9,10 +9,12 @@
 "use strict";
 
 // Which screen is open, and the settings.
-const app = { root: null, menu: null };
+// projects: the projects screen: which list is open ("lessons" or "own") and which of the own projects is chosen in it
+const app = { root: null, menu: null, projects: { list: "lessons", own: "" } };
 
 const start = async function () {
     await Progress.open();
+    await Pictures.open();
     systemIsDark.addEventListener("change", () => { if (Progress.get("theme") === "system") draw(); });
     draw();
     page.onResize(fitText);
@@ -30,26 +32,41 @@ function draw() {
     app.root = createIn(page, () => Box({ left: 0, top: 0, width: "100%", height: "100%", color: colors.ground }));
     createIn(app.root, () => {
         const key = Progress.get("openProject");
+        const isOpen = app.isLessonOpen !== false;
+        const own = Progress.ownIdIn(key);
         if (!Progress.get("hasStarted")) drawFirstScreen(app.root);
-        else if (Object.hasOwn(OzdenLessons, key) && app.isLessonOpen !== false) drawLessonScreen(app.root, key);
+        else if (isOpen && Object.hasOwn(OzdenLessons, key)) drawLessonScreen(app.root, key);
+        else if (isOpen && own) drawOwnScreen(app.root, own);
         else drawProjectsScreen(app.root);
     });
 }
 
+// key: of a lesson, or of an own project (Progress.ownKey)
 function openProject(key) {
     app.isLessonOpen = true;
     Progress.set({ openProject: key });
     draw();
 }
 
+// Back to the projects, to the list this one is in
 function closeLesson() {
+    const own = Progress.ownIdIn(Progress.get("openProject"));
+    showProjects(own ? { list: "own", own } : { list: "lessons" });
+}
+
+function openNewProject() {
+    showProjects({ list: "own", own: NEW_PROJECT });
+}
+
+function showProjects(values) {
     app.isLessonOpen = false;
+    Object.assign(app.projects, values);
     draw();
 }
 
 // "undo" or "redo", from the menu of macOS. The other text fields (find and replace) have the undo of the browser
 function runEditMenu(name) {
-    const editor = app.root.lesson?.codeColumn.editor || app.root.firstEditor;
+    const editor = (app.root.lesson || app.root.own)?.codeColumn.editor || app.root.firstEditor;
     const isInOtherField = document.activeElement?.tagName === "INPUT";
     if (editor && !isInOtherField) editor[name]();
     else document.execCommand(name);

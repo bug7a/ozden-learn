@@ -10,9 +10,9 @@
 
 // The handbook in the place of the lesson: a word on its own page, or the list of the words.
 // on: { close(), open(key), tryExample(key) }
-function drawBook({ key, on }) {
+function drawBook({ key, backText = "Back to the lesson", on }) {
     HGroup({ width: "100%", height: "auto", align: "left center", gap: 8, wrap: 1, clipContent: 0 });
-        button("Back to the lesson", on.close, { icon: "back", height: 28 });
+        button(backText, on.close, { icon: "back", height: 28 });
         if (key) button("All words", () => on.open(""), { height: 28 });
     endGroup();
     if (key) drawBookEntry(key, on);

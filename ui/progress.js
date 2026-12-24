@@ -8,7 +8,8 @@
 
 "use strict";
 
-// What the app keeps of the learner: the language, the theme, the size of the texts, and for each project the open step and the code.
+// What the app keeps of the learner: the language, the theme, the size of the texts, for each project of the app the open step and the
+// code, and the projects of the person's own.
 const Progress = (function () {
 
     const FORM = 1;             // the form of the kept text
@@ -47,10 +48,12 @@ const Progress = (function () {
         const theme = THEMES.includes(value?.theme) ? value.theme : "system";
         const textSize = TEXT_SIZES.includes(value?.textSize) ? value.textSize : "window";
         const projects = Object.fromEntries(Object.entries(value?.projects || {}).filter(([, project]) => isProject(project)));
-        return { form: FORM, language, theme, textSize, hasStarted: value?.hasStarted === true, openProject: String(value?.openProject || ""), projects };
+        const own = Object.fromEntries(Object.entries(value?.own || {}).filter(([, project]) => isOwn(project)));
+        return { form: FORM, language, theme, textSize, hasStarted: value?.hasStarted === true, openProject: String(value?.openProject || ""), projects, own };
     }
 
     const isProject = project => Number.isInteger(project?.step) && Number.isInteger(project?.done) && typeof project?.code === "string";
+    const isOwn = project => typeof project?.name === "string" && typeof project?.code === "string" && Number.isFinite(project?.changedAt);
     const systemLanguage = () => navigator.language.startsWith("tr") ? "tr" : "en";
 
     function saveSoon() {
@@ -94,8 +97,35 @@ const Progress = (function () {
         saveSoon();
     }
 
+    // *** THE OWN PROJECTS: { name, code, changedAt } under a key of their own. openProject names one as "own:<id>"
+    const OWN = "own:";
+    const ownKey = id => OWN + id;
+    const ownIdIn = key => key.startsWith(OWN) && Object.hasOwn(kept.own, key.slice(OWN.length)) ? key.slice(OWN.length) : "";
+    const ownOf = id => Object.hasOwn(kept.own, id) ? kept.own[id] : null;
+    // The one that was changed last stands first
+    const ownIds = () => Object.keys(kept.own).sort((one, other) => kept.own[other].changedAt - kept.own[one].changedAt);
+
+    function addOwn({ name, code }) {
+        let number = Date.now();
+        while (Object.hasOwn(kept.own, "p" + number.toString(36))) number++;
+        const id = "p" + number.toString(36);
+        kept.own[id] = { name, code, changedAt: Date.now() };
+        saveSoon();
+        return id;
+    }
+
+    function setOwn(id, values) {
+        kept.own[id] = { ...kept.own[id], ...values, changedAt: Date.now() };
+        saveSoon();
+    }
+
+    function removeOwn(id) {
+        delete kept.own[id];
+        saveSoon();
+    }
+
     return {
-        open, set, projectOf, setProject, saveNow,
+        open, set, projectOf, setProject, saveNow, ownKey, ownIdIn, ownOf, ownIds, addOwn, setOwn, removeOwn,
         get: name => kept[name],
         onState: listener => { tellState = listener; },
     };

@@ -15,8 +15,10 @@ const Runner = (function () {
 
     const FILES = { script: document.querySelector('script[src*="basic/basic"]').getAttribute("src"), style: document.querySelector('link[href*="basic/basic"]').getAttribute("href") };
 
-    // stage: the box the page is seen in. on: { shown(), stopped(message), checked(results), over(object) }
-    function create({ stage, lessonKey, on }) {
+    // stage: the box the page is seen in. source: what the page is made of (LearnerPage.open): { lessonKey } for a lesson,
+    // { folder, size, pictures(), tellsObjects } for an own project.
+    // on: { shown(), stopped(message), checked(results), over(object), objects(rows) }
+    function create({ stage, source, on = {} }) {
         let shown = null;
         let coming = null;
         let checking = null;
@@ -26,7 +28,8 @@ const Runner = (function () {
         const hiddenBox = createIn(page, () => Box({ left: 0, top: 0, width: 1, height: 1, opacity: 0, zIndex: -1, aria: { hidden: true } }));
 
         function openPage(mode, { code, stepIndex, folder, container }, onMessage) {
-            return LearnerPage.open({ mode, lessonKey, folder, stepIndex, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
+            const pictures = source.pictures?.() || null;
+            return LearnerPage.open({ ...source, mode, folder: folder || source.folder, pictures, stepIndex, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
         }
 
         // folder: "handbook" for an example, which is not checked
@@ -50,23 +53,24 @@ const Runner = (function () {
                 shown = coming;
                 coming = null;
                 Object.assign(shown.frame.style, { opacity: "1", pointerEvents: "auto" });
-                on.shown();
+                on.shown?.();
                 whenShown();
                 return;
             }
             if (!isStop(message)) return;
             coming.close();
             coming = null;
-            on.stopped(message);
+            on.stopped?.(message);
         }
 
         function onShown(message) {
-            if (message.ozdenLearn === "over") on.over(message.object);
+            if (message.ozdenLearn === "over") on.over?.(message.object);
+            if (message.ozdenLearn === "objects") on.objects?.(message.rows);
             if (message.ozdenLearn === "measured") {
                 answers.get(message.ticket)?.(message.object);
                 answers.delete(message.ticket);
             }
-            if (isStop(message)) on.stopped(message);
+            if (isStop(message)) on.stopped?.(message);
         }
 
         const isStop = message => ["error", "loop", "broken"].includes(message.ozdenLearn);
@@ -75,7 +79,7 @@ const Runner = (function () {
             checking?.close();
             const copy = openPage("check", { code, stepIndex, container: hiddenBox.elem }, message => {
                 if (copy !== checking) return;
-                if (isStop(message)) on.stopped(message);
+                if (isStop(message)) on.stopped?.(message);
                 else if (message.ozdenLearn === "checked" && message.results.length) on.checked(message.results);
                 else return;
                 checking.close();

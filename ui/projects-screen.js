@@ -8,33 +8,36 @@
 
 "use strict";
 
-// The projects: the list at the left, the chosen one at the right with its finished page running.
+// The projects: the ones of the app (the lessons) and the ones of the person's own (own-projects.js), each a list at the left; the chosen
+// one at the right with its page running.
 const PROJECT_LIST_WIDTH = 372;
 const PROJECT_EDGE = 34;
 const PROJECT_STEPS_WIDTH = 226;
+const PROJECT_LIST_STYLE = () => ({ box: { border: 0, padding: 10 }, row: { height: 48, padding: [8, 0] }, check: { visible: 0 },
+    selected: { borderColor: "transparent", color: colors.selected } });
 
 function drawProjectsScreen(root) {
-    const kept = Progress.get("openProject");
-    let chosen = Object.hasOwn(OzdenLessons, kept) ? kept : PROJECTS[0];
+    const { projects } = app;       // { list, own }: which list is open, and the own project that is chosen in it
+    let lesson = lessonToShow();
     let preview = null;
+    const form = { name: "", start: "" };
 
-    // BOX: The list
-    startBox({ left: 0, top: 0, width: PROJECT_LIST_WIDTH, height: "100%", color: colors.side, css: { borderRight: "1px solid " + colors.line, boxSizing: "border-box" } });
+    // BOX: The lists
+    const side = startBox({ left: 0, top: 0, width: PROJECT_LIST_WIDTH, height: "100%", color: colors.side, css: { borderRight: "1px solid " + colors.line, boxSizing: "border-box" } });
         dragsWindow(startBox({ left: 0, top: 0, width: "100%", height: HEAD_HEIGHT, color: "transparent" }));
-            columnTitle(tx("Projects"), { left: WINDOW_LEAF.width + 14, top: 12 });
+            // TABS: The two lists
+            Tabs({
+                styleName, left: WINDOW_LEAF.width + 4, top: 0, height: HEAD_HEIGHT, value: projects.list, scale: 1,
+                tabs: [{ key: "lessons", text: tx("Lessons") }, { key: "own", text: tx("My projects") }],
+                style: { bar: { dividerWidth: 0, gap: 0 }, tab: { fontSize: 15, padding: [10, 0], minHeight: HEAD_HEIGHT } },
+                onChange: self => {
+                    projects.list = self.value;
+                    refreshList();
+                    refresh();
+                },
+            });
         endBox();
-        ItemList({
-            styleName, left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + HEAD_HEIGHT + "px)", ariaLabel: tx("Projects"),
-            items: PROJECTS.map((key, index) => ({ key, index, text: textOf(OzdenLessons[key].name) })),
-            selectedKeys: [chosen], createItemView: drawProjectRow,
-            style: { box: { border: 0, padding: 10 }, row: { height: 48, padding: [8, 0] }, check: { visible: 0 },
-                selected: { borderColor: "transparent", color: colors.selected } },
-            onChange: (self, [item]) => {
-                if (!item) return;
-                chosen = item.key;
-                refresh();
-            },
-        });
+        side.place = Box({ left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + HEAD_HEIGHT + "px)", color: "transparent" });
     endBox();
 
     const place = startBox({ left: PROJECT_LIST_WIDTH, top: 0, width: "calc(100% - " + PROJECT_LIST_WIDTH + "px)", height: "100%", color: colors.ground });
@@ -47,48 +50,103 @@ function drawProjectsScreen(root) {
     endBox();
     drawWindowButtons();
 
+    // The own project that is chosen, or the form of a new one when there is none
+    function chosenOwn() {
+        if (projects.own !== NEW_PROJECT && !Progress.ownOf(projects.own)) projects.own = Progress.ownIds()[0] || NEW_PROJECT;
+        return projects.own;
+    }
+
+    function refreshList() {
+        side.place.children.slice().forEach(child => child.remove());
+        createIn(side.place, () => {
+            if (projects.list === "own") drawOwnList({ chosen: chosenOwn(), on: { choose: chooseOwn } });
+            else drawLessonsList(lesson, key => {
+                lesson = key;
+                refresh();
+            });
+        });
+    }
+
+    // Another one of the list; one that is new or gone changes the list too
+    function chooseOwn(id) {
+        const isInList = id === NEW_PROJECT || id === projects.own || projects.ids.includes(id);
+        projects.own = id;
+        if (!isInList || !id) refreshList();
+        refresh();
+    }
+
     function refresh() {
         preview?.close();
         preview = null;
+        projects.ids = Progress.ownIds();
         content.children.slice().forEach(child => child.remove());
-        createIn(content, () => drawChosen(OzdenLessons[chosen]));
-    }
-
-    function drawChosen(lesson) {
-        const progress = Progress.projectOf(lesson.key);
-        const { width, height } = lesson.page;
-        const room = place.width - 2 * PROJECT_EDGE - PROJECT_STEPS_WIDTH - 32;
-        const scale = basic.clamp(room / width, .4, 1);
-        ScrollArea({ styleName, gap: 0, padding: [PROJECT_EDGE, 14] });
-            word(textOf(lesson.name), { fontSize: 26, lineHeight: "34px", fontFamily: FONT.bold });
-            sentence(textOf(lesson.about), { css: { marginBottom: "22px" } });
-            HGroup({ width: "100%", height: "auto", align: "left top", gap: 32, clipContent: 0 });
-                // BOX: The finished page. It runs: its button can be pressed
-                startBox({ width: width * scale, height: height * scale, position: "relative", shrink: 0, color: "whitesmoke", round: 4, clipContent: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
-                    const stage = Box({ left: 0, top: 0, width, height, color: "transparent", css: { transformOrigin: "0 0", transform: "scale(" + scale + ")" } });
-                endBox();
-                drawProjectSteps(lesson, progress);
-            endGroup();
-            HGroup({ width: "100%", height: 36, align: "left center", gap: 10, clipContent: 0, css: { marginTop: "26px" } });
-                drawProjectButtons(lesson, progress);
-            endGroup();
-        endGroup();
-        const code = lesson.steps[lesson.steps.length - 1].solution(inLanguage);
-        preview = Runner.create({ stage, lessonKey: lesson.key, on: { shown() {}, stopped() {}, checked() {}, over() {} } });
-        preview.run({ code, stepIndex: lesson.steps.length, isChecked: false });
+        const room = { width: place.width - 2 * PROJECT_EDGE, height: page.height - HEAD_HEIGHT };
+        createIn(content, () => {
+            if (projects.list !== "own") preview = drawChosenLesson(OzdenLessons[lesson], room);
+            else if (chosenOwn() === NEW_PROJECT) drawNewProject(form, room);
+            else preview = drawOwnProject({ id: projects.own, room, on: { choose: chooseOwn } });
+        });
     }
 
     root.whenRemoved = () => preview?.close();
     // The size of the page of the project follows the window
     let cancelWait = null;
-    let width = page.width;
+    let shown = page.width + " " + page.height;
     root.onPageResize(() => {
-        if (page.width === width) return;
-        width = page.width;
+        if (page.width + " " + page.height === shown) return;
+        shown = page.width + " " + page.height;
         cancelWait?.();
         cancelWait = root.after(150, refresh);
     });
+    refreshList();
     refresh();
+}
+
+// The lesson that was open last, else the first one that is not finished
+function lessonToShow() {
+    const kept = Progress.get("openProject");
+    return Object.hasOwn(OzdenLessons, kept) ? kept : PROJECTS.find(key => !isLessonDone(key)) || PROJECTS[0];
+}
+
+function drawLessonsList(chosen, choose) {
+    ItemList({
+        styleName, left: 0, top: 0, width: "100%", height: "100%", ariaLabel: tx("Lessons"),
+        items: PROJECTS.map((key, index) => ({ key, index, text: textOf(OzdenLessons[key].name) })),
+        selectedKeys: [chosen], createItemView: drawProjectRow, style: PROJECT_LIST_STYLE(),
+        onChange: (self, [item]) => { if (item) choose(item.key); },
+    });
+}
+
+// The answer: what ends its page
+function drawChosenLesson(lesson, room) {
+    const progress = Progress.projectOf(lesson.key);
+    const scale = basic.clamp((room.width - PROJECT_STEPS_WIDTH - 32) / lesson.page.width, .4, 1);
+    let preview = null;
+    ScrollArea({ styleName, gap: 0, padding: [PROJECT_EDGE, 14] });
+        word(textOf(lesson.name), { fontSize: 26, lineHeight: "34px", fontFamily: FONT.bold });
+        sentence(textOf(lesson.about), { css: { marginBottom: "22px" } });
+        HGroup({ width: "100%", height: "auto", align: "left top", gap: 32, clipContent: 0 });
+            preview = drawRunningPage({ size: lesson.page, scale, source: { lessonKey: lesson.key }, code: lesson.steps[lesson.steps.length - 1].solution(inLanguage) });
+            drawProjectSteps(lesson, progress);
+        endGroup();
+        HGroup({ width: "100%", height: 36, align: "left center", gap: 10, clipContent: 0, css: { marginTop: "26px" } });
+            drawProjectButtons(lesson, progress);
+        endGroup();
+    endGroup();
+    return preview;
+}
+
+// The page of a project as it runs: its buttons can be pressed. The answer: its runner
+function drawRunningPage({ size, scale, source, code }) {
+    const { width, height } = size;
+    // BOX: The page
+    const box = startBox({ width: width * scale, height: height * scale, position: "relative", shrink: 0, color: "whitesmoke", round: 4, clipContent: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
+        const stage = Box({ left: 0, top: 0, width, height, color: "transparent", css: { transformOrigin: "0 0", transform: "scale(" + scale + ")" } });
+    endBox();
+    const showStop = () => createIn(box, () => Label({ left: 0, top: height * scale / 2 - 12, width: "100%", height: "auto", plainText: tx("The code stops here. Open it to mend it."), textAlign: "center", fontSize: 14, textColor: Black(.6) }));
+    const runner = Runner.create({ stage, source, on: { stopped: showStop } });
+    runner.run({ code, stepIndex: -1, isChecked: false });
+    return runner;
 }
 
 function drawProjectRow(item) {

@@ -15,7 +15,7 @@
 const OzdenLearn = (function () {
 
     const LONGEST_RUN = 1000;       // ms: code that goes on longer in one go is stopped
-    const LONGEST_PICTURE = 2000;   // ms: a picture that has not come until then is taken as missing
+    const LONGEST_FILE = 2000;      // ms: a picture that has not come until then is taken as missing
     const CODE_NAME = "code.js";    // the name of the learner's code in the errors of Chrome
     let codeAddress = "";           // its name in the ones of WebKit
     let runBegan = 0;
@@ -23,6 +23,10 @@ const OzdenLearn = (function () {
     let clock = null;               // the time of the hidden copy
     const realTimeout = window.setTimeout.bind(window);
     const madeAt = new Map();       // object -> the line of the code that made it
+    const kindOf = new Map();       // object -> the word it was made with: "Box"
+    const OBJECTS_REST = 300;       // ms between two looks at the objects of the page
+    const OBJECTS_PART = 20;        // a look takes at most one part of this many of the time: a page with thousands of objects
+    const MOST_PLACES = 60;         // of one line: the page does not show more of them
 
     function send(type, more = {}) {
         // WHY "*": the frame has no origin of its own, and nothing secret is in these messages
@@ -30,19 +34,19 @@ const OzdenLearn = (function () {
     }
 
     // *** THE CODE
-    function startPage({ mode, lessonKey, stepIndex, code }) {
+    function startPage({ mode, lessonKey, stepIndex, code, tellsObjects }) {
         window.addEventListener("error", reportError);
         rememberLines();
         if (mode === "check") clock = takeClock();
         runCode(code);
         if (mode === "show") {
-            showPage();
+            showPage(tellsObjects);
             return;
         }
         // After the listener of basic.js, which calls start()
         window.addEventListener("load", async () => {
             try {
-                await picturesSettled();
+                await filesSettled();
                 const checks = OzdenLessons[lessonKey].steps[stepIndex]?.checks || [];
                 send("checked", { results: hasStopped ? [] : checks.map(runCheck) });
             } catch (error) {
@@ -181,10 +185,12 @@ const OzdenLearn = (function () {
     }
 
     // *** THE PAGE THE LEARNER SEES
-    function showPage() {
+    function showPage(tellsObjects) {
         window.addEventListener("load", async () => {
-            await picturesSettled();
-            if (!hasStopped) send("ran");
+            await filesSettled();
+            if (hasStopped) return;
+            send("ran");
+            if (tellsObjects) tellObjects("");
         });
         window.addEventListener("message", answerWindow);
         let last = null;
@@ -215,7 +221,10 @@ const OzdenLearn = (function () {
             window[name] = function (...params) {
                 const line = lineInStack(new Error().stack);
                 const object = make.apply(this, params);
-                if (line && object) madeAt.set(object, line);
+                if (line && object) {
+                    madeAt.set(object, line);
+                    kindOf.set(object, name);
+                }
                 return object;
             };
         }
@@ -226,9 +235,46 @@ const OzdenLearn = (function () {
     // left, top: from the corner of the page; startLeft, startTop: the corner its own left and top are counted from
     function measuresOf(object) {
         const placed = objectsIn(page.mainBox).find(item => item.object === object);
-        if (!placed) return null;
-        const { left, top } = placed;
+        return placed ? measuresAt(placed) : null;
+    }
+
+    function measuresAt({ object, left, top }) {
         return { line: madeAt.get(object), left, top, width: object.width, height: object.height, startLeft: left - object.left, startTop: top - object.top };
+    }
+
+    // What is on the page, for the list beside it: said again when something of it changes
+    function tellObjects(lastTold) {
+        const began = performance.now();
+        const rows = objectRows();
+        const told = JSON.stringify(rows);
+        if (told !== lastTold) send("objects", { rows });
+        realTimeout(() => tellObjects(told), Math.max(OBJECTS_REST, (performance.now() - began) * OBJECTS_PART));
+    }
+
+    // A row for each line of the code, as a loop makes many with one: { line, kind, count, places, least, most, isMissing }
+    function objectRows() {
+        const rows = new Map();
+        for (const placed of objectsIn(page.mainBox).filter(({ object }) => madeAt.has(object))) {
+            const line = madeAt.get(placed.object);
+            const kind = kindOf.get(placed.object);
+            const key = line + " " + kind;
+            if (!rows.has(key)) rows.set(key, { line, kind, count: 0, places: [], least: null, most: null, isMissing: false });
+            addToRow(rows.get(key), placed);
+        }
+        return [...rows.values()];
+    }
+
+    function addToRow(row, placed) {
+        const { object } = placed;
+        row.count++;
+        if (row.places.length < MOST_PLACES) row.places.push(measuresAt(placed));
+        for (const prop of ["left", "top", "width", "height"]) {
+            row.least = { ...row.least, [prop]: Math.min(row.least?.[prop] ?? Infinity, object[prop]) };
+            row.most = { ...row.most, [prop]: Math.max(row.most?.[prop] ?? -Infinity, object[prop]) };
+        }
+        if (object._type !== "image") return;
+        const picture = pictureOf(object);
+        if (picture.getAttribute("src") && picture.complete && !picture.naturalWidth) row.isMissing = true;
     }
 
     // The one on top
@@ -299,10 +345,11 @@ const OzdenLearn = (function () {
         });
     }
 
-    async function picturesSettled() {
+    // The pictures and the letters of the page. WHY the letters too: the size of a text is another one before they come
+    async function filesSettled() {
         const waiting = objectsOf("image").map(({ object }) => pictureOf(object)).filter(picture => !picture.complete);
         const settled = waiting.map(picture => new Promise(done => ["load", "error"].forEach(name => picture.addEventListener(name, done, { once: true }))));
-        await Promise.race([Promise.all(settled), new Promise(done => setTimeout(done, LONGEST_PICTURE))]);
+        await Promise.race([Promise.all([document.fonts.ready, ...settled]), new Promise(done => realTimeout(done, LONGEST_FILE))]);
     }
 
     // What a play on the page showed: it is played once for all the checks of the step

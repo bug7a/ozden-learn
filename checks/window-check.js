@@ -11,6 +11,7 @@
 //     node checks/window-check.js                      ends with WINDOW CHECK: ALL PASS, or exit code 1
 //     node checks/window-check.js --pictures <folder>  saves a picture of the screens it goes through
 //     --size 1000x560                                  another size of the window (1140x642)
+//     --group lessons (or own)                         only these steps (checks/window-steps.js)
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
@@ -61,7 +62,7 @@ async function main() {
         });
         await page.goto("http://127.0.0.1:" + server.address().port + PAGE, { waitUntil: "load" });
         await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname, "window-steps.js"), "utf8") + ";window.WindowSteps = WindowSteps;" });
-        await page.evaluate(() => WindowSteps.run({ report: reportStep, picture: takePicture }));
+        await page.evaluate(group => WindowSteps.run({ report: reportStep, picture: takePicture, group }), optionOf("--group"));
         if (faults.length && folder) await page.screenshot({ path: path.join(folder, "fault.png"), captureBeyondViewport: false });
         faults.forEach(fault => console.log("FAIL  " + fault));
         console.log("WINDOW CHECK: " + (faults.length ? faults.length + " FAILED" : "ALL PASS") + " (" + count + " steps, " + Math.round((Date.now() - began) / 1000) + " s)");

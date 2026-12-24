@@ -70,17 +70,6 @@ function drawStep({ index, title, isDone, isOpen, isReached, isLast, on }, drawT
     endGroup();
 }
 
-function makePressable(object, action) {
-    object.props({ clickable: 1, cursor: "pointer", role: "button", tabIndex: 0 });
-    object.setFocusRing(colors.focus);
-    object.on("click", action);
-    object.on("keydown", (self, event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        action();
-    });
-}
-
 function drawStepMark({ index, isDone, isOpen, isLast }) {
     const edge = isOpen ? colors.text : colors.line;
     const ink = isOpen ? colors.text : colors.soft;

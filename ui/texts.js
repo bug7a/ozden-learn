@@ -11,7 +11,25 @@
 // The texts of the window. The English text is the key; the ones of the lessons are in their own files as { en, tr }.
 const TURKISH = {
     "Window": "Pencere", "Close window": "Pencereyi kapat", "Minimize window": "Pencereyi küçült", "Maximize window": "Pencereyi büyüt", "Restore window": "Eski boyuna dön",
-    "Projects": "Projeler", "Settings": "Ayarlar", "Handbook": "Handbook", "Handbook (F1)": "Handbook (F1)", "Close": "Kapat",
+    "Projects": "Projeler", "Lessons": "Dersler", "My projects": "Kendi projelerim", "New project": "Yeni proje", "My project": "Projem", "My page": "Sayfam",
+    "Your own projects will stand here.": "Kendi projelerin burada duracak.", "{count} lines": "{count} satır", "Today": "Bugün", "Yesterday": "Dün",
+    "Open": "Aç", "Make a copy": "Kopyasını çıkar", "Copy of {project}": "{project} kopyası", "Delete": "Sil", "The project is deleted. Click again.": "Proje silinir. Bir daha tıkla.",
+    "The code stops here. Open it to mend it.": "Bu kod çalışmıyor. Düzeltmek için projeyi aç.",
+    "Its name": "Adı", "Change the name": "Adını değiştir", "What does it start with?": "Neyle başlasın?", "Empty page": "Boş sayfa",
+    "A copy of a project you finished: the project itself does not change.": "Bitirdiğin bir projeyi seçersen kopyası gelir, kendisi değişmez.",
+    "Pieces": "Parçalar", "What comes next": "Sıradaki parça", "Back to the pieces": "Parçalara dön", "Your code has it already. One is enough.": "Kodunda zaten var. Bir tane yeter.",
+    "Write its name: it changes in both places": "Adını yaz: iki yerde birden değişir", "Write its name: it changes everywhere": "Adını yaz: her yerde birden değişir", "Enter: done": "Enter: tamam",
+    "Ready to use": "Hazır resimler", "Yours": "Senin resimlerin", "Add yours": "Resim ekle", "This file can not be opened as a picture": "Bu dosya resim olarak açılamıyor",
+    "The picture could not be added: {reason}": "Resim eklenemedi: {reason}", "The picture is deleted. Click again.": "Resim silinir. Bir daha tıkla.",
+    "The picture could not be deleted: {reason}": "Resim silinemedi: {reason}",
+    "The file is not there any more": "Dosya artık orada değil",
+    "A project shows this picture. Click again.": "Bir proje bu resmi gösteriyor. Silmek için bir daha tıkla.",
+    "On the page": "Sayfadaki nesneler", "page {width} × {height}": "sayfa {width} × {height}", "no picture": "resim yok",
+    "Nothing yet. Take a piece from the left, or write your own code.": "Henüz bir şey yok. Soldan bir parça al ya da kodunu kendin yaz.",
+    "Show in the folder": "Klasörde göster", "is saved: it opens in every browser": "kaydedildi, her tarayıcıda açılır",
+    "All the projects are finished": "Bütün projeler bitti", "My own project": "Kendi projeme başla",
+    "Now make one of your own. Start with an empty page, or with a copy of a project you finished.": "Şimdi kendi projeni yap. Boş bir sayfayla ya da bitirdiğin bir projenin kopyasıyla başla.",
+    "Settings": "Ayarlar", "Handbook": "Handbook", "Handbook (F1)": "Handbook (F1)", "Close": "Kapat",
     "As the system": "Sistem gibi", "Light": "Açık", "Dark": "Koyu",
     "Text as the window": "Yazı: pencereye göre", "Normal text": "Yazı: normal", "Large text": "Yazı: büyük", "Larger text": "Yazı: daha büyük",
     "Start": "Başla", "Start again": "Baştan başla", "Open the project": "Projeyi aç",
@@ -52,6 +70,12 @@ const isTurkish = () => Progress.get("language") === "tr";
 function tx(english, values = {}) {
     const text = isTurkish() ? TURKISH[english] ?? english : english;
     return text.replace(/\{(\w+)\}/g, (whole, name) => name in values ? String(values[name]) : whole);
+}
+
+// A name of a file for a name in any language: "Gece ve gündüz" -> "gece-ve-gunduz", "" when nothing of it is left
+function plainName(text) {
+    const letters = text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i");
+    return letters.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 }
 
 // A text of a lesson: { en, tr }

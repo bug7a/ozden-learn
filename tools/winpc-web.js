@@ -17,8 +17,8 @@
 //                                                    is the window; --kept '{...}': what the app has kept (progress.js)
 //     node tools/winpc-web.js draft <name> [arguments]   pictures of a draft of the window, _designs/<name>.htm of OzdenUI:
 //                                                    draft ozden-learn "?state=typing&look=minimal" (more than one address) --cut
-//     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (first, lesson,
-//                                                    lesson-dark, projects): a click leaves no ring, the Tab key shows where it is
+//     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (SCREENS
+//                                                    below): a click leaves no ring, the Tab key shows where it is
 //     node tools/winpc-web.js kit [arguments]        test/run-tests.js of OzdenUI there (Ex: kit behavior --only code-editor)
 // The exit code is 0 only when every part passed.
 
@@ -37,11 +37,18 @@ const REMOTE = "claude/ozden-learn-web";
 const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "context", "index.htm", "_api-summary.js", "__handbook", "_starter"];
 // The screens of the window for "rings", opened with these lines
 const OPEN_LESSON = "Progress.set({ theme: 'minimal', hasStarted: true, openProject: 'dice' }); Progress.setProject('dice', { step: 1, done: 1, hints: 0, code: OzdenLessons.dice.steps[1].solution(inLanguage) }); app.isLessonOpen = true; draw();";
+const OPEN_OWN = "Progress.set({ theme: 'minimal', hasStarted: true }); const id = Progress.addOwn({ name: 'Dice', code: OzdenLessons.dice.steps.at(-1).solution(inLanguage) }); openProject(Progress.ownKey(id));";
+const OPEN_PIECE = " [...app.root.own.piecesColumn.place.elem.querySelectorAll('[role=button]')].find(elem => elem.innerText.trim().startsWith('Picture')).click();";
 const SCREENS = {
     first: "Progress.set({ theme: 'minimal' }); draw();",
     lesson: OPEN_LESSON,
     "lesson-dark": OPEN_LESSON.replace("'minimal'", "'minimalDark'"),
     projects: OPEN_LESSON + " closeLesson();",
+    own: OPEN_OWN,
+    "own-dark": OPEN_OWN.replace("'minimal'", "'minimalDark'"),
+    "own-piece": OPEN_OWN + OPEN_PIECE,
+    "own-list": OPEN_OWN + " closeLesson();",
+    "own-new": OPEN_OWN + " openNewProject();",
 };
 // Two stops of the Tab key with no ring that are right: the code (its caret shows) and a text that scrolls (Chrome stops at it)
 const KNOWN_STOPS = "only the caret|the browser stops at it";
@@ -82,8 +89,7 @@ function partsOf([kind, ...rest]) {
     if (kind) throw new Error("unknown part: " + kind + " (see the top of tools/winpc-web.js)");
     return [
         ...["1/3", "2/3", "3/3"].map(part => ({ name: "lesson " + part, args: [PLACE + "checks/lesson-check.js", "--part", part] })),
-        { name: "window", args: [PLACE + "checks/window-check.js"] },
-        { name: "window-small", args: [PLACE + "checks/window-check.js", "--size", "1000x560"] },
+        ...["lessons", "own"].flatMap(group => ["1140x642", "1000x560"].map(size => ({ name: "window " + group + " " + size, args: [PLACE + "checks/window-check.js", "--group", group, "--size", size] }))),
     ];
 }
 

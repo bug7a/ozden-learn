@@ -18,6 +18,7 @@ const WRITE_HERE = /: (?:write it here|buraya yaz)$/;       // the end of the co
 const CODE_TEXT = { size: 12, line: 19, number: 11 };
 const BIG_STEP = 10;            // a number dragged with Shift goes in these steps
 const DRAG_STARTS_AT = 3;       // px: until then a press on a number is a click
+const NAMING_NOTE = { column: 27, width: 172, gutter: 62 };     // gutter: the line numbers and an edge
 
 function codeStyle() {
     return {
@@ -26,7 +27,7 @@ function codeStyle() {
     };
 }
 
-// on: { change(code), overNumber(call, number or null), dragNumber(call, number, value), endDrag(), help(word), solution(isTaken) }
+// on: { change(code), overNumber(call, number or null), dragNumber(call, number, value), endDrag(), solution(isTaken) }
 function drawCodeColumn({ code, on }) {
     const column = startBox({ left: 0, top: 0, height: "100%", color: colors.ground });
         // BOX: The title bar
@@ -46,13 +47,14 @@ function drawCodeColumn({ code, on }) {
             ariaLabel: tx("Code"), completeWhileTyping: 0, style: codeStyle(), findTexts: findTexts(),
             onChange: () => {
                 forgetMarks();
+                if (!column.editor.isRenaming()) clearMarks("added", "naming");
                 on.change(editor.getValue());
             },
             onCursorChange: () => placeNote(),
         });
     endBox();
     const { editor } = column;
-    const marks = { call: [], number: [], stop: [] };
+    const marks = { call: [], number: [], stop: [], added: [], naming: [] };
     let numberAtMouse = null;   // { call, number, plate }
     let drag = null;            // { call, number, value, startX, hasMoved, tag }
     let note = null;            // { box, line }
@@ -102,7 +104,7 @@ function drawCodeColumn({ code, on }) {
         if (!call) return null;
         const first = editor.getPlaceOf(call.line);
         over("call", () => Box({ left: -6, top: first.top, width: 3, height: (call.endLine - call.line + 1) * first.height, color: colors.focus }));
-        call.numbers.forEach(number => drawPlate("call", number));
+        call.values.forEach(value => drawPlate("call", value, value.text));
         return call;
     };
     column.hideCall = () => clearMarks("call");
@@ -256,6 +258,36 @@ function drawCodeColumn({ code, on }) {
         note.box.top = isCovered && above >= 0 ? above : place.top + place.height + 4;
     }
 
+    // *** A NEW PIECE
+    // code: with the piece in it, lines: the numbers of its lines. name: the word the person writes now, or ""
+    column.addPiece = ({ code: newCode, lines, name }) => {
+        column.change(newCode);
+        lines.forEach(line => over("added", () => markedLine(editor, line)));
+        const places = name ? CodeInsert.placesOf(newCode, name, lines) : [];
+        // WHY not its `let`: the name is written where the piece is made, its `let` may be far above
+        const main = places.findIndex(({ line }) => !/^let\b/.test(lineText(line)));
+        if (main >= 0) startNaming([...places.slice(main), ...places.slice(0, main)], name);
+        else column.placeCaret(lines.at(-1), lineText(lines.at(-1)).length + 1);
+    };
+
+    function startNaming(places, name) {
+        const isBegun = editor.startRename(places, name.length, () => clearMarks("added", "naming"));
+        if (isBegun) over("naming", () => drawNamingNote(places));
+    }
+
+    // GROUP: What the selected name is for, at the right of the code under its line
+    function drawNamingNote([{ line }, ...others]) {
+        const place = editor.getPlaceOf(line, NAMING_NOTE.column);
+        const text = others.length > 1 ? tx("Write its name: it changes everywhere") : tx("Write its name: it changes in both places");
+        const note = VGroup({ left: 0, top: place.top + place.height + 6, width: sized(NAMING_NOTE.width), height: "auto", align: "left top", gap: 1, padding: [11, 8], round: 4,
+            color: colors.ground, border: 1, borderColor: colors.line, boxShadow: "0 4px 12px rgba(0,0,0,.14)", role: "status" });
+            Label({ width: "100%", height: "auto", plainText: text, ...reading(12, 18), textColor: colors.text });
+            word(tx("Enter: done"), { ...reading(12, 18), textColor: colors.soft });
+        endGroup();
+        note.left = Math.max(0, Math.min(place.left, editor.width - sized(NAMING_NOTE.width) - NAMING_NOTE.gutter));
+        return note;
+    }
+
     // *** THE SOLUTION: the code as it would be, its new lines on a ground of their own, until it is taken or left
     column.showSolution = (merged, newLines) => {
         column.hideSolution();
@@ -264,11 +296,7 @@ function drawCodeColumn({ code, on }) {
             const cover = startBox({ left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + HEAD_HEIGHT + "px)", color: colors.ground, clickable: 1 });
                 cover.view = CodeEditor({ styleName, left: 0, top: 0, width: "100%", height: "calc(100% - 56px)", language: CODE_LANGUAGE, value: merged, readOnly: 1, style: { ...codeStyle(), activeLine: { color: "transparent" } }, ariaLabel: tx("The solution") });
                 cover.view.createOverCode(() => {
-                    for (const index of newLines) {
-                        const { top, height } = cover.view.getPlaceOf(index + 1);
-                        Box({ left: -6, top, width: 4000, height, color: Alpha(colors.focus, .16) });
-                        Box({ left: -6, top, width: 3, height, color: colors.focus });
-                    }
+                    newLines.forEach(index => markedLine(cover.view, index + 1));
                 });
                 HGroup({ left: 0, bottom: 0, width: "100%", height: 56, align: "left center", justify: "space-between", padding: [EDGE, 0], gap: 8, clipContent: 0, css: { borderTop: "1px solid " + colors.line } });
                     button("I will write it", () => on.solution(false));
@@ -315,6 +343,7 @@ function drawCodeColumn({ code, on }) {
     column.open = newCode => {
         column.hideSolution();
         forgetMarks();
+        clearMarks("added", "naming");
         editor.setValue(newCode, 1);
         column.goToPlace();
     };
@@ -328,7 +357,8 @@ function drawCodeColumn({ code, on }) {
     column.fitText = stop => {
         editor.setTextSize(sized(CODE_TEXT.size), sized(CODE_TEXT.line));
         leaveNumber();
-        clearMarks("call");
+        editor.endRename();
+        clearMarks("call", "added", "naming");
         if (stop) column.showStop(stop);
     };
     column.goToLine = line => editor.goToLine(line);
@@ -340,6 +370,12 @@ function drawCodeColumn({ code, on }) {
     };
     column.showSaved = state => { column.lblSaved.plainText = { saved: tx("Saved"), saving: "", failed: tx("Not saved") }[state]; };
     return column;
+}
+
+// A line that has come into the code, on a ground of its own. One box, as createOverCode gives
+function markedLine(editor, line) {
+    const { top, height } = editor.getPlaceOf(line);
+    return Box({ left: -6, top, width: 4000, height, color: Alpha(colors.focus, .16), css: { borderLeft: "3px solid " + colors.focus, boxSizing: "border-box" } });
 }
 
 function findTexts() {

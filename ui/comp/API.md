@@ -182,11 +182,122 @@ Params:
 - `onChange: function (self)`: self.value changed. (Not at create time, not with silent: 1)
 - `onCursorChange: function (self)`: self.cursorLine, self.cursorColumn (from 1)
 - `styleName: "light"`: "light", "dark", "minimal", "minimalDark" or a name added to CodeEditor.styles
-- `style: { box, text, gutter, activeLine, selection, placeholder, scrollBar, completionList, completionRow, completionActive, completionMatch, completionNote, findBar, findField, findButton, findCount, found, kinds }`: Light style package (default)
+- `style: { box, text, gutter, activeLine, selection, placeholder, scrollBar, completionList, completionRow, completionActive, completionMatch, completionNote, findBar, findField, findButton, findCount, found, renameMark, kinds }`: Light style package (default)
 
-Functions: `getPlaceOf(lineNumber, column = 1)`, `getPositionAt(clientX, clientY)`, `createOverCode(makeObjects)`, `setValue(value, silent = 0)`, `getValue()`, `insertText(text)`, `undo()`, `redo()`, `getSelectedText()`, `setLanguage(language)`, `setReadOnly(value)`, `setShowLineNumbers(value)`, `setWrapLines(value)`, `getTopLine()`, `scrollToLine(lineNumber)`, `setTabSize(size)`, `goToLine(lineNumber)`, `focusEditor()`, `setTheme(styleName)`, `setTextSize(fontSize, lineHeight = Math.round(fontSize * LINE_HEIGHT_OF_FONT)`, `setCompletionItems(items)`, `openCompletion()`, `closeCompletion()`, `isCompletionOpen()`, `openFind(withReplace = 0)`, `closeFind()`, `isFindOpen()`, `setFindText(text)`, `findNext()`, `findPrevious()`, `replaceFound(text = null)`, `replaceAllFound(text = null)`, `setSearchable(value)`
+Functions: `getPlaceOf(lineNumber, column = 1)`, `getPositionAt(clientX, clientY)`, `createOverCode(makeObjects)`, `setValue(value, silent = 0)`, `getValue()`, `insertText(text)`, `undo()`, `redo()`, `startRename(places, length, onEnd = null)`, `endRename()`, `isRenaming()`, `getSelectedText()`, `setLanguage(language)`, `setReadOnly(value)`, `setShowLineNumbers(value)`, `setWrapLines(value)`, `getTopLine()`, `scrollToLine(lineNumber)`, `setTabSize(size)`, `goToLine(lineNumber)`, `focusEditor()`, `setTheme(styleName)`, `setTextSize(fontSize, lineHeight = Math.round(fontSize * LINE_HEIGHT_OF_FONT)`, `setCompletionItems(items)`, `openCompletion()`, `closeCompletion()`, `isCompletionOpen()`, `openFind(withReplace = 0)`, `closeFind()`, `isFindOpen()`, `setFindText(text)`, `findNext()`, `findPrevious()`, `replaceFound(text = null)`, `replaceAllFound(text = null)`, `setSearchable(value)`
 
 Style packages: `light`, `dark`, `minimal`, `minimalDark`
 
 Of the component: `CodeEditor.colorHtml(text, language = "text", styleName = "light")`
+
+## Tabs
+
+`comp/tabs.js` v26.12
+
+Params:
+
+- `key: "0"`: Your name for this object: read it in a callback (self.key)
+- `width: "auto"`
+- `height: "auto"`
+- `tabs: []`: [{ key, text, iconFile, count, badge, disabled, closable, selectedColor, selectedTextColor, selectedIconFile }] or ["A", "B"]
+- `value: null`: Key of the active tab. null: the first enabled tab.
+- `variant: "underline"`: "underline", "pill" (Only at create time)
+- `vertical: 0`: 1: Tabs are stacked. (Only at create time)
+- `fullWidth: 0`: 1: Tabs share the bar width equally. (Only at create time)
+- `closable: 0`: 1: Every tab has a close (x) button. (A tab can also set its own "closable".)
+- `addButton: 0`: 1: "+" button at the end of the bar.
+- `showArrows: "auto"`: "auto": Arrow buttons when the tabs do not fit. 0: Never.
+- `panels: 0`: 1: A content Box for every tab. (Only at create time)
+- `panelHeight: "auto"`: Height of the panels area. Ex: 300 or "auto" (grows with the content)
+- `useScrollBar: 1`: panelHeight a number: basic/scroll-bar.js on a taller panel (when it is loaded before). 0: no bar.
+- `barWidth: 200`: vertical + panels: Width of the tab bar. (The panels take the rest.)
+- `scale: null`: Multiplies every size. null: basic.uiScale (1, or 1 / page.zoom on a fitted page). (Only at create time)
+- `enabled: 1`
+- `ariaLabel: "Tabs"`
+- `onChange: function (self)`: self.value, self.previousValue, self.getActiveTab()
+- `onReselect: function (self)`: A click (or Enter / Space) on the active tab: self.value
+- `onClose: function (self, tab)`: Return false to keep the tab.
+- `onAdd: function (self)`
+- `styleName: "light"`: "light" ("classic": its old name), "modern", "dark", "minimal", "minimalDark" or a name added to Tabs.styles
+- `style: { bar, pillBar, tab, tabHover, tabActive, pillActive, tabDisabled, indicator, pillIndicator, icon, count, badge, close, addButton, arrow, focus, panel, scrollBar, disabled }`: Light style package (default)
+
+Functions: `setValue(value, silent = 0)`, `getValue()`, `getActiveTab()`, `getTab(key)`, `getTabs()`, `getIndex(key = box.value)`, `setTabs(tabs, silent = 1)`, `addTab(tab, index = -1, silent = 1)`, `removeTab(key, silent = 0)`, `updateTab(key, changes)`, `setCount(key, count)`, `setBadge(key, badge = 1)`, `setTabEnabled(key, enabled)`, `setEnabled(enabled)`, `getPanel(key = box.value)`, `startPanel(key)`, `endPanel()`, `setPanelContent(key, createContent)`, `refresh()`, `focus()`
+
+Style packages: `light`, `modern`, `dark`, `classic`, `minimal`, `minimalDark`
+
+## TextField
+
+`comp/text-field.js` v26.12
+
+Params:
+
+- `key: "0"`
+- `styleName: "light"`: "light", "dark", "modern" ("classic": its old name), "modernDark", "ozden", "ozdenDark", "minimal", "minimalDark" or a name added to TextField.styles
+- `type: "text"`
+- `width: 350`
+- `height: "auto"`
+- `leftPadding: 20`
+- `rightPadding: 60`
+- `titleFontSize: 16`: THE SIZES (the minimal packages make them small)
+- `inputFontSize: 20`
+- `inputHeight: 40`: px: the row of the text
+- `fieldPadding: 14`: px: over and under the title and the text (titlePosition "inside")
+- `descriptionFontSize: 14`
+- `titlePosition: "inside"`: "inside": the title in the field, over the text. "above": the title over the field (the field is only the row of the text). (Only at create time)
+- `titleGap: 4`: px between the title and the field (titlePosition "above")
+- `titleText: "INPUT NAME"`
+- `placeholder: "input value"`
+- `value: ""`
+- `maxLength: 30`: 0: no limit (as TextAreaField)
+- `showDescription: 0`
+- `descriptionText: ""`
+- `allowHtml: 0`: 1: titleText, descriptionText and unitText are HTML (only for your own texts)
+- `backgroundColor: "#F6F6F6"`
+- `focusBackgroundColor: "#F3F4E0"`
+- `hoverBackgroundColor: ""`: the field under the mouse (not while it is selected). "": no change
+- `lineColor: "#373836"`
+- `focusLineColor: "#3D7A6B"`: the accent of the kit (#65A293 was 2.7 : 1 on the field)
+- `backBorderColor: Black(0)`
+- `focusBackBorderColor: Black(0)`
+- `focusBackBorderWidth: 1`: px of the edge while the field is selected: 1 only the edge, 2 the edge and a 1 px line inside it
+- `hoverBackBorderColor: ""`: the edge under the mouse (not while it is selected). "": no change
+- `backBorderTopRound: 2`
+- `backBorderBottomRound: 0`
+- `titleTextColor: "#555555"`
+- `titleBold: 0`: 1: the title in bold (opensans-bold)
+- `titleLetterSpacing: ""`: "": normal. Ex: "0.06em"
+- `inputTextColor: "#373836"`
+- `inputColorScheme: ""`: "": the page's. "dark": the autofill colors of the browser stay dark (on a dark field)
+- `placeholderColor: ""`: "": the color of the browser
+- `descriptionTextColor: "#999999"`
+- `warningBallBorderColor: "#373836"`
+- `required: 0`
+- `requiredText: "Required"`
+- `requiredColor: "white"`
+- `warningText: "Invalid value format"`
+- `warningColor: "#E5885E"`
+- `animatedWarningBall: 1`
+- `warningBallType: "color"`: "color": colored ball, "icon": icon image
+- `warningBallSize: 16`: px: the colored ball (warningBallType "color")
+- `warningBallBorder: 2`: px: the edge of the colored ball (warningBallBorderColor)
+- `warningBorderColor: ""`: the edge of the field while it shows a warning (not while typing). "": no change
+- `warningIconSize: 20`
+- `requiredIconFile: ""`: image path or data URI. "": built-in icon
+- `warningIconFile: ""`: image path or data URI. "": built-in icon
+- `requiredIconColor: "#373836"`: built-in required icon color (built-in warning icon uses warningColor)
+- `tooltipStyle: { color, hintColor, textColor, border, borderColo… }`: The tooltip of the warning ball (required / warning text), and of the buttons of the field (the show password button of PasswordField)
+- `selectStyle: { color, round, spacing, invertIconColor, listBac… }`: The select inside the field (the protocol of UrlField, a TinySelect) and its open list WHY a ground a little darker than the field (in every package but minimal): it shows that there is something to choose, and the space at the start of the select sits right on it (with no ground it looked pushed in).
+- `showLeftBox: 0`
+- `showRightBox: 0`
+- `showUnit: 0`
+- `createInput: 1`
+- `unitText: ""`
+- `unitStyle: { padding, color, textColor, round, fontSize }`
+- `onFocus: function (self)`
+- `onBlur: function (self)`
+- `onChange: function (self)`: the user changed the text (not at create time, not by setValue())
+
+Functions: `applyFormattedValueToInput(value)`, `checkIfInputIsRequiredAndEmpty()`, `isValid()`, `checkInputValue()`, `showWarningIfNotValid(isValid)`, `setTitleText(titleText)`, `setDescriptionText(descriptionText)`, `setMaxLength(count)`, `setPlaceholder(text)`, `setValue(value)`, `getValue()`, `paintFocus(isFocused)`, `applyTextColors(fieldElement)`, `setBackgroundColor(color)`, `setFocusBackgroundColor(color)`, `setLineColor(color)`, `setFocusLineColor(color)`, `setRequired(isRequired)`, `setRequiredText(text)`, `setWarningText(text)`, `setWarningColor(color)`, `setRequiredIcon(path)`, `setWarningIcon(path)`, `setUnitText(text)`, `focusFunc()`, `blurFunc()`, `inputFunc()`
+
+Style packages: `light`, `dark`, `modern`, `modernDark`, `ozden`, `ozdenDark`, `classic`, `minimal`, `minimalDark`
 

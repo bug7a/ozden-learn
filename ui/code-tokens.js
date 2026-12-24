@@ -11,14 +11,15 @@
 // The words, numbers, strings, comments and signs of a JavaScript code, each with its place.
 const CodeTokens = (function () {
 
-    const TOKENS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|\s+|[\s\S]/g;
-    const IS_NAME = /^[A-Za-z_$]/;
+    const TOKENS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|[\p{L}_$][\p{L}\p{N}_$]*|\d+(?:\.\d+)?|\s+|[\s\S]/gu;
+    const IS_NAME = /^[\p{L}_$]/u;
     const IS_NUMBER = /^\d/;
     const IS_SPACE = /^(\s|\/\/|\/\*)/;
 
     const of = code => [...code.matchAll(TOKENS)].map(match => ({ text: match[0], at: match.index }));
     const isName = token => IS_NAME.test(token?.text);
     const isNumber = token => IS_NUMBER.test(token?.text);
+    const isSpace = token => IS_SPACE.test(token?.text);       // a comment too
 
     // The index of the token before or after, over the spaces and the comments
     function previousIndex(tokens, index) {
@@ -41,6 +42,6 @@ const CodeTokens = (function () {
         return { line: before.split("\n").length, column: at - before.lastIndexOf("\n") };
     }
 
-    return { of, isName, isNumber, previousIndex, nextIndex, textBefore, positionOf };
+    return { of, isName, isNumber, isSpace, previousIndex, nextIndex, textBefore, positionOf };
 
 })();

@@ -72,6 +72,11 @@ const PATHS = {
     large: "M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6", undo: "M9 14l-5-5 5-5M4 9h10q6 0 6 6t-6 6h-3",
     hint: "M9 18h6M10 21h4M8.500 15q-2.500-2-2.500-5.500a6 6 0 0 1 12 0q0 3.500-2.500 5.500z", save: "M12 4v11m-5-5 5 5 5-5M4 20h16",
     star: "M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11",
+    // The pieces of a page (pieces.js)
+    box: "M4 6h16v12H4z", label: "M5 8V5h14v3M12 5v14M9 19h6", button: "M6.500 7h11a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-11a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4zM8.500 12h7",
+    input: "M3 7h18v10H3zM7 10v4", picture: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.500 9v.1", press: "M5 4l13.500 8-6 1.500L9 19.500z",
+    clock: "M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17zM12 7.500V12l3 2", branch: "M12 4v5M12 9l-6 6v5M12 9l6 6v5",
+    die: "M5 5h14v14H5zM9 9v.1M12 12v.1M15 15v.1", plus: "M12 5v14M5 12h14", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", folder: "M3 6h6l2 2h10v11H3z",
 };
 
 function lineIcon(name, color) {
@@ -115,12 +120,24 @@ function sentenceHtml(value, opensWords) {
     return kept.replace(/`([^`]+)`/g, (whole, code) => {
         const entry = opensWords ? BookEntries.keyIn(code) : "";
         const link = entry ? ' data-word="' + entry + '" role="link" tabindex="0"' : "";
-        return "<span" + link + ' style="' + plate + (entry ? ";cursor:pointer;pointer-events:auto" : "") + (code.length <= SHORT_CODE ? ";white-space:nowrap" : "") + '">' + code + "</span>";
+        return "<span" + link + ' style="' + plate + (entry ? ";cursor:pointer;pointer-events:auto" : "") + (code.length <= SHORT_CODE ? ";white-space:nowrap" : ";overflow-wrap:anywhere") + '">' + code + "</span>";
     });
 }
 
 function columnTitle(value, props = {}) {
     return word(value, { fontSize: 15, lineHeight: "20px", fontFamily: FONT.bold, ...props });
+}
+
+// An object of the page that is pressed as a button is, also with the keyboard
+function makePressable(object, action, { role = "button" } = {}) {
+    object.props({ clickable: 1, cursor: "pointer", role, tabIndex: 0 });
+    object.setFocusRing(colors.focus);
+    object.on("click", action);
+    object.on("keydown", (self, event) => {
+        if (event.target !== object.elem || event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        action();
+    });
 }
 
 // *** BUTTONS

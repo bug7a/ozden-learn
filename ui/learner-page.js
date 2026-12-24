@@ -16,16 +16,18 @@ const LearnerPage = (function () {
     const PAGE_FILES = ["code-tokens.js", "loop-guard.js", "page-side.js", "lessons/lesson-parts.js"];
     const fileTexts = new Map();
 
-    // folder: where the pictures of the code are, the one of the lesson or "handbook".
+    // lessonKey: the lesson with its checks; an own project has none, but a size. folder: where the pictures of the code
+    // are, the one of the lesson or "handbook". pictures: { "images/sun.svg": its address }: the ones that are somewhere
+    // else. tellsObjects: the page tells what is on it, again when it changes.
     // mode: "show" for the learner, "check" for the hidden copy the checks look at. basicFiles: the library, from the
     // address of the window. filesAt: where the frame finds the files of the app. openPage(html): gives the address the
     // page is at; without it the page is written into the frame. onMessage gets what page-side.js sends.
-    function open({ mode = "check", lessonKey, folder = lessonKey, stepIndex, code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
+    function open({ mode = "check", lessonKey, size, folder = lessonKey, pictures = null, tellsObjects = false, stepIndex, code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
-        const { width, height } = OzdenLessons[lessonKey].page;
+        const { width, height } = size || OzdenLessons[lessonKey].page;
         Object.assign(frame.style, { width: width + "px", height: height + "px", border: "0" });
-        pageHtml({ mode, lessonKey, folder, stepIndex, code, basicFiles, filesAt }).then(async html => {
+        pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt }).then(async html => {
             if (openPage) frame.src = await openPage(html);
             else frame.srcdoc = html;
         });
@@ -62,10 +64,29 @@ const LearnerPage = (function () {
         }
     }
 
-    async function pageHtml({ mode, lessonKey, folder, stepIndex, code, basicFiles, filesAt }) {
+    // The code asks for "images/sun.svg" wherever that file is: an Icon that loads one of these names gets it from its place.
+    // WHY in a block: every other name of the page belongs to the person
+    function picturesScript(pictures) {
+        return [
+            "{",
+            "    const pictures = " + JSON.stringify(pictures) + ";",
+            "    const makeIcon = window.Icon;",
+            "    window.Icon = function (...params) {",
+            "        const icon = makeIcon(...params);",
+            "        const load = icon.load.bind(icon);",
+            "        icon.load = file => load(pictures[file] || file);",
+            "        return icon;",
+            "    };",
+            "}",
+        ].join("\n");
+    }
+
+    async function pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt }) {
         const address = file => new URL(file, filesAt).href;
-        const files = await Promise.all([basicFiles.script, ...PAGE_FILES, "lessons/" + lessonKey + "/lesson.js"].map(textOfFile));
-        const scripts = [...files, "OzdenLearn.startPage(" + JSON.stringify({ mode, lessonKey, stepIndex, code }) + ");"];
+        const lessonFiles = lessonKey ? ["lessons/" + lessonKey + "/lesson.js"] : [];
+        const files = await Promise.all([basicFiles.script, ...PAGE_FILES, ...lessonFiles].map(textOfFile));
+        if (pictures) files.push(picturesScript(pictures));
+        const scripts = [...files, "OzdenLearn.startPage(" + JSON.stringify({ mode, lessonKey, stepIndex, code, tellsObjects }) + ");"];
         return [
             "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">",
             '<base href="' + address("lessons/" + folder + "/") + '">',
@@ -76,6 +97,6 @@ const LearnerPage = (function () {
         ].join("\n");
     }
 
-    return { open };
+    return { open, picturesScript };
 
 })();

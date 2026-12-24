@@ -10,7 +10,8 @@
 
 // Goes through the whole app as a learner does. It runs inside the window: in Chrome (window-check.js) and in the
 // window of the desktop app (the feature "window-check"), so both engines are looked at with the same steps.
-//     await WindowSteps.run({ report(name, fault), picture(name) });      fault: "" when it is right
+//     await WindowSteps.run({ report(name, fault), picture(name), group });      fault: "" when it is right
+// group: "lessons" or "own" (the projects of the person's own); without it both, one after the other.
 const WindowSteps = (function () {
 
     const LONGEST_WAIT = 5000;      // ms: until something must be seen
@@ -19,7 +20,8 @@ const WindowSteps = (function () {
     const messages = [];
     window.addEventListener("message", event => { if (event.data?.ozdenLearn) messages.push(event.data); });
 
-    const lesson = () => app.root.lesson;
+    const lesson = () => app.root.lesson || app.root.own;       // the columns of the screen that is open
+    const own = () => app.root.own;
     const editor = () => lesson().codeColumn.editor;
     const code = () => editor().getValue();
     const kept = () => Progress.projectOf(Progress.get("openProject"));
@@ -42,7 +44,7 @@ const WindowSteps = (function () {
 
     // The button with this text or this name
     function buttonOf(text) {
-        const found = [...document.querySelectorAll('[role="button"], button, [role^="menuitem"]')].reverse()
+        const found = [...document.querySelectorAll('[role="button"], button, [role^="menuitem"], [role="tab"]')].reverse()
             .find(elem => seen(elem) && [elem.innerText.trim(), elem.getAttribute("aria-label")].includes(text));
         if (!found) throw new Error("no button: " + text);
         return found;
@@ -66,7 +68,7 @@ const WindowSteps = (function () {
     }
     // As the person does it, after the page has run: the frames that closed must not take the undo with them
     async function undoUntil(isSo, what) {
-        press("Geri al");
+        press(tx("Undo"));
         await until(isSo, what);
     }
     // What the checks of a step say about a code, in a page of its own
@@ -158,8 +160,59 @@ const WindowSteps = (function () {
     window.parent.postMessage({ ozdenLearn: "probe", reached }, "*");
 })();`;
 
-    // *** THE STEPS
-    const STEPS = {
+    // *** AN OWN PROJECT
+    const ownNow = () => Progress.ownOf(Progress.ownIdIn(Progress.get("openProject")));
+    const rowOf = name => own().rows().find(row => row.name === name);
+    const pieceButton = key => tx("Put it into my code") + ": " + textOf(Pieces.get(key).name);
+    const untilRow = (name, isSo = () => true) => until(() => rowOf(name) && isSo(rowOf(name)), "the row " + name + " among " + own().rows().map(row => row.name).join(", "));
+    const optionOf = text => [...document.querySelectorAll('[role="option"]')].find(elem => elem.innerText.includes(text));
+
+    // The row of an object, or of a piece: it is pressed by its first word
+    function rowElement(place, text) {
+        const found = [...place.elem.querySelectorAll('[role="button"]')].find(elem => elem.innerText.trim().split(/\s*\n/)[0].startsWith(text));
+        if (!found) throw new Error("no row: " + text);
+        return found;
+    }
+
+    // As the keyboard writes: a letter at a time over what is selected
+    function typeName(name) {
+        for (const letter of name) editor().insertText(letter);
+        key("Enter");
+    }
+
+    function fillField(elem, text) {
+        elem.focus();
+        elem.value = text;
+        elem.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    async function pictureFile(name) {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 40;
+        canvas.getContext("2d").fillRect(5, 5, 20, 20);
+        return new File([await new Promise(done => canvas.toBlob(done, "image/png"))], name, { type: "image/png" });
+    }
+
+    // Runs a code as an own project does. The answer: the fault, or "" when it goes on for a while without one
+    async function runOwnCode(code) {
+        const RUNS_FOR = 1400;      // ms: loop() runs after a second
+        const container = document.createElement("div");
+        Object.assign(container.style, { position: "absolute", left: "0", top: "0", opacity: "0", pointerEvents: "none" });
+        document.body.append(container);
+        let fault = "it did not run";
+        const opened = LearnerPage.open({ ...ownSource(), mode: "show", pictures: Pictures.addresses(), tellsObjects: true, code, basicFiles: Runner.FILES, container, ...Backend.frame, onMessage: message => {
+            if (message.ozdenLearn === "ran") fault = "";
+            if (["error", "loop", "broken"].includes(message.ozdenLearn)) fault = message.text || message.ozdenLearn;
+            if (message.ozdenLearn === "objects" && message.rows.some(row => row.isMissing)) fault = "a picture is missing";
+        } });
+        await sleep(RUNS_FOR);
+        opened.close();
+        container.remove();
+        return fault;
+    }
+
+    // *** THE STEPS OF THE LESSONS
+    const LESSON_STEPS = {
         async "the first line changes the page"({ picture }) {
             await until(() => app.root.firstEditor && messages.some(message => message.ozdenLearn === "ran"), "the first page");
             await picture("1-first");
@@ -338,7 +391,7 @@ const WindowSteps = (function () {
         async "the finished page is one file that needs nothing else"({ picture }) {
             await untilText("Zar bitti");
             await picture("10-finished");
-            const html = await PageFile.htmlOf(OzdenLessons.dice, code());
+            const html = await PageFile.htmlOf(PageFile.ofLesson(OzdenLessons.dice, code()));
             expect(!/(?:src|href)="(?!data:)/.test(html.replace(/<script>[\s\S]*?<\/script>/g, "")), "it loads a file");
             expect(html.includes("data:image/png;base64,") && html.includes("rollTheDice"), "the pictures or the code are missing");
             if (!Backend.isDesktop) return;
@@ -388,11 +441,216 @@ const WindowSteps = (function () {
         },
     };
 
+    // *** THE STEPS OF THE OWN PROJECTS
+    const OWN_STEPS = {
+        async "a new project of one's own is an empty page"({ picture }) {
+            await until(() => app.isReady, "the start");
+            Progress.set({ hasStarted: true, language: "en", theme: "minimal" });
+            closeLesson();
+            press("My projects");
+            await until(() => hasButton("Empty page"), "the form of a new project");
+            await picture("14-new");
+            fillField(document.querySelector('input[aria-label="Its name"]'), "Çiçek bahçesi");
+            press("Start");
+            await until(own, "the own project");
+            expect(ownNow().name === "Çiçek bahçesi" && code() === EMPTY_PAGE, "it is not kept: " + JSON.stringify(ownNow()));
+            expect(isOff("Save as a file"), "an empty page can be saved");
+        },
+        async "a piece comes into the code, its name is written once"({ picture }) {
+            press(pieceButton("button"));
+            await picture("15-added");
+            expect(editor().isRenaming(), "the name is not asked");
+            typeName("btnÇal");
+            expect((code().match(/btnÇal/g) || []).length === 2 && !code().includes("btnName") && !editor().isRenaming(), "the name: " + code());
+            await untilRow("btnÇal", ({ count, least }) => count === 1 && least.left === 40 && least.top === 40);
+            const named = code();
+            await undoUntil(() => code().includes("btnName"), "the first name");
+            press("Undo");
+            expect(code() === EMPTY_PAGE, "the piece is still there");
+            key("y", { ctrlKey: true });
+            key("y", { ctrlKey: true });
+            expect(code() === named, "Ctrl + Y does not bring it back");
+        },
+        async "what is pressed is the button that is there"() {
+            await untilRow("btnÇal");
+            press(pieceButton("press"));
+            typeName("whenPlayed");
+            expect(code().includes('btnÇal.on("click", whenPlayed);') && code().includes("const whenPlayed = function"), "the code: " + code());
+        },
+        async "a piece has a page of its own, a new object covers no other"({ picture }) {
+            rowElement(own().piecesColumn.place, "Box").click();
+            await until(() => hasButton("Put it into my code"), "the page of the piece");
+            await picture("16-piece");
+            press("Put it into my code");
+            key("Enter");
+            await untilRow("boxName");
+            const [button, box] = [rowOf("btnÇal"), rowOf("boxName")];
+            expect(box.least.top >= button.least.top + button.least.height, "the box is at " + JSON.stringify(box.least));
+            press("Pieces");
+        },
+        async "what a loop makes is one row, the list shows it on the page and in the code"({ picture }) {
+            press(pieceButton("again"));
+            await untilRow("square", ({ count, least, most }) => count === 5 && most.left - least.left === 240);
+            const row = rowElement(own().resultColumn.under, "square");
+            row.focus();
+            row.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+            await until(() => page.elem.innerText.includes("280"), "the last place of the loop on the page");
+            await picture("17-loop");
+            editor().goToLine(1);
+            row.click();
+            expect(editor().cursorLine === rowOf("square").line, "the line " + editor().cursorLine);
+            row.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+        },
+        async "loop() is written only once"() {
+            press(pieceButton("clock"));
+            await untilRow("lblSeconds");
+            const before = code();
+            press(pieceButton("clock"));
+            expect(code() === before, "a second loop came into the code");
+            rowElement(own().piecesColumn.place, "Every second").click();
+            await until(() => textsSeen().includes("Your code has it already."), "the page says that it is there");
+            press("Pieces");
+        },
+        async "a picture of the person is on the page"({ picture }) {
+            rowElement(own().piecesColumn.place, "Picture").click();
+            await until(() => document.querySelector('input[type="file"]'), "the gallery");
+            const files = new DataTransfer();
+            files.items.add(await pictureFile("Kedi Resmi.PNG"));
+            const input = document.querySelector('input[type="file"]');
+            input.files = files.files;
+            input.dispatchEvent(new Event("change"));
+            await until(() => hasButton("kedi-resmi.png"), "the picture in the gallery");
+            await sleep(200);
+            await picture("18-picture");
+            press("Put it into my code");
+            typeName("imgCat");
+            expect(code().includes('imgCat.load("images/kedi-resmi.png");'), "the code: " + code());
+            await untilRow("imgCat", ({ isMissing }) => !isMissing);
+            const { html } = { html: await PageFile.htmlOf({ ...ownNow(), pictures: Pictures.usedIn(code()) }) };
+            expect(html.includes('"images/kedi-resmi.png":"data:image/png;base64,') && !html.includes("images/sun.svg"), "the saved page has not the pictures of the code");
+        },
+        async "a picture that can not be deleted stays, and it is said"() {
+            const { removePicture } = Backend;
+            Backend.removePicture = async () => { throw new Error("it is open"); };
+            press("Delete");
+            await sleep(700);
+            press("Delete");
+            await untilText("The picture could not be deleted: it is open");
+            Backend.removePicture = removePicture;
+            expect(hasButton("kedi-resmi.png"), "it is gone from the gallery");
+        },
+        async "a picture that is gone is told in the list"() {
+            press("Delete");
+            await untilText("A project shows this picture.");
+            await sleep(700);
+            press("Delete");
+            await untilRow("imgCat", ({ isMissing }) => isMissing);
+            await untilText("no picture");
+            expect(!Pictures.own().length && !hasButton("kedi-resmi.png"), "it is still in the gallery");
+            press("Pieces");
+        },
+        async "a mistake takes the place of the list until it is mended"() {
+            const line = editor().cursorLine;
+            await write("\npge();");
+            await untilText("The code stopped at line " + (line + 1));
+            await undoUntil(() => textsSeen().includes("On the page"), "the list again");
+        },
+        async "the handbook stands in the place of the pieces"() {
+            const line = code().split("\n").findIndex(text => text.includes("Button({"));
+            lesson().codeColumn.placeCaret(line + 1, code().split("\n")[line].indexOf("Button") + 2);
+            key("F1");
+            await until(() => hasButton("Try the example"), "the page of the word");
+            press("Try the example");
+            await until(() => hasButton("Back to my page"), "the example");
+            press("Back to the pieces");
+            await untilRow("imgCat");
+            await until(() => hasButton(pieceButton("button")), "the pieces again");
+        },
+        async "the name is changed in its place"({ picture }) {
+            const field = () => document.querySelector('input[aria-label="Its name"]');
+            press("Çiçek bahçesi, Change the name");
+            fillField(field(), "Nothing");
+            key("Escape");
+            await until(() => !field(), "the name again");
+            expect(ownNow().name === "Çiçek bahçesi", "Escape has kept the new name");
+            press("Çiçek bahçesi, Change the name");
+            await picture("19-name");
+            fillField(field(), "Kedili sayfa");
+            key("Enter");
+            await until(() => !field() && textsSeen().includes("Kedili sayfa"), "the new name");
+            expect(ownNow().name === "Kedili sayfa", "the kept name: " + ownNow().name);
+        },
+        async "the own page is saved as a file"({ picture }) {
+            expect(PageFile.nameOf(ownNow()) === "kedili-sayfa.htm", "the name of the file: " + PageFile.nameOf(ownNow()));
+            if (!Backend.isDesktop) return;
+            press("Save as a file");
+            await untilText("is saved: it opens in every browser");
+            press("Show in the folder");
+            await picture("20-saved");
+            const { showSavedPage } = Backend;
+            Backend.showSavedPage = async () => { throw new Error("no file"); };
+            press("Show in the folder");
+            await untilText("The file is not there any more");
+            Backend.showSavedPage = showSavedPage;
+        },
+        async "a copy is made, a deleted one is gone"({ picture }) {
+            press("Projects");
+            await until(() => optionOf("Kedili sayfa") && hasButton("Make a copy"), "the list of the own projects");
+            await sleep(400);
+            await picture("21-own");
+            press("Make a copy");
+            await until(() => optionOf("Copy of Kedili sayfa"), "the copy");
+            expect(Progress.ownIds().length === 2, "projects: " + Progress.ownIds().length);
+            press("Delete");
+            await untilText("The project is deleted.");
+            await sleep(700);
+            press("Delete");
+            await until(() => !optionOf("Copy of Kedili sayfa"), "the list without the copy");
+            expect(Progress.ownIds().length === 1 && hasButton("Open"), "the other one is gone too");
+            await sleep(700);
+            const saved = JSON.parse(await Backend.readProgress());
+            expect(Object.values(saved.own).map(({ name }) => name).join() === "Kedili sayfa", "kept: " + JSON.stringify(saved.own));
+        },
+        async "every lesson is finished: an own project can begin with a copy of one"({ picture }) {
+            for (const name of PROJECTS) {
+                const { steps } = OzdenLessons[name];
+                Progress.setProject(name, { step: steps.length, done: steps.length, hints: 0, code: steps.at(-1).solution(inLanguage) });
+            }
+            openProject("colors");
+            messages.length = 0;
+            await untilText("All the projects are finished");
+            await until(() => messages.some(message => message.ozdenLearn === "ran"), "the page of the lesson");
+            await sleep(200);
+            await picture("22-last");
+            press("My own project");
+            await until(() => hasButton("Dice"), "the finished projects");
+            press("Dice");
+            await picture("23-start");
+            press("Start");
+            await until(own, "the own project");
+            expect(ownNow().name === "My project" && code() === Progress.projectOf("dice").code, "it is no copy: " + code());
+            await untilRow("imgDice1", ({ isMissing }) => !isMissing);
+        },
+        async "every piece runs, one after the other in one code, in both languages"() {
+            const faults = await Promise.all(["en", "tr"].map(language => {
+                Progress.set({ language });
+                let code = EMPTY_PAGE;
+                for (const key of [...Pieces.groups().flatMap(({ keys }) => keys), "press", "button"]) {
+                    code = CodeInsert.add(code, Pieces.make(key, { code, place: { left: 40, top: 40 } }), 1).code;
+                }
+                return runOwnCode(code);
+            }));
+            Progress.set({ language: "en" });
+            expect(!faults.join(""), "the faults: " + faults.join(" | "));
+        },
+    };
+
     // In a browser the page of the learner has no rules of its own
     const ONLY_IN_APP = ["the code of a learner reaches nothing but its page"];
 
-    async function run({ report, picture = async () => {} }) {
-        for (const [name, step] of Object.entries(STEPS)) {
+    async function run({ report, picture = async () => {}, group }) {
+        const steps = { ...(group === "own" ? {} : LESSON_STEPS), ...(group === "lessons" ? {} : OWN_STEPS) };
+        for (const [name, step] of Object.entries(steps)) {
             if (!Backend.isDesktop && ONLY_IN_APP.includes(name)) continue;
             try {
                 await step({ picture });

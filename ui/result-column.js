@@ -8,12 +8,12 @@
 
 "use strict";
 
-// The page of the learner as it runs, and under it the task with what the checks see.
+// The page of the learner as it runs, and room under it for what the screen says (workplace.js, lesson-under.js, objects-list.js).
 const LARGE_ROOM = { width: 48, height: 120 };  // around the page when it is shown large
 
-// on: { again(), settings(button), hint(), solution(), next(), goToLine(), closeExample(), save(), nextProject() }
-function drawResultColumn({ lesson, on }) {
-    const { width: pageWidth, height: pageHeight } = lesson.page;
+// size: of the page of the learner. on: { again(), settings(button) }
+function drawResultColumn({ size, on }) {
+    const { width: pageWidth, height: pageHeight } = size;
     let scale = .6;
     let isLarge = false;
     const column = startBox({ left: 0, top: 0, height: "100%", color: colors.ground, css: { borderLeft: "1px solid " + colors.line, boxSizing: "border-box" } });
@@ -87,94 +87,18 @@ function drawResultColumn({ lesson, on }) {
         frameBox.overlay.children.slice().forEach(child => child.remove());
         frameBox.stage.opacity = isOld ? .4 : 1;
         if (isOld) createIn(frameBox.overlay, () => Label({ left: 0, bottom: 14, width: "100%", height: "auto", plainText: tx("As it last ran"), textAlign: "center", fontSize: 12, textColor: Black(.6) }));
-        else if (measured) Measures.drawObject(frameBox.overlay, scale, measured.object, measured.props, measured.name);
+        else if (measured) Measures.draw(frameBox.overlay, scale, measured.objects, measured.props, measured.name);
         else if (gap) Measures.drawGap(frameBox.overlay, scale, gap);
         else if (goal) Measures.drawGoal(frameBox.overlay, scale, goal);
     }
 
-    // *** UNDER THE PAGE
-    // state: { kind: "task", step, results, hints, isPassed } or { kind: "stopped", stop } or { kind: "example", word } or { kind: "finished", lineCount, next }
-    column.refresh = state => {
+    // *** UNDER THE PAGE. draw(): makes it and answers its main button
+    column.showUnder = draw => {
         const hadFocus = column.under.elem.contains(document.activeElement);
         column.under.children.slice().forEach(child => child.remove());
-        createIn(column.under, () => UNDER[state.kind](state));
+        column.btnMain = createIn(column.under, draw);
         if (hadFocus) column.btnMain?.elem.focus({ preventScroll: true });
     };
 
-    const UNDER = {
-        task({ step, results, hints, isPassed }) {
-            drawUnder(() => {
-                sentence(textOf(step.task));
-                VGroup({ width: "100%", height: "auto", align: "left top", gap: 9, role: "status" });
-                    step.checks.forEach((check, index) => drawCheck(textOf(check.text), results[index]));
-                    const how = isPassed && results.find(result => result?.how)?.how;
-                    if (how) word(how, { fontFamily: FONT.code, ...reading(12, 18), textColor: colors.soft, css: { whiteSpace: "pre", marginLeft: "26px", marginTop: "4px" } });
-                endGroup();
-            }, () => {
-                const hasMore = hints < step.hints.length;
-                if (hasMore) button("Hint", on.hint, { icon: "hint", enabled: isPassed ? 0 : 1 });
-                else button("Show the solution", on.solution, { enabled: isPassed ? 0 : 1 });
-            }, () => {
-                column.btnMain = button("Next step", on.next, { iconAfter: "right", look: isPassed ? "next" : "line", enabled: isPassed ? 1 : 0 });
-                if (isPassed) column.btnMain.tooltip = Tooltip({ target: column.btnMain, hintText: NEXT_KEYS, hintPosition: "top", styleName });
-            });
-        },
-        stopped({ stop }) {
-            drawUnder(() => {
-                word(stop.title, { ...reading(15, 20), fontFamily: FONT.bold, textColor: colors[stop.tone] });
-                sentence(stop.advice);
-            }, () => { if (stop.line) button("Go to the line", on.goToLine); }, () => {
-                column.btnMain = button("Run again", on.again, { icon: "again" });
-            });
-        },
-        example({ word: name }) {
-            drawUnder(() => {
-                word(tx("The example of {word}", { word: name }), { ...reading(15, 20), fontFamily: FONT.bold });
-                sentence(tx("Your own code waits as it is."));
-            }, () => {}, () => { column.btnMain = button("Back to my page", on.closeExample, { icon: "back" }); });
-        },
-        finished({ lineCount, next }) {
-            drawUnder(() => {
-                word(tx("{project} is ready", { project: textOf(lesson.name) }), { ...reading(21, 28), fontFamily: FONT.bold });
-                sentence(tx("You wrote {count} lines. Save them as one file: it opens in every browser, on every computer.", { count: lineCount }));
-                column.lblSavedFile = sentence("", { ...reading(13, 20), textColor: colors.soft, role: "status" });
-            }, () => button("Save as a file", on.save, { icon: "save" }), () => {
-                column.btnMain = next ? button("", on.nextProject, { labelText: tx("Next: {project}", { project: textOf(next.name) }), iconAfter: "right", look: "next" })
-                    : button("Projects", on.nextProject, { iconAfter: "right", look: "next" });
-            });
-        },
-    };
-
-    // The words scroll when the window is low; the buttons stay at the bottom
-    function drawUnder(drawWords, drawLeft, drawRight) {
-        startBox({ left: 0, top: 0, width: "100%", height: "calc(100% - 42px)", color: "transparent" });
-            ScrollArea({ styleName, gap: 14 });
-                drawWords();
-            endGroup();
-        endBox();
-        HGroup({ left: 0, bottom: 0, width: "100%", height: 30, align: "left center", justify: "space-between", clipContent: 0 });
-            HGroup({ hug: 1, gap: 8, align: "left center", clipContent: 0 });
-                drawLeft();
-            endGroup();
-            drawRight();
-        endGroup();
-    }
-
     return column;
-}
-
-const NEXT_KEYS = IS_MAC ? "⌘ Enter" : "Ctrl + Enter";
-
-// result: { isDone, now } or nothing yet
-function drawCheck(text, result) {
-    const isNear = result && !result.isDone;
-    HGroup({ width: "100%", height: "auto", align: "left top", gap: 10 });
-        startBox({ width: 16, height: 16, position: "relative", round: 8, shrink: 0, color: result?.isDone ? colors.green : "transparent", css: { marginTop: sized(20) / 2 - 8 + "px" } });
-            if (result?.isDone) sign("check", colors.onInk, 12, { left: 2, top: 2 });
-            else Box({ left: 5, top: 5, width: 6, height: 6, round: 3, color: isNear && result.now ? colors.amber : colors.faint });
-        endBox();
-        const now = isNear && result.now ? ' <span style="font-size:' + sized(13) + 'px;font-family:' + FONT.bold + ";color:" + colors.amber + '">' + basic.escapeHtml(tx("now {value}", { value: result.now })) + "</span>" : "";
-        const isWaiting = !result?.isDone && !now;
-        Label({ width: "100%", height: "auto", shrink: 1, text: sentenceHtml(text, false) + now, ...reading(14, 20), fontFamily: FONT.normal, textColor: isWaiting ? colors.soft : colors.text });
-    endGroup();
 }

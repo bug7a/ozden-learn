@@ -12,20 +12,25 @@
 // browser with no other file and no internet.
 const PageFile = (function () {
 
-    const nameOf = lesson => textOf(lesson.name).toLowerCase().replace(/\s+/g, "-") + ".htm";
+    // What is saved: { name, code, pictures }: pictures: { "images/dice1.png": () => its data address }
+    const ofLesson = (lesson, code) => ({
+        name: textOf(lesson.name), code, pictures: Object.fromEntries((lesson.files || []).map(name => [name, () => dataAt("lessons/" + lesson.key + "/" + name)])),
+    });
 
-    async function save(lesson, code) {
-        return Backend.savePage(nameOf(lesson), await htmlOf(lesson, code));
+    const nameOf = ({ name }) => (plainName(name) || plainName(tx("My page"))) + ".htm";
+
+    async function save(project) {
+        return Backend.savePage(nameOf(project), await htmlOf(project));
     }
 
-    async function htmlOf(lesson, code) {
+    async function htmlOf({ name, code, pictures: files }) {
         const { script, style } = Runner.FILES;
-        const [library, css, pictures] = await Promise.all([textAt(script), wholeStyle(style), picturesOf(lesson)]);
+        const [library, css, pictures] = await Promise.all([textAt(script), wholeStyle(style), dataOf(files)]);
         return [
             "<!DOCTYPE html>", '<html lang="' + Progress.get("language") + '">', "<head>", '<meta charset="UTF-8">',
-            '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>" + basic.escapeHtml(textOf(lesson.name)) + "</title>",
+            '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>" + basic.escapeHtml(name) + "</title>",
             "<style>" + css + "</style>", "<script>" + inScript(library) + "<\/script>",
-            "<script>" + picturesScript(pictures) + "<\/script>",
+            "<script>", "// The pictures of this page: they are kept in this file", inScript(LearnerPage.picturesScript(pictures)), "<\/script>",
             "<script>", inScript(code.trimEnd()), "<\/script>", "</head>", "<body></body>", "</html>", "",
         ].join("\n");
     }
@@ -61,26 +66,10 @@ const PageFile = (function () {
         return withFonts.replace(/,\s*url\(["']?[^"')]+\.ttf["']?\)\s*format\(["']truetype["']\)/g, "");
     }
 
-    async function picturesOf(lesson) {
-        const entries = await Promise.all((lesson.files || []).map(async name => [name, await dataAt("lessons/" + lesson.key + "/" + name)]));
-        return Object.fromEntries(entries);
+    async function dataOf(files) {
+        return Object.fromEntries(await Promise.all(Object.entries(files).map(async ([name, read]) => [name, await read()])));
     }
 
-    // The code goes on asking for "images/dice1.png": the file has no folder beside it, the picture comes from here
-    function picturesScript(pictures) {
-        return [
-            "// The pictures of this page, kept in this file: an Icon that loads one of these names gets it from here",
-            "const PAGE_PICTURES = " + JSON.stringify(pictures) + ";",
-            "const makeIcon = window.Icon;",
-            "window.Icon = function (...params) {",
-            "    const icon = makeIcon(...params);",
-            "    const load = icon.load.bind(icon);",
-            "    icon.load = file => load(PAGE_PICTURES[file] || file);",
-            "    return icon;",
-            "};",
-        ].join("\n");
-    }
-
-    return { save, htmlOf, nameOf };
+    return { save, htmlOf, nameOf, ofLesson, dataAt };
 
 })();

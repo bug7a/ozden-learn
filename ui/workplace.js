@@ -1,0 +1,251 @@
+// Bismillah
+// workplace.js · Ozden Learn v0.1
+// Started Date: December 2026
+// Webpage: https://bug7a.github.io/
+// Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+// Licensed under the Apache License, Version 2.0
+// SPDX-License-Identifier: Apache-2.0
+
+"use strict";
+
+// What a lesson and an own project share: the code in the middle, its page at the right, and what goes between them. The
+// left column and what stands under the page are of the screen (lesson-screen.js, own-screen.js).
+const TYPING_REST = 350;        // ms after the last letter: the code runs
+const MISTAKE_REST = 1400;      // ms after the last letter: a mistake is shown. WHY later: half a word is no mistake yet
+const LEFT_WIDTH = 292;
+const NARROW_LEFT_WIDTH = 256;
+const MOST_LEFT_PART = .3;      // of the window, also with larger texts
+const RESULT_WIDTH = { least: 340, most: 636, part: .35 };
+const EVERY_MEASURE = ["left", "top", "width", "height"];
+
+// source: what the page of the code is made of (runner.js), and its size.
+// drawLeft(place): makes the left column. drawUnder(): what stands under the page while the code runs.
+// stepToCheck(): the step whose checks look at the page, or -1.
+// on: { change(), shown(), checked(results), dragged(code), endDrag(), refreshLeft(), solution(isTaken), overObject(object), objects(rows) }
+// The answer, place: { code, example, stop, book, codeColumn, leftColumn, resultColumn, runner, ... }:
+//     example: the word whose example is on the page, or "". stop: the mistake that is shown, or null.
+//     book: null, "" (the list of the words) or a word
+function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck = () => -1, on }) {
+    const place = { code, example: "", stop: null, book: null, run, open, showObjects, hideObjects, openBook, closeBook, tryExample, leaveExample, refreshUnder };
+    let typedAt = 0;
+    let cancelRun = null;
+    let cancelStop = null;
+    let overNumber = 0;         // the last question about a measure: an older answer is dropped
+
+    // *** THE COLUMNS
+    const codeColumn = place.codeColumn = drawCodeColumn({ code, on: {
+        change(newCode) {
+            place.code = newCode;
+            typedAt = Date.now();
+            place.stop = null;
+            on.change();
+            leaveExample();
+            runSoon();
+        },
+        overNumber: showNumber,
+        dragNumber: dragNumber,
+        endDrag: () => on.endDrag?.(),
+        solution: isTaken => on.solution?.(isTaken),
+    } });
+    const leftColumn = place.leftColumn = drawLeft(place);
+    const resultColumn = place.resultColumn = drawResultColumn({ size: source.size, on: { again: () => run(), settings: openSettings } });
+    const runner = place.runner = Runner.create({ stage: resultColumn.stage, source, on: {
+        shown() {
+            cancelStop?.();
+            place.stop = null;
+            codeColumn.clearStop();
+            resultColumn.showOver({ isOld: false, measured: null });
+            on.shown?.();
+            refreshUnder();
+        },
+        stopped: message => {
+            const rest = MISTAKE_REST - (Date.now() - typedAt);
+            cancelStop?.();
+            cancelStop = root.after(Math.max(0, rest), () => showStop(message));
+        },
+        checked: results => on.checked?.(results),
+        objects: rows => on.objects?.(rows),
+        over(object) {
+            const isMine = object && !place.example;
+            if (isMine) showObjects([object], object.line);
+            else hideObjects();
+            on.overObject?.(isMine ? object : null);
+        },
+    } });
+    drawWindowButtons();
+
+    // *** THE CODE RUNS
+    function runSoon() {
+        cancelRun?.();
+        cancelRun = root.after(TYPING_REST, run);
+    }
+
+    function run() {
+        cancelRun?.();
+        const stepIndex = stepToCheck();
+        if (place.example) runner.run({ code: BookEntries.pageOf(place.example), stepIndex, folder: "handbook", isChecked: false });
+        else runner.run({ code: place.code, stepIndex, isChecked: stepIndex >= 0 });
+    }
+
+    // Another code in the place of the one that is there
+    function open(newCode) {
+        place.code = newCode;
+        codeColumn.open(newCode);
+    }
+
+    function showStop(message) {
+        const stop = place.stop = stopOf(message, place.code);
+        codeColumn.showStop(stop);
+        resultColumn.showOver({ isOld: true });
+        refreshUnder();
+    }
+
+    // *** THE NUMBERS OF THE CODE ON THE PAGE
+    // What one line of the code has made, on the page and in the code
+    function showObjects(objects, line) {
+        const call = codeColumn.showCall(line);
+        const props = call ? call.values.map(value => value.prop) : EVERY_MEASURE;
+        resultColumn.showOver({ measured: objects.length ? { objects, props, name: call?.name || "" } : null });
+    }
+    function hideObjects() {
+        codeColumn.hideCall();
+        resultColumn.showOver({ measured: null });
+    }
+
+    async function showNumber(call, number, set = null) {
+        const asked = ++overNumber;
+        if (!call || place.example) {
+            resultColumn.showOver({ measured: null });
+            return;
+        }
+        const object = await runner.measure({ first: call.line, last: call.endLine, set });
+        if (asked !== overNumber) return;
+        resultColumn.showOver({ measured: object ? { objects: [object], props: [number.prop], name: call.name } : null });
+    }
+
+    // The page follows the mouse; the code is written when the number is let go
+    function dragNumber(call, number, value) {
+        showNumber(call, number, { prop: number.prop, value });
+        const lines = place.code.split("\n");
+        const text = lines[number.line - 1];
+        lines[number.line - 1] = text.slice(0, number.column - 1) + value + text.slice(number.column - 1 + number.length);
+        on.dragged?.(lines.join("\n"));
+    }
+
+    // *** THE HANDBOOK. word: null (the one at the caret), "" (the list) or a word
+    function openBook(word) {
+        place.book = word === null ? BookEntries.keyIn(codeColumn.wordAtCaret()) : word;
+        leaveExample({ runs: true });
+        on.refreshLeft();
+    }
+    function closeBook() {
+        place.book = null;
+        leaveExample({ runs: true });
+        on.refreshLeft();
+    }
+    function tryExample(word) {
+        place.example = word;
+        run();
+        refreshUnder();
+    }
+    function leaveExample({ runs = false } = {}) {
+        if (!place.example) return;
+        place.example = "";
+        refreshUnder();
+        if (runs) run();
+    }
+
+    // *** UNDER THE PAGE
+    function refreshUnder() {
+        if (place.example) resultColumn.showUnder(() => drawExampleUnder(place.example, () => leaveExample({ runs: true })));
+        else if (place.stop) resultColumn.showUnder(() => drawStopUnder(place.stop, { goToLine: () => codeColumn.goToLine(place.stop.line), again: run }));
+        else resultColumn.showUnder(drawUnder);
+    }
+
+    // *** THE SIZES AND THE KEYS
+    function placeColumns() {
+        const leftWidth = Math.min(sized(page.width < 1040 ? NARROW_LEFT_WIDTH : LEFT_WIDTH), Math.round(page.width * MOST_LEFT_PART));
+        const resultWidth = Math.round(basic.clamp(page.width * RESULT_WIDTH.part, RESULT_WIDTH.least, RESULT_WIDTH.most));
+        leftColumn.width = leftWidth;
+        codeColumn.props({ left: leftWidth, width: page.width - leftWidth - resultWidth });
+        resultColumn.place(page.width - resultWidth, resultWidth);
+    }
+
+    root.listenTo(window, "keydown", (self, event) => {
+        if (event.key === "F1") {
+            event.preventDefault();
+            openBook(null);
+        } else if (event.key === "Escape" && resultColumn.isLarge()) {
+            resultColumn.closeLarge();
+        }
+    });
+    root.onPageResize(placeColumns);
+    root.fitText = () => {
+        placeColumns();
+        codeColumn.fitText(place.stop);
+        on.refreshLeft();
+        refreshUnder();
+    };
+    Progress.onState(state => codeColumn.showSaved(state));
+    root.whenRemoved = () => {
+        Progress.onState(() => {});
+        runner.close();
+    };
+    placeColumns();
+    return place;
+}
+
+// What a stop of the code says: { line, name, text, detail, tone, title, advice }
+function stopOf(message, code) {
+    if (message.ozdenLearn === "broken") return { line: 0, tone: "danger", title: tx("The app could not look at the page"), advice: message.text };
+    if (message.ozdenLearn === "loop") {
+        const { text, detail } = Mistakes.explainLoop(message);
+        return { line: message.line, name: "", text, detail, tone: "amber", title: tx("The code was stopped at line {line}", { line: message.line }),
+            advice: tx("A loop goes on while its question is true. Something in it must change the answer.") };
+    }
+    const { text, name, line } = Mistakes.explain(message, code);
+    return { line, name, text, detail: message.text, tone: "danger", title: line ? tx("The code stopped at line {line}", { line }) : tx("The code stopped"),
+        advice: tx("The lines before it ran, the ones after it did not. Mend it and the code runs again by itself.") };
+}
+
+// *** UNDER THE PAGE: each of them answers its main button
+// The words scroll when the window is low; the buttons stay at the bottom, note (when there is one) over them
+const UNDER_FOOT = 42;
+const UNDER_NOTE = 28;
+function drawUnderParts({ words, left = () => {}, right = () => null, note = null, gap = 14 }) {
+    const foot = UNDER_FOOT + (note ? UNDER_NOTE : 0);
+    startBox({ left: 0, top: 0, width: "100%", height: "calc(100% - " + foot + "px)", color: "transparent" });
+        ScrollArea({ styleName, gap });
+            words();
+        endGroup();
+    endBox();
+    if (note) note({ left: 0, bottom: UNDER_FOOT - 4, width: "100%", height: UNDER_NOTE - 6 });
+    HGroup({ left: 0, bottom: 0, width: "100%", height: 30, align: "left center", justify: "space-between", clipContent: 0 });
+        HGroup({ hug: 1, gap: 8, align: "left center", clipContent: 0 });
+            left();
+        endGroup();
+        const btnMain = right();
+    endGroup();
+    return btnMain;
+}
+
+function drawStopUnder(stop, { goToLine, again }) {
+    return drawUnderParts({
+        words() {
+            word(stop.title, { ...reading(15, 20), fontFamily: FONT.bold, textColor: colors[stop.tone] });
+            sentence(stop.advice);
+        },
+        left: () => { if (stop.line) button("Go to the line", goToLine); },
+        right: () => button("Run again", again, { icon: "again" }),
+    });
+}
+
+function drawExampleUnder(name, close) {
+    return drawUnderParts({
+        words() {
+            word(tx("The example of {word}", { word: name }), { ...reading(15, 20), fontFamily: FONT.bold });
+            sentence(tx("Your own code waits as it is."));
+        },
+        right: () => button("Back to my page", close, { icon: "back" }),
+    });
+}

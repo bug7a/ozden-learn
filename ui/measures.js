@@ -18,6 +18,12 @@ const Measures = (function () {
     const TICK = 9;
     const PLATE = 16;
 
+    // objects: all that one line of the code has made. One of them shows its measures, many show what is different in each
+    function draw(overlay, scale, objects, props, name) {
+        if (objects.length === 1) drawObject(overlay, scale, objects[0], props, name);
+        else drawMany(overlay, scale, objects);
+    }
+
     // object: what page-side.js measured. props: the ones to show. name: its variable, or ""
     function drawObject(overlay, scale, object, props, name) {
         const [left, top, width, height, startLeft, startTop] = ["left", "top", "width", "height", "startLeft", "startTop"].map(key => object[key] * scale);
@@ -52,9 +58,34 @@ const Measures = (function () {
         drawText(left, (first + last) / 2, text, color);
     }
 
-    function drawText(centerX, centerY, text, color) {
+    function drawText(centerX, centerY, text, color, edge = 5) {
         Label({ left: centerX, top: centerY, width: "auto", height: PLATE, plainText: text, fontFamily: FONT.code, fontSize: 11, lineHeight: PLATE + "px",
-            textColor: "#FFFFFF", color, round: 3, css: { transform: "translate(-50%, -50%)", padding: "0 5px", whiteSpace: "pre" } });
+            textColor: "#FFFFFF", color, round: 3, css: { transform: "translate(-50%, -50%)", padding: "0 " + edge + "px", whiteSpace: "pre" } });
+    }
+
+    // What a loop has made: a line around each; under it the number the loop gave to its left (beside it: to its top), and
+    // from the edge of the page to the first one what all of them have in common
+    function drawMany(overlay, scale, objects) {
+        const first = objects[0];
+        const differs = prop => objects.some(object => Math.abs(object[prop] - first[prop]) > .5);
+        const isRow = differs("left") && !differs("top");
+        const isStack = differs("top") && !differs("left");
+        let lastEnd = -Infinity;
+        createIn(overlay, () => {
+            for (const object of objects) {
+                const [left, top, width, height] = ["left", "top", "width", "height"].map(key => object[key] * scale);
+                Box({ left: left - 2, top: top - 2, width: width + 4, height: height + 4, color: "transparent", border: 2, borderColor: LOOKS.minimal.focus, round: 4 });
+                const text = numberText(isRow ? object.left - object.startLeft : object.top - object.startTop);
+                const isAcross = isRow ? left + width / 2 - lastEnd > text.length * 7 : top + height / 2 - lastEnd > PLATE;
+                if (!(isRow || isStack) || !isAcross) continue;
+                if (isRow) drawText(left + width / 2, top + height + SPACE, text, INK.left, 2);
+                else drawText(left + width + SPACE + 8, top + height / 2, text, INK.top, 2);
+                lastEnd = isRow ? left + width / 2 : top + height / 2;
+            }
+            const [left, top, width, height, startLeft, startTop] = ["left", "top", "width", "height", "startLeft", "startTop"].map(key => first[key] * scale);
+            if (!isRow) drawAcross(startLeft, left, top + height / 2, numberText(first.left - first.startLeft), INK.left);
+            if (!isStack) drawDown(left + width / 2, startTop, top - 3, numberText(first.top - first.startTop), INK.top);
+        });
     }
 
     // The room between two objects, under them: what a check has seen. gap: { from, to, top, text }
@@ -73,6 +104,6 @@ const Measures = (function () {
         createIn(overlay, () => Box({ left, top, width, height, color: "transparent", round: 6, css: { border: "1.5px dashed rgba(0,0,0,.38)" } }));
     }
 
-    return { drawObject, drawGap, drawGoal };
+    return { draw, drawGap, drawGoal };
 
 })();
