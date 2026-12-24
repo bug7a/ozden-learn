@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+// Bismillah
+// winpc-web.js · Ozden Learn v0.1
+// Started Date: December 2026
+// Webpage: https://bug7a.github.io/
+// Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+// Licensed under the Apache License, Version 2.0
+// SPDX-License-Identifier: Apache-2.0
+
+// Runs the checks that need Chrome on winpc (the Windows computer of the author, `ssh winpc`), not on this computer: it
+// sends the window, the checks and the two tools of OzdenUI they use, runs them side by side and brings the pictures back.
+//
+//     node tools/winpc-web.js                        the lessons and the whole window (1140 x 642 and 1000 x 560)
+//     node tools/winpc-web.js lesson [arguments]     only checks/lesson-check.js (Ex: --only hello)
+//     node tools/winpc-web.js window [arguments]     only checks/window-check.js; --pictures: they come to _screenshots/
+//     node tools/winpc-web.js shot [arguments]       a picture: test/screenshot.js of OzdenUI with these arguments, the page
+//                                                    is the window; --kept '{...}': what the app has kept (progress.js)
+// The exit code is 0 only when every part passed.
+
+"use strict";
+
+const { execFileSync, spawnSync } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+
+const PROJECT = path.join(__dirname, "..");
+const OZDENUI = path.join(PROJECT, "../..");
+const PLACE = "__projects/ozden-learn/";
+const PAGE = PLACE + "ui/index.html";
+const REMOTE = "claude/ozden-learn-web";
+// The warnings of the SSH server of winpc about its key exchange, on every call
+const NOISE = /post-quantum|store now, decrypt later|openssh\.com\/pq|may need to be upgraded/;
+
+function partsOf([kind, ...rest]) {
+    if (kind === "lesson") return [{ name: "lesson", args: [PLACE + "checks/lesson-check.js", ...rest] }];
+    if (kind === "window") {
+        const args = rest.flatMap(option => option === "--pictures" ? [option, "_screenshots"] : [option]);
+        return [{ name: "window", args: [PLACE + "checks/window-check.js", ...args] }];
+    }
+    if (kind === "shot") {
+        const at = rest.indexOf("--kept");
+        const kept = at < 0 ? [] : rest.splice(at, 2);
+        const keeps = kept.length ? ["--init", "try { localStorage.setItem('ozden-learn', " + JSON.stringify(kept[1]) + ") } catch (error) {}"] : [];
+        return [{ name: "shot", args: ["test/screenshot.js", PAGE, ...keeps, ...rest] }];
+    }
+    if (kind) throw new Error("unknown part: " + kind + " (see the top of tools/winpc-web.js)");
+    return [
+        { name: "lesson", args: [PLACE + "checks/lesson-check.js"] },
+        { name: "window", args: [PLACE + "checks/window-check.js"] },
+        { name: "window-small", args: [PLACE + "checks/window-check.js", "--size", "1000x560"] },
+    ];
+}
+
+// Runs on winpc: every part at once, what each one printed after the other. WHY a file: the quotes of the arguments break
+// on their way through ssh and PowerShell
+function runThere() {
+    const { spawn } = require("child_process");
+    const parts = JSON.parse(require("fs").readFileSync("parts.json", "utf8"));
+    const ends = parts.map(({ name, args }) => new Promise(done => {
+        const program = spawn(process.execPath, args);
+        let text = "";
+        program.stdout.on("data", data => text += data);
+        program.stderr.on("data", data => text += data);
+        program.on("close", code => done({ name, code, text }));
+    }));
+    Promise.all(ends).then(answers => {
+        for (const { name, code, text } of answers) console.log(text.trimEnd().split("\n").map(line => name + ": " + line).join("\n") + (code ? "\n" + name + ": exit code " + code : ""));
+        process.exitCode = answers.some(({ code }) => code) ? 1 : 0;
+    });
+}
+
+function remote(command) {
+    const { status, stdout, stderr } = spawnSync("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "winpc", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + command], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    process.stdout.write(stdout.replace(/\r/g, ""));
+    const errors = stderr.split("\n").filter(line => line.trim() && !NOISE.test(line));
+    if (errors.length) console.error(errors.join("\n"));
+    return status;
+}
+
+function main() {
+    const parts = partsOf(process.argv.slice(2));
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), "ozden-learn-web-"));
+    try {
+        const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "ui", "checks"], { cwd: PROJECT, encoding: "utf8" })
+            .split("\0").filter(file => file && fs.existsSync(path.join(PROJECT, file))).map(file => PLACE + file);
+        fs.writeFileSync(path.join(work, "parts.json"), JSON.stringify(parts));
+        fs.writeFileSync(path.join(work, "run.js"), "(" + runThere + ")();\n");
+        fs.writeFileSync(path.join(work, "files"), [...files, "test/_chrome.js", "test/screenshot.js"].join("\n") + "\n");
+        execFileSync("tar", ["-czf", path.join(work, "web.tgz"), "-T", path.join(work, "files")], { cwd: OZDENUI, env: { ...process.env, COPYFILE_DISABLE: "1" } });
+        remote("New-Item -ItemType Directory -Force -Path \"$HOME\\" + REMOTE.replace("/", "\\") + "\" | Out-Null");
+        execFileSync("scp", ["-q", ...["web.tgz", "parts.json", "run.js"].map(name => path.join(work, name)), "winpc:" + REMOTE + "/"], { stdio: ["ignore", "inherit", "ignore"] });
+        // WHY the folders go first: a file deleted here must not stay there, nor a picture of an older run
+        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', 'test', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
+            "New-Item -ItemType Directory _screenshots | Out-Null; tar -xzf web.tgz; $env:NODE_PATH = \"$HOME\\claude\\js-components\\__video\\node_modules\"; " +
+            "$env:CHROME_PATH = \"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\"; node run.js; $code = $LASTEXITCODE; " +
+            "if (Get-ChildItem _screenshots) { tar -czf pictures.tgz -C _screenshots . } elseif (Test-Path pictures.tgz) { Remove-Item pictures.tgz }; exit $code");
+        const hasPictures = spawnSync("scp", ["-q", "winpc:" + REMOTE + "/pictures.tgz", work + "/"], { stdio: "ignore" }).status === 0;
+        if (hasPictures) {
+            const folder = path.join(PROJECT, "_screenshots/winpc");
+            fs.rmSync(folder, { recursive: true, force: true });
+            fs.mkdirSync(folder, { recursive: true });
+            execFileSync("tar", ["-xzf", path.join(work, "pictures.tgz"), "-C", folder]);
+            console.log("pictures: " + fs.readdirSync(folder).map(name => "_screenshots/winpc/" + name).join(" "));
+        }
+        console.log("WINPC WEB: " + (status ? "FAILED" : "ALL PASS"));
+        process.exitCode = status ? 1 : 0;
+    } finally {
+        fs.rmSync(work, { recursive: true, force: true });
+    }
+}
+
+main();
