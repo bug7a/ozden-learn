@@ -13,13 +13,11 @@
 // in the same thread as the window, which would freeze with it. The lines keep their numbers.
 const LoopGuard = (function () {
 
-    const TOKENS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|[A-Za-z_$][\w$]*|\s+|[\s\S]/g;
-    const IS_NAME = /^[A-Za-z_$]/;
-    const IS_SPACE = /^(\s|\/\/|\/\*)/;
+    const { textBefore, nextIndex } = CodeTokens;
     const NOT_VALUES = ["true", "false", "null", "undefined", "typeof", "instanceof", "in", "new", "this", "await", "function"];
 
     function guard(code) {
-        const tokens = [...code.matchAll(TOKENS)].map(match => ({ text: match[0], at: match.index }));
+        const tokens = CodeTokens.of(code);
         const inserts = [];
         tokens.forEach((token, index) => {
             if (token.text !== "while" && token.text !== "for") return;
@@ -28,18 +26,6 @@ const LoopGuard = (function () {
             if (question) inserts.push(...insertsOf(code, tokens, token, question));
         });
         return applyInserts(code, inserts);
-    }
-
-    function textBefore(tokens, index) {
-        let i = index - 1;
-        while (i >= 0 && IS_SPACE.test(tokens[i].text)) i--;
-        return i < 0 ? "" : tokens[i].text;
-    }
-
-    function nextIndex(tokens, index) {
-        let i = index + 1;
-        while (i < tokens.length && IS_SPACE.test(tokens[i].text)) i++;
-        return i;
     }
 
     // The tokens of the question: all of (...) in a while, the part between the two ; in a for
@@ -74,7 +60,7 @@ const LoopGuard = (function () {
     // The variables of the question: their values say why the loop went on
     function namesIn(tokens) {
         const names = tokens.filter((token, i) => {
-            if (!IS_NAME.test(token.text) || NOT_VALUES.includes(token.text)) return false;
+            if (!CodeTokens.isName(token) || NOT_VALUES.includes(token.text)) return false;
             return textBefore(tokens, i) !== "." && tokens[nextIndex(tokens, i)]?.text !== "(";
         });
         return [...new Set(names.map(token => token.text))];

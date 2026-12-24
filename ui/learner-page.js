@@ -13,16 +13,21 @@
 // the commands of the app.
 const LearnerPage = (function () {
 
-    const PAGE_FILES = ["loop-guard.js", "page-side.js"];
+    const PAGE_FILES = ["code-tokens.js", "loop-guard.js", "page-side.js"];
     const fileTexts = new Map();
 
-    // basicPath, base: from the address of the window. onMessage gets what page-side.js sends. Answers a way to close it
-    function open({ lessonKey, stepIndex, code, basicPath, container = document.body, onMessage }) {
+    // mode: "show" for the learner, "check" for the hidden copy the checks look at. basicFiles: the library, from the
+    // address of the window. filesAt: where the frame finds the files of the app. openPage(html): gives the address the
+    // page is at; without it the page is written into the frame. onMessage gets what page-side.js sends.
+    function open({ mode = "check", lessonKey, stepIndex, code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
         const { width, height } = OzdenLessons[lessonKey].page;
         Object.assign(frame.style, { width: width + "px", height: height + "px", border: "0" });
-        pageHtml({ lessonKey, stepIndex, code, basicPath }).then(html => { frame.srcdoc = html; });
+        pageHtml({ mode, lessonKey, stepIndex, code, basicFiles, filesAt }).then(async html => {
+            if (openPage) frame.src = await openPage(html);
+            else frame.srcdoc = html;
+        });
 
         const listen = event => {
             if (event.source === frame.contentWindow && event.data?.ozdenLearn) onMessage(event.data);
@@ -31,6 +36,7 @@ const LearnerPage = (function () {
         container.append(frame);
         return {
             frame,
+            ask: question => frame.contentWindow?.postMessage(question, "*"),
             close() {
                 window.removeEventListener("message", listen);
                 frame.remove();
@@ -46,15 +52,15 @@ const LearnerPage = (function () {
         return "<script>" + text.split("<\/script").join("<\\/script").split("<!--").join("<\\!--") + "<\/script>";
     }
 
-    async function pageHtml({ lessonKey, stepIndex, code, basicPath }) {
-        const address = file => new URL(file, document.baseURI).href;
-        const scripts = await Promise.all([basicPath + "basic.js", ...PAGE_FILES, "lessons/" + lessonKey + "/lesson.js"].map(inlineScript));
+    async function pageHtml({ mode, lessonKey, stepIndex, code, basicFiles, filesAt }) {
+        const address = file => new URL(file, filesAt).href;
+        const scripts = await Promise.all([basicFiles.script, ...PAGE_FILES, "lessons/" + lessonKey + "/lesson.js"].map(inlineScript));
         // WHY \u003c: a closing tag in the code of the learner would end the script
-        const facts = JSON.stringify({ lessonKey, stepIndex, code }).split("<").join("\\u003c");
+        const facts = JSON.stringify({ mode, lessonKey, stepIndex, code }).split("<").join("\\u003c");
         return [
             "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">",
             '<base href="' + address("lessons/" + lessonKey + "/") + '">',
-            '<link rel="stylesheet" href="' + address(basicPath + "basic.css") + '">',
+            '<link rel="stylesheet" href="' + address(basicFiles.style) + '">',
             ...scripts,
             "<script>OzdenLearn.startPage(" + facts + ")<\/script>",
             "</head><body></body></html>",

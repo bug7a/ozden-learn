@@ -11,7 +11,10 @@
 // The dice, from 01-basic-js-by-example/_first-coding-projects/04-dice.htm, in seven steps.
 // A text is { en, tr }; `code` in it is shown as code. say: the comments and the texts of the code in one language.
 // A check looks at the page that runs, never at the text of the code, so every way of writing it that works is right.
-// It answers true or false, or { isDone, now }: now is what is on the page at that moment.
+// It answers true or false, or { isDone, now, how, gap }: now is what is on the page at that moment, how the sum behind
+// it, gap the place between two objects ({ from, to, top, text }) that is drawn on the page until the check passes.
+// opening: the code of a step before the learner writes; its lines come into the learner's own code (code-merge.js).
+// goal: where the thing of the step will stand, drawn on the page until the first check passes.
 
 var OzdenLessons = window.OzdenLessons || {};
 
@@ -24,9 +27,11 @@ OzdenLessons.dice = (function () {
     // *** WHAT THE CHECKS ASK
     const isPicture = (icon, face) => Boolean(icon) && icon.isShown && icon.file.endsWith("dice" + face + ".png");
     const gapOf = ([first, second]) => second.left - (first.left + first.width);
+    const gapSum = ([first, second]) => first.left + " + " + first.width + " + " + gapOf([first, second]) + " = " + second.left;
     const facesOf = (look, index) => look.pressManyTimes(PRESSES).map(({ icons }) => icons[index]?.file.match(/images\/dice(.*)\.png$/)?.[1]);
     const turnsOf = (look, index) => look.pressManyTimes(PRESSES).map(({ icons }) => icons[index]?.turn);
     const numbersOf = look => look.pressManyTimes(PRESSES).map(({ text }) => (String(text).match(/\d+/g) || []).map(Number));
+    const gapPlace = ([first, second]) => ({ from: first.left + first.width, to: second.left, top: first.top + first.height, text: gapOf([first, second]) + " px" });
     const isDieNumber = number => Number(number) >= 1 && Number(number) <= 6 && Number.isInteger(Number(number));
     const countOf = values => new Set(values).size;
 
@@ -50,7 +55,10 @@ OzdenLessons.dice = (function () {
         "    btnRoll = Button({", "        left: 235,", "        top: 200,", say("        text: \"Roll\",", "        text: \"Zar at\","), "    });",
         "    btnRoll.on(\"click\", rollTheDice);",
     ];
-    const randomNumbers = ["    const number1 = random(1, 6);", "    const number2 = random(1, 6);"];
+    const THREE = "    imgDice2.load(\"images/dice3.png\");";
+    const randomNumbers = say => [say("    // Two random numbers", "    // İki rastgele sayı"), "    const number1 = random(1, 6);", "    const number2 = random(1, 6);"];
+    // Where the learner writes: a comment that says it, and an empty line for the caret
+    const place = (say, english, turkish, indent = "    ") => ["", say(indent + "// " + english + ": write it here", indent + "// " + turkish + ": buraya yaz"), indent];
     const numbersToPictures = ["", "    imgDice1.load(\"images/dice\" + number1 + \".png\");", "    imgDice2.load(\"images/dice\" + number2 + \".png\");"];
     const turns = ["", "    imgDice1.rotate = random(0, 90);", "    imgDice2.rotate = random(0, 90);"];
 
@@ -65,7 +73,9 @@ OzdenLessons.dice = (function () {
 
     const NAMES = ["imgDice1", "imgDice2", "btnRoll"];
     const wholeStart = say => [...pageColor, ...firstDie(say), ...secondDie(say), ...rollButton(say)];
-    const withRoll = roll => say => program(say, { names: NAMES, start: wholeStart(say), roll });
+    const withRoll = roll => say => program(say, { names: NAMES, start: wholeStart(say), roll: roll(say) });
+    const showsNumbers = say => [THREE, "", ...randomNumbers(say), "", "    btnRoll.text = number1 + \" - \" + number2;"];
+    const showsPictures = say => [...randomNumbers(say), ...numbersToPictures];
 
     return {
         key: "dice",
@@ -73,9 +83,7 @@ OzdenLessons.dice = (function () {
         about: { en: "Two dice show two random numbers when the button is pressed.", tr: "Düğmeye basınca iki zar rastgele birer sayı gösterir." },
         learns: { en: "Pictures and random numbers", tr: "Resim ve rastgele sayı" },
         page: { width: 600, height: 420 },
-
-        // The code of the first step, before the learner writes anything
-        firstCode: say => program(say, { start: [say("    // The color of the page: write it here", "    // Sayfanın rengi: buraya yaz"), "    "] }),
+        files: [1, 2, 3, 4, 5, 6].map(face => "images/dice" + face + ".png"),
 
         steps: [
             {
@@ -95,6 +103,7 @@ OzdenLessons.dice = (function () {
                 hints: [
                     { en: "The name of the color stands in quotes, and the line ends with `;`", tr: "Rengin adı tırnak içinde durur, satır `;` ile biter" },
                 ],
+                opening: say => program(say, { start: place(say, "The color of the page", "Sayfanın rengi").slice(1) }),
                 solution: say => program(say, { start: pageColor }),
             },
             {
@@ -130,6 +139,8 @@ OzdenLessons.dice = (function () {
                     { en: "The pictures are in the folder images: `images/dice1.png`", tr: "Resimler images klasöründe: `images/dice1.png`" },
                     { en: "First `imgDice1 = Icon({ ... });`, then `imgDice1.load(\"...\");`", tr: "Önce `imgDice1 = Icon({ ... });`, sonra `imgDice1.load(\"...\");`" },
                 ],
+                goal: { left: 175, top: 50, width: DIE, height: DIE },
+                opening: say => program(say, { names: NAMES.slice(0, 1), start: [...pageColor, ...place(say, "The first die", "Birinci zar")] }),
                 solution: say => program(say, { names: NAMES.slice(0, 1), start: [...pageColor, ...firstDie(say)] }),
             },
             {
@@ -154,7 +165,7 @@ OzdenLessons.dice = (function () {
                     },
                     {
                         text: { en: "There are 50 px between them", tr: "Arada 50 px var" },
-                        test: look => ({ isDone: gapOf(look.icons()) === 50, now: gapOf(look.icons()) + " px" }),
+                        test: look => ({ isDone: gapOf(look.icons()) === 50, now: gapOf(look.icons()) + " px", how: gapSum(look.icons()), gap: gapPlace(look.icons()) }),
                     },
                     { text: { en: "The second die shows 6", tr: "İkinci zar 6 gösteriyor" }, test: look => isPicture(look.icons()[1], 6) },
                 ],
@@ -162,6 +173,8 @@ OzdenLessons.dice = (function () {
                     { en: "Where does the first die end? Leave 50 px after that place.", tr: "Birinci zar nerede bitiyor? O yerden sonra 50 px boşluk bırak." },
                     { en: "175 + 100 + 50 = ?", tr: "175 + 100 + 50 = ?" },
                 ],
+                goal: { left: 325, top: 50, width: DIE, height: DIE },
+                opening: say => program(say, { names: NAMES.slice(0, 2), start: [...pageColor, ...firstDie(say), ...place(say, "The second die", "İkinci zar")] }),
                 solution: say => program(say, { names: NAMES.slice(0, 2), start: [...pageColor, ...firstDie(say), ...secondDie(say)] }),
             },
             {
@@ -192,7 +205,12 @@ OzdenLessons.dice = (function () {
                     { en: "The dice end at 50 + 100 = 150 from the top. The button starts lower.", tr: "Zarlar üstten 50 + 100 = 150'de biter. Düğme daha aşağıda başlar." },
                     { en: "In `rollTheDice` load another picture into the second die: `images/dice3.png`", tr: "`rollTheDice` içinde ikinci zara başka bir resim yükle: `images/dice3.png`" },
                 ],
-                solution: withRoll(["    imgDice2.load(\"images/dice3.png\");"]),
+                goal: { left: 235, top: 200, width: 130, height: 50 },
+                opening: say => program(say, {
+                    names: NAMES, start: [...pageColor, ...firstDie(say), ...secondDie(say), ...place(say, "The button under the dice", "Zarların altındaki düğme")],
+                    roll: place(say, "The work of the button", "Düğmenin işi").slice(1),
+                }),
+                solution: withRoll(() => [THREE]),
             },
             {
                 key: "random",
@@ -217,7 +235,8 @@ OzdenLessons.dice = (function () {
                 hints: [
                     { en: "Two names, two picks: `number1` and `number2`", tr: "İki ad, iki seçim: `number1` ve `number2`" },
                 ],
-                solution: withRoll([...randomNumbers, "", "    btnRoll.text = number1 + \" - \" + number2;"]),
+                opening: withRoll(say => [THREE, ...place(say, "Two random numbers", "İki rastgele sayı")]),
+                solution: withRoll(showsNumbers),
             },
             {
                 key: "pictures",
@@ -226,7 +245,8 @@ OzdenLessons.dice = (function () {
                     { en: "The files are dice1.png, dice2.png ... dice6.png: only the number changes.", tr: "Dosyaların adı dice1.png, dice2.png ... dice6.png: yalnız sayı değişir." },
                     { en: "`+` joins texts. When `number1` is 4, `\"images/dice\" + number1 + \".png\"` is `\"images/dice4.png\"`.",
                         tr: "`+` yazıları birleştirir. `number1` 4 ise `\"images/dice\" + number1 + \".png\"`, `\"images/dice4.png\"` olur." },
-                    { en: "The button does not have to show the numbers any more: you can delete that line.", tr: "Düğmenin artık sayıları göstermesi gerekmez: o satırı silebilirsin." },
+                    { en: "Delete the line that always shows dice3.png. The button does not have to show the numbers any more either.",
+                        tr: "Hep dice3.png gösteren satırı sil. Düğmenin de artık sayıları göstermesi gerekmez." },
                 ],
                 task: { en: "At every press each die shows the picture of its own number.", tr: "Her basışta her zar kendi sayısının resmini göstersin." },
                 checks: [
@@ -250,7 +270,8 @@ OzdenLessons.dice = (function () {
                 hints: [
                     { en: "`imgDice1` takes `number1`, `imgDice2` takes `number2`", tr: "`imgDice1`, `number1` sayısını; `imgDice2`, `number2` sayısını alır" },
                 ],
-                solution: withRoll([...randomNumbers, ...numbersToPictures]),
+                opening: withRoll(say => [...showsNumbers(say), ...place(say, "The pictures of the numbers", "Sayıların resimleri")]),
+                solution: withRoll(showsPictures),
             },
             {
                 key: "turn",
@@ -276,7 +297,8 @@ OzdenLessons.dice = (function () {
                 hints: [
                     { en: "`imgDice1.rotate = random(0, 90);`, then the same for the second die", tr: "`imgDice1.rotate = random(0, 90);`, sonra aynısı ikinci zar için" },
                 ],
-                solution: withRoll([...randomNumbers, ...numbersToPictures, ...turns]),
+                opening: withRoll(say => [...showsPictures(say), ...place(say, "The turn of the dice", "Zarların dönüşü")]),
+                solution: withRoll(say => [...showsPictures(say), ...turns]),
             },
         ],
 

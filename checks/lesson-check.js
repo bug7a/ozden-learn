@@ -7,22 +7,26 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Runs every step of every lesson in the real frame of the learner, in headless Chrome:
-//   - what a step opens with must not pass, its solution must pass, in both languages;
+//   - what a step opens with must run and not pass, its solution must pass, in both languages;
+//   - a learner whose code differs from the lesson (LEARNERS) goes through every step: the lines of the lesson come into
+//     that code, the opening runs and the solution passes;
 //   - the usual mistakes (MISTAKES) must be seen, with what the page shows now;
 //   - a mistake in the code is reported with its line, a loop that never ends is stopped and the window stays alive.
 //
 //     node checks/lesson-check.js            ends with LESSON CHECK: ALL PASS, or exit code 1
 //
-// It needs the repository of OzdenUI around it (../../test/_chrome.js, ../../basic/).
+// It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
 "use strict";
 
 const path = require("path");
+const fs = require("fs");
 const chrome = require(path.join(__dirname, "../../../test/_chrome.js"));
+const { CodeMerge } = uiScripts(["code-merge.js"], ["CodeMerge"]);
 
 const UI = "/__projects/ozden-learn/ui/";
 const HOST = UI + "__lesson-check__.htm";
-const TOGETHER = 6;                 // frames open at once
+const TOGETHER = 8;                 // frames open at once
 const LONGEST_CASE = 4000;          // ms: a case takes about 0.2 s, one that is stopped 1 s
 const MOST_SILENT = 6;              // so many cases with no answer: the frame itself is broken, the rest would only wait
 const LANGUAGES = ["en", "tr"];
@@ -53,6 +57,25 @@ const OTHER_WAYS = [
     { lesson: "dice", step: "turn", what: "a loop that ends", from: "const number1", to: "for (let i = 0; i < 3; i++) { random(1, 6); }\n    const number1" },
 ];
 
+// How a learner writes the same page in another way, at the step named; what is written stays until the end
+const LEARNERS = [
+    { lesson: "dice", what: "changes nothing", change: {} },
+    { lesson: "dice", what: "another color, one line for each die", change: {
+        color: code => code.replace("whitesmoke", "gold"),
+        "first-die": code => code.replace(/Icon\(\{\s+left: 175,\s+top: 50,\s+width: 100,\s+height: 100,\s+\}\)/, "Icon({ left: 175, top: 50, width: 100, height: 100 })"),
+    } },
+    { lesson: "dice", what: "no comments, other quotes, no semicolons", change: {
+        "second-die": code => code.replace(/^\s*\/\/.*\n/gm, "").replace(/"/g, "'").replace(/;$/gm, ""),
+    } },
+    { lesson: "dice", what: "a title of its own over and under the code", change: {
+        color: code => "// My first game\n\n" + code + "\n// The end\n",
+        button: code => code.replace("top: 200", "top: 230").replace("    btnRoll.on(", "    btnRoll.color = \"gold\";\n    btnRoll.on("),
+    } },
+    { lesson: "dice", what: "keeps the line that says where to write", change: {
+        "first-die": (code, opening) => code.replace("// Birinci zar", opening.match(/\/\/ Birinci zar.*/)[0]),
+    } },
+];
+
 const ROLL_END = "    imgDice2.rotate = random(0, 90);\n";
 const STOPS = [
     { what: "a name that is not there", from: "btnRoll.on(", to: "btnRol.on(", type: "error", text: "btnRol is not defined", at: "btnRol.on(" },
@@ -65,6 +88,12 @@ const STOPS = [
     { what: "for that goes the wrong way", from: ROLL_END, to: ROLL_END + "    for (let i = 1; i > 0; i++) { } // while (1)\n", type: "loop", at: "for (" },
 ];
 
+// The scripts of the window declare names, they export nothing
+function uiScripts(files, names) {
+    const text = files.map(file => fs.readFileSync(path.join(__dirname, "../ui", file), "utf8")).join("\n");
+    return new Function(text + "\nreturn { " + names.join(", ") + " };")();
+}
+
 // *** THE CASES
 function changed(code, { from, to, what }) {
     const result = code.replace(from, typeof to === "string" ? () => to : to);
@@ -76,15 +105,35 @@ function lineOf(code, text) {
     return code.slice(0, code.lastIndexOf(text)).split("\n").length;
 }
 
-// facts: { dice: { firstCode: { en, tr }, steps: [{ key, checkCount, solution: { en, tr } }] } }
+// A learner goes from step to step: the opening comes into the code, then the solution, then the learner's own change
+function learnerCases(learner, { steps }) {
+    const inTurkish = steps.map(step => ({ key: step.key, opening: step.opening.tr, solution: step.solution.tr }));
+    const cases = [];
+    let code = "";
+    inTurkish.forEach(({ key, opening, solution }, stepIndex) => {
+        const name = "learner · " + learner.what + " · " + key;
+        const opened = stepIndex ? CodeMerge.merge(inTurkish[stepIndex - 1].solution, code, opening, { keepMine: true }) : opening;
+        cases.push({ name: name + " · as it opens", lesson: learner.lesson, stepIndex, code: opened, expect: "open" });
+        code = CodeMerge.merge(opening, opened, solution);
+        const change = learner.change[key];
+        if (change) {
+            const mine = change(code, opening);
+            if (mine === code) throw new Error("The change of the learner changes nothing: " + name);
+            code = mine;
+        }
+        cases.push({ name: name + " · solution", lesson: learner.lesson, stepIndex, code, expect: "pass" });
+    });
+    return cases;
+}
+
+// facts: { dice: { steps: [{ key, checkCount, opening: { en, tr }, solution: { en, tr } }] } }
 function casesOf(facts) {
     const cases = [];
-    for (const [lesson, { firstCode, steps }] of Object.entries(facts)) {
+    for (const [lesson, { steps }] of Object.entries(facts)) {
         for (const language of LANGUAGES) {
             steps.forEach((step, stepIndex) => {
-                const before = stepIndex ? steps[stepIndex - 1].solution[language] : firstCode[language];
                 const name = lesson + " · " + step.key + " · " + language;
-                cases.push({ name: name + " · as it opens", lesson, stepIndex, code: before, expect: "open" });
+                cases.push({ name: name + " · as it opens", lesson, stepIndex, code: step.opening[language], expect: "open" });
                 cases.push({ name: name + " · solution", lesson, stepIndex, code: step.solution[language], expect: "pass", count: step.checkCount });
             });
         }
@@ -101,6 +150,7 @@ function casesOf(facts) {
         const { solution, ...place } = fromSolution(way);
         cases.push({ ...place, name: way.lesson + " · " + way.step + " · " + way.what, code: changed(solution, way), expect: "pass" });
     }
+    for (const learner of LEARNERS) cases.push(...learnerCases(learner, facts[learner.lesson]));
     for (const stop of STOPS) {
         const { solution, ...place } = fromSolution({ lesson: "dice", step: "turn" });
         const code = changed(solution, stop);
@@ -147,8 +197,7 @@ function readFacts() {
     const languages = { en: (english, turkish) => english, tr: (english, turkish) => turkish };
     const inBoth = make => Object.fromEntries(Object.entries(languages).map(([name, say]) => [name, make(say)]));
     return Object.fromEntries(Object.values(OzdenLessons).map(lesson => [lesson.key, {
-        firstCode: inBoth(lesson.firstCode),
-        steps: lesson.steps.map(step => ({ key: step.key, checkCount: step.checks.length, solution: inBoth(step.solution) })),
+        steps: lesson.steps.map(step => ({ key: step.key, checkCount: step.checks.length, opening: inBoth(step.opening), solution: inBoth(step.solution) })),
     }]));
 }
 
@@ -177,7 +226,7 @@ function runCase({ lesson, stepIndex, code }, longest) {
         };
         const timer = setTimeout(end, longest);
         const opened = LearnerPage.open({
-            lessonKey: lesson, stepIndex, code, basicPath: "../../../basic/",
+            lessonKey: lesson, stepIndex, code, basicFiles: { script: "basic/basic.min.js", style: "basic/basic.min.css" },
             onMessage(message) {
                 messages.push(message);
                 if (["checked", "broken"].includes(message.ozdenLearn)) end();

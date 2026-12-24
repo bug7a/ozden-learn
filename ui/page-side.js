@@ -8,8 +8,9 @@
 
 "use strict";
 
-// The part of Ozden Learn that lives in the page of the learner: it runs the code, reports a mistake with its line,
-// stops a loop that never ends and looks at the page for the checks of the step. It says all of it with postMessage.
+// The part of Ozden Learn that lives in the page of the learner: it runs the code, reports a mistake with its line and
+// stops a loop that never ends. It says all of it with postMessage. The page runs twice: the one the learner sees
+// ("show") tells which object is under the mouse, a hidden copy of it ("check") is looked at and pressed by the checks.
 // WHY one global name: every other name of the page belongs to the learner.
 const OzdenLearn = (function () {
 
@@ -18,6 +19,7 @@ const OzdenLearn = (function () {
     const CODE_NAME = "code.js";    // the name of the learner's code in the errors
     let runBegan = 0;
     let hasStopped = false;
+    const madeAt = new Map();       // object -> the line of the code that made it
 
     function send(type, more = {}) {
         // WHY "*": the frame has no origin of its own, and nothing secret is in these messages
@@ -25,14 +27,19 @@ const OzdenLearn = (function () {
     }
 
     // *** THE CODE
-    function startPage({ lessonKey, stepIndex, code }) {
+    function startPage({ mode, lessonKey, stepIndex, code }) {
         window.addEventListener("error", reportError);
+        rememberLines();
         runCode(code);
+        if (mode === "show") {
+            showPage();
+            return;
+        }
         // After the listener of basic.js, which calls start()
         window.addEventListener("load", async () => {
             try {
                 await picturesSettled();
-                const { checks } = OzdenLessons[lessonKey].steps[stepIndex];
+                const checks = OzdenLessons[lessonKey].steps[stepIndex]?.checks || [];
                 send("checked", { results: hasStopped ? [] : checks.map(runCheck) });
             } catch (error) {
                 // WHY: a fault of the app itself, not of the learner: without a word of it the window would wait forever
@@ -67,8 +74,8 @@ const OzdenLearn = (function () {
     // A mistake may come out in basic.js: its line is then the one of the learner that called it
     function lineOf(event) {
         if (event.filename.endsWith(CODE_NAME)) return event.lineno;
-        const called = String(event.error?.stack).split(CODE_NAME + ":")[1];
-        if (called) return parseInt(called, 10);
+        const called = lineInStack(event.error?.stack);
+        if (called) return called;
         // WHY: code that can not be read never ran, so its mistake carries no name of a file, but its line is right
         return event.error instanceof SyntaxError ? event.lineno : 0;
     }
@@ -94,6 +101,64 @@ const OzdenLearn = (function () {
         } catch {
             return {};
         }
+    }
+
+    // *** THE PAGE THE LEARNER SEES
+    function showPage() {
+        window.addEventListener("load", async () => {
+            await picturesSettled();
+            if (!hasStopped) send("ran");
+        });
+        window.addEventListener("message", answerWindow);
+        let last = null;
+        const tellOver = object => {
+            if (object === last) return;
+            last = object;
+            send("over", { object: object && measuresOf(object) });
+        };
+        document.addEventListener("mousemove", event => tellOver(objectAt(event.clientX, event.clientY)));
+        document.documentElement.addEventListener("mouseleave", () => tellOver(null));
+        document.addEventListener("mousedown", () => tellOver(null));
+    }
+
+    // What the window asks: the object made at a line, after a new value of one of its measures when set is given
+    function answerWindow(event) {
+        if (event.source !== window.parent || event.data?.ozdenLearnAsks !== "measure") return;
+        const { ticket, first, last, set } = event.data;
+        const isMadeThere = made => madeAt.get(made) >= first && madeAt.get(made) <= last;
+        const object = [...madeAt.keys()].find(made => isMadeThere(made) && made.elem.isConnected);
+        if (object && set) object[set.prop] = set.value;
+        send("measured", { ticket, object: object ? measuresOf(object) : null });
+    }
+
+    // WHY from a stack: the line is known only while the object is being made
+    function rememberLines() {
+        for (const name of ["Box", "Button", "Label", "Input", "Icon", "startBox", "HGroup", "VGroup"]) {
+            const make = window[name];
+            window[name] = function (...params) {
+                const line = lineInStack(new Error().stack);
+                const object = make.apply(this, params);
+                if (line && object) madeAt.set(object, line);
+                return object;
+            };
+        }
+    }
+
+    const lineInStack = stack => parseInt(String(stack).split(CODE_NAME + ":")[1], 10) || 0;
+
+    // left, top: from the corner of the page; startLeft, startTop: the corner its own left and top are counted from
+    function measuresOf(object) {
+        const placed = objectsIn(page.mainBox).find(item => item.object === object);
+        if (!placed) return null;
+        const { left, top } = placed;
+        return { line: madeAt.get(object), left, top, width: object.width, height: object.height, startLeft: left - object.left, startTop: top - object.top };
+    }
+
+    // The one on top
+    function objectAt(x, y) {
+        const isOver = ({ object, left, top }) => madeAt.has(object) && object.visible != 0 &&
+            x >= left && y >= top && x < left + object.width && y < top + object.height;
+        return objectsIn(page.mainBox).reverse().find(isOver)?.object || null;
     }
 
     // *** THE CHECKS: what is on the page, whatever its names are in the code
