@@ -9,6 +9,8 @@
 #   tools/winpc-check.sh              tests, Clippy, the window check
 #   tools/winpc-check.sh --no-window  without the window (nobody signed in at winpc, or no screen free)
 #   tools/winpc-check.sh --no-build   only the window again, with the program built there last
+#   tools/winpc-check.sh --install    the same, then the installer: it is made, installed for the user, the installed app
+#                                     opens once with a folder of its own, then it is uninstalled again
 # The picture of the window goes to _screenshots/. The exit code is 0 only when every step passed.
 #
 # Started Date: December 2026
@@ -22,10 +24,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 WINDOW=1
 BUILD=1
+INSTALL=0
 for option in "$@"; do
     case "$option" in
         --no-window) WINDOW=0 ;;
         --no-build) BUILD=0 ;;
+        --install) INSTALL=1 ;;
         *) echo "unknown option: $option (see the top of $0)" >&2; exit 2 ;;
     esac
 done
@@ -41,7 +45,7 @@ remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 winpc "$1" 2>&1 | LC_ALL=C 
 
 if [ "$BUILD" = 1 ]; then
     echo "== build, tests and Clippy on winpc"
-    git ls-files -z --cached --others --exclude-standard -- Cargo.lock Cargo.toml LICENSE NOTICE src-tauri ui checks/window-steps.js |
+    git ls-files -z --cached --others --exclude-standard -- Cargo.lock Cargo.toml LICENSE NOTICE THIRD-PARTY-NOTICES.txt src-tauri ui checks/window-steps.js |
         COPYFILE_DISABLE=1 tar --null -T - -czf "$WORK/source.tgz"
     remote "New-Item -ItemType Directory -Force -Path \"\$env:USERPROFILE\\$REMOTE\" | Out-Null"
     scp -q "$WORK/source.tgz" tools/winpc-check.ps1 "winpc:$(echo "$REMOTE" | tr '\\' '/')/"
@@ -64,5 +68,23 @@ if [ "$WINDOW" = 1 ]; then
         exit 3
     fi
     grep -q "WINDOW CHECK: ALL PASS" "$WORK/window.txt" || { tail -20 "$WORK/window.txt"; exit 1; }
+fi
+
+if [ "$INSTALL" = 1 ]; then
+    echo "== the installer on winpc"
+    script() { remote "powershell -ExecutionPolicy Bypass -File \"\$env:USERPROFILE\\$REMOTE\\winpc-check.ps1\" $1"; }
+    script install | tee "$WORK/install.txt"
+    grep -q "^installed: " "$WORK/install.txt" || exit 1
+    FOLDER="$(sed -n 's/^folder: //p' "$WORK/install.txt")"
+    PICTURE="$PWD/_screenshots/$(date +%Y-%m-%d-%H%M%S)-winpc-installed.png"
+    mkdir -p _screenshots
+    # WHY a folder of its own: the real one of the person at winpc is never opened
+    (cd "$OZDENUI" && _ai-tools/winpc-window.sh --title "Ozden Learn" --out "$PICTURE" \
+        --wait 5 --dir "$FOLDER" --exe "$FOLDER\\ozden-learn.exe" --env "OZDEN_LEARN_CONFIG_DIR=$(sed -n 's/^kept: //p' "$WORK/install.txt")" \
+        --no-hide --exit-wait 1) > "$WORK/installed.txt" 2>&1 || true
+    script uninstall | tee "$WORK/uninstall.txt"
+    grep -q "^uninstalled" "$WORK/uninstall.txt" || exit 1
+    # WHY the picture: it is taken only of a window that was found
+    test -s "$PICTURE" && echo "picture: $PICTURE" || { tail -20 "$WORK/installed.txt"; echo "the installed app did not open"; exit 1; }
 fi
 echo "WINPC CHECK: ALL PASS"
