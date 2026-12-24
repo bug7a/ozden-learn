@@ -7,25 +7,31 @@
 // Licensed under the Apache License, Version 2.0
 // SPDX-License-Identifier: Apache-2.0
 
-// Runs the checks that need Chrome on winpc (the Windows computer of the author, `ssh winpc`), not on this computer: it
+// Runs the checks that need a browser on winpc (the Windows computer of the author, `ssh winpc`), not on this computer: it
 // sends the window, the checks and the two tools of OzdenUI they use, runs them side by side and brings the pictures back.
 //
-//     node tools/winpc-web.js                        the lessons and the whole window (1140 x 642 and 1000 x 560)
+//     node tools/winpc-web.js                        the lessons, the whole window (1140 x 642 and 1000 x 560) and
+//                                                    what only the version in a browser has, in Chrome and in Firefox
 //     node tools/winpc-web.js lesson [arguments]     only checks/lesson-check.js (Ex: --only hello, --only snake --repeat 20)
 //     node tools/winpc-web.js window [arguments]     only checks/window-check.js; --pictures: they come to _screenshots/
+//     node tools/winpc-web.js web [arguments]        only checks/web-check.js (Ex: --browser firefox); the copy for the web:
+//                                                    --page /_dist/webpage-ozden-learn/app/index.html
 //     node tools/winpc-web.js shot [arguments]       a picture: test/screenshot.js of OzdenUI with these arguments, the page
 //                                                    is the window; --kept '{...}': what the app has kept (progress.js)
 //     node tools/winpc-web.js draft <name> [arguments]   pictures of a draft of the window, _designs/<name>.htm of OzdenUI:
 //                                                    draft ozden-learn "?state=typing&look=minimal" (more than one address) --cut
 //     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (SCREENS
 //                                                    below): a click leaves no ring, the Tab key shows where it is
-//     node tools/winpc-web.js site [arguments]       pictures of the website (../webpage-ozden-learn, not in git) and its demo:
-//                                                    site "?lang=en" "?lang=tr&theme=dark" --width 390 --cut; "demo/index.html?scene=own"
+//     node tools/winpc-web.js site [arguments]       pictures of the website (../webpage-ozden-learn, not in git) and its app:
+//                                                    site "?lang=en" "?lang=tr&theme=dark" --width 390 --cut; "app/demo.html?scene=own"
 //     node tools/winpc-web.js site-copy [arguments]  the same of the copy for the web (_dist/webpage-ozden-learn, made by
 //                                                    tools/make-site.sh of the website)
 //     node tools/winpc-web.js site-rings [address]   test/focus-rings.js on the website, a click and the Tab key
 //     node tools/winpc-web.js kit [arguments]        test/run-tests.js of OzdenUI there (Ex: kit behavior --only code-editor)
 // The exit code is 0 only when every part passed.
+//
+// Firefox is a copy of its folder in claude/firefox of winpc. WHY not the one that is installed: a start of it, also a headless
+// one, installs an update that waits, under the windows the person has open.
 
 "use strict";
 
@@ -42,6 +48,7 @@ const SITE = "__projects/webpage-ozden-learn/";
 const SITE_COPY = "_dist/webpage-ozden-learn/";
 // WHY a folder for each kind: a picture can be taken while the lessons are checked; the same kind twice at once can not run
 const REMOTE = "claude/ozden-learn-web" + (process.argv[2] ? "-" + process.argv[2] : "");
+const PICTURES = "_screenshots/winpc" + (process.argv[2] ? "-" + process.argv[2] : "");
 const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "context", "index.htm", "_api-summary.js", "__handbook", "_starter"];
 // The screens of the window for "rings", opened with these lines
 const OPEN_LESSON = "Progress.set({ theme: 'minimal', hasStarted: true, openProject: 'dice' }); Progress.setProject('dice', { step: 1, done: 1, hints: 0, code: OzdenLessons.dice.steps[1].solution(inLanguage) }); app.isLessonOpen = true; draw();";
@@ -73,6 +80,7 @@ function partsOf([kind, ...rest]) {
         const args = rest.flatMap(option => option === "--pictures" ? [option, "_screenshots"] : [option]);
         return [{ name: "window", args: [PLACE + "checks/window-check.js", ...args] }];
     }
+    if (kind === "web") return [{ name: "web", args: [PLACE + "checks/web-check.js", ...rest], site: rest.some(option => option.includes(SITE_COPY)) ? SITE_COPY : "" }];
     if (kind === "shot") {
         const at = rest.indexOf("--kept");
         const kept = at < 0 ? [] : rest.splice(at, 2);
@@ -88,7 +96,7 @@ function partsOf([kind, ...rest]) {
     }
     if (kind === "site" || kind === "site-copy") {
         const folder = kind === "site" ? SITE : SITE_COPY;
-        const isPage = option => option.startsWith("?") || option.startsWith("demo/");
+        const isPage = option => option.startsWith("?") || option.startsWith("app/");
         const pages = rest.filter(isPage).map(address => folder + (address.startsWith("?") ? "index.html" : "") + address);
         return [{ name: "site", args: ["test/screenshot.js", ...(pages.length ? pages : [folder + "index.html"]), ...rest.filter(option => !isPage(option))], site: folder }];
     }
@@ -113,6 +121,8 @@ function partsOf([kind, ...rest]) {
     return [
         ...["1/3", "2/3", "3/3"].map(part => ({ name: "lesson " + part, args: [PLACE + "checks/lesson-check.js", "--part", part] })),
         ...["lessons", "own"].flatMap(group => ["1140x642", "1000x560"].map(size => ({ name: "window " + group + " " + size, args: [PLACE + "checks/window-check.js", "--group", group, "--size", size] }))),
+        ...["lessons", "own"].map(group => ({ name: "window " + group + " in Firefox", args: [PLACE + "checks/window-check.js", "--group", group, "--browser", "firefox"] })),
+        ...["chrome", "firefox"].map(browser => ({ name: "web in " + browser, args: [PLACE + "checks/web-check.js", "--browser", browser] })),
     ];
 }
 
@@ -198,15 +208,15 @@ function main() {
         // WHY the folders go first: a file deleted here must not stay there, nor a picture of an older run
         const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', '_dist', '_designs', '01-basic-js-by-example', 'test', 'basic', 'comp', 'index', 'context', '02-comp-examples', '__handbook', '_starter', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
             "New-Item -ItemType Directory _screenshots | Out-Null; tar -xzf web.tgz; $env:NODE_PATH = \"$HOME\\claude\\js-components\\__video\\node_modules\"; " +
-            "$env:CHROME_PATH = \"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\"; node run.js; $code = $LASTEXITCODE; " +
+            "$env:CHROME_PATH = \"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\"; $env:FIREFOX_PATH = \"$HOME\\claude\\firefox\\firefox.exe\"; node run.js; $code = $LASTEXITCODE; " +
             "if (Get-ChildItem _screenshots) { tar -czf pictures.tgz -C _screenshots . } elseif (Test-Path pictures.tgz) { Remove-Item pictures.tgz }; exit $code");
         const hasPictures = spawnSync("scp", ["-q", ...CONNECTION, "winpc:" + REMOTE + "/pictures.tgz", work + "/"], { stdio: "ignore" }).status === 0;
         if (hasPictures) {
-            const folder = path.join(PROJECT, "_screenshots/winpc");
+            const folder = path.join(PROJECT, PICTURES);
             fs.rmSync(folder, { recursive: true, force: true });
             fs.mkdirSync(folder, { recursive: true });
             execFileSync("tar", ["-xzf", path.join(work, "pictures.tgz"), "-C", folder]);
-            console.log("pictures: " + fs.readdirSync(folder).map(name => "_screenshots/winpc/" + name).join(" "));
+            console.log("pictures: " + fs.readdirSync(folder).map(name => PICTURES + "/" + name).join(" "));
         }
         console.log("WINPC WEB: " + (status ? "FAILED" : "ALL PASS"));
         process.exitCode = status ? 1 : 0;

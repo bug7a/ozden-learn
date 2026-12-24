@@ -6,12 +6,13 @@
 // Licensed under the Apache License, Version 2.0
 // SPDX-License-Identifier: Apache-2.0
 
-// Goes through the whole window in headless Chrome with the steps of window-steps.js.
+// Goes through the whole window in a headless browser with the steps of window-steps.js.
 //
 //     node checks/window-check.js                      ends with WINDOW CHECK: ALL PASS, or exit code 1
 //     node checks/window-check.js --pictures <folder>  saves a picture of the screens it goes through
 //     --size 1000x560                                  another size of the window (1140x642)
 //     --group lessons (or own)                         only these steps (checks/window-steps.js)
+//     --browser firefox                                in Firefox, not in Chrome (_browser.js)
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
@@ -20,6 +21,7 @@
 const path = require("path");
 const fs = require("fs");
 const chrome = require(path.join(__dirname, "../../../test/_chrome.js"));
+const { launch, prepare, browserName } = require("./_browser.js");
 
 const PAGE = "/__projects/ozden-learn/ui/index.html";
 const optionOf = name => { const at = process.argv.indexOf(name); return at < 0 ? "" : process.argv[at + 1]; };
@@ -38,14 +40,14 @@ function untranslatedTexts() {
 
 async function main() {
     const began = Date.now();
+    const browser = await launch();
     const server = await chrome.startServer({});
-    const browser = await chrome.launchChrome();
     const run = chrome.startRun("window-check");
     const faults = untranslatedTexts().map(text => "no Turkish in ui/texts.js: " + text);
     let count = 0;
     try {
         const page = await browser.newPage();
-        await chrome.guardPage(page);
+        await prepare(page);
         await page.setViewport({ width, height, deviceScaleFactor: folder ? 2 : 1 });
         await page.exposeFunction("reportStep", (name, fault) => {
             count++;
@@ -63,9 +65,10 @@ async function main() {
         await page.goto("http://127.0.0.1:" + server.address().port + PAGE, { waitUntil: "load" });
         await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname, "window-steps.js"), "utf8") + ";window.WindowSteps = WindowSteps;" });
         await page.evaluate(group => WindowSteps.run({ report: reportStep, picture: takePicture, group }), optionOf("--group"));
+        if (!count) faults.push("no step was reported");
         if (faults.length && folder) await page.screenshot({ path: path.join(folder, "fault.png"), captureBeyondViewport: false });
         faults.forEach(fault => console.log("FAIL  " + fault));
-        console.log("WINDOW CHECK: " + (faults.length ? faults.length + " FAILED" : "ALL PASS") + " (" + count + " steps, " + Math.round((Date.now() - began) / 1000) + " s)");
+        console.log("WINDOW CHECK in " + browserName + ": " + (faults.length ? faults.length + " FAILED" : "ALL PASS") + " (" + count + " steps, " + Math.round((Date.now() - began) / 1000) + " s)");
     } finally {
         run.end();
         await browser.close();
