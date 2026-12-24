@@ -49,7 +49,7 @@ function partsOf([kind, ...rest]) {
     if (kind === "kit") return [{ name: "kit", args: ["test/run-tests.js", ...rest], needsKit: true }];
     if (kind) throw new Error("unknown part: " + kind + " (see the top of tools/winpc-web.js)");
     return [
-        { name: "lesson", args: [PLACE + "checks/lesson-check.js"] },
+        ...["1/3", "2/3", "3/3"].map(part => ({ name: "lesson " + part, args: [PLACE + "checks/lesson-check.js", "--part", part] })),
         { name: "window", args: [PLACE + "checks/window-check.js"] },
         { name: "window-small", args: [PLACE + "checks/window-check.js", "--size", "1000x560"] },
     ];

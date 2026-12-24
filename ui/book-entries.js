@@ -9,6 +9,7 @@
 "use strict";
 
 // The words of the lessons, each on a short page of its own (from __handbook of OzdenUI). example: runs inside start().
+// words: others that open the same page.
 const BookEntries = (function () {
 
     const ENTRIES = {
@@ -30,7 +31,7 @@ const BookEntries = (function () {
         },
         Icon: {
             about: { en: "Shows a picture file (PNG, JPG, SVG) on the page.", tr: "Bir resim dosyasını (PNG, JPG, SVG) sayfada gösterir." },
-            example: ["const myIcon = Icon({", "    left: 20,", "    top: 20,", "    width: 128,", "    height: 128,", "});", "myIcon.load(\"images/dice5.png\");"],
+            example: ["const myIcon = Icon({", "    left: 20,", "    top: 20,", "    width: 128,", "    height: 128,", "});", "myIcon.load(\"images/sun.svg\");"],
             points: [
                 { en: "`load(file)` puts the picture into it.", tr: "`load(dosya)` resmi içine koyar." },
                 { en: "`width`, `height`: with no size, the picture has its own.", tr: "`width`, `height`: verilmezse resim kendi boyundadır." },
@@ -38,7 +39,7 @@ const BookEntries = (function () {
         },
         load: {
             about: { en: "Says which picture an `Icon` shows. It can be called again: the picture changes.", tr: "Bir `Icon` hangi resmi gösterecek, onu söyler. Yeniden çağrılabilir: resim değişir." },
-            example: ["const myIcon = Icon({ left: 40, top: 40, width: 100, height: 100 });", "myIcon.load(\"images/dice3.png\");"],
+            example: ["const myIcon = Icon({ left: 40, top: 40, width: 100, height: 100 });", "myIcon.load(\"images/moon.svg\");"],
             points: [
                 { en: "The name of the file is a text, so it stands in quotes.", tr: "Dosyanın adı bir yazıdır, bu yüzden tırnak içinde durur." },
                 { en: "`images/` is the folder the file is in.", tr: "`images/` dosyanın durduğu klasördür." },
@@ -56,7 +57,7 @@ const BookEntries = (function () {
             about: { en: "Says which function runs when something happens to an object.", tr: "Nesneye bir şey olunca hangi fonksiyonun çalışacağını söyler." },
             example: ["const btnColor = Button({ left: 40, top: 40, text: \"Color\" });", "btnColor.on(\"click\", function () {", "    page.color = \"gold\";", "});"],
             points: [
-                { en: "`\"click\"`: it was pressed. `\"mouseover\"`: the mouse came over it.", tr: "`\"click\"`: basıldı. `\"mouseover\"`: fare üstüne geldi." },
+                { en: "`\"click\"`: it was pressed. `\"mouseover\"`: the mouse came over it. `\"input\"`: something was typed.", tr: "`\"click\"`: basıldı. `\"mouseover\"`: fare üstüne geldi. `\"input\"`: içine yazıldı." },
                 { en: "Only the name of the function is given, with no ( ) after it: it is called later.", tr: "Fonksiyonun yalnız adı verilir, arkasına ( ) konmaz: o sonra çağrılır." },
             ],
         },
@@ -121,19 +122,152 @@ const BookEntries = (function () {
             example: ["page.color = \"mediumseagreen\";"],
             points: [{ en: "What the page shows first is made in it.", tr: "Sayfanın ilk gösterdiği şeyler onun içinde yapılır." }],
         },
+        Input: {
+            about: { en: "Makes a box that people can write in.", tr: "İçine yazı yazılabilen bir kutu yapar." },
+            example: ["const txtName = Input({", "    left: 40,", "    top: 60,", "    title: \"Your name:\",", "});", "const btnHello = Button({ left: 40, top: 120, text: \"Hello\" });", "btnHello.on(\"click\", function () {", "    btnHello.text = \"Hello \" + txtName.text;", "});"],
+            points: [
+                { en: "`text` is what is in it now. It is always a text, also when it looks like a number.", tr: "`text` o an içinde olandır. Sayıya benzese de hep yazıdır." },
+                { en: "With no size it is 270 × 50 px.", tr: "Boyu verilmezse 270 × 50 px olur." },
+            ],
+        },
+        Label: {
+            about: { en: "Writes a text on the page.", tr: "Sayfaya bir yazı yazar." },
+            example: ["const lblHello = Label({", "    left: 40,", "    top: 40,", "    text: \"Hello\",", "    fontSize: 40,", "});"],
+            points: [
+                { en: "Only the code changes it: `lblHello.text = \"Bye\";`", tr: "Onu yalnız kod değiştirir: `lblHello.text = \"Bye\";`" },
+                { en: "`\"<br>\"` in the text starts a new line.", tr: "Yazının içindeki `\"<br>\"` yeni satıra geçer." },
+            ],
+        },
+        Box: {
+            about: { en: "Makes a plain box with a color.", tr: "Renkli, düz bir kutu yapar." },
+            example: ["Box({", "    left: 40,", "    top: 40,", "    width: 200,", "    height: 120,", "    color: \"tomato\",", "    round: 20,", "});"],
+            points: [
+                { en: "`round` makes its corners round.", tr: "`round` köşelerini yuvarlar." },
+                { en: "What is made later stands in front.", tr: "Sonra yapılan önde durur." },
+            ],
+        },
+        title: {
+            about: { en: "The small text over a text box.", tr: "Metin kutusunun üstündeki küçük yazı." },
+            example: ["Input({ left: 40, top: 60, title: \"How old are you?\" });"],
+            points: [
+                { en: "It needs some room over the box: a `top` of 30 or more.", tr: "Kutunun üstünde yer ister: `top` en az 30 olsun." },
+            ],
+        },
+        fontSize: {
+            about: { en: "How large the letters are, in pixels.", tr: "Harflerin boyu, piksel olarak." },
+            example: ["Label({ left: 40, top: 40, text: \"small\", fontSize: 16 });", "Label({ left: 40, top: 80, text: \"large\", fontSize: 60 });"],
+            points: [
+                { en: "With no `fontSize` the letters are 20 px.", tr: "`fontSize` verilmezse harfler 20 px olur." },
+            ],
+        },
+        textColor: {
+            about: { en: "The color of the letters.", tr: "Harflerin rengi." },
+            example: ["Label({ left: 40, top: 40, text: \"Red letters\", fontSize: 40, textColor: \"red\" });"],
+            points: [
+                { en: "`color` is the color behind them.", tr: "`color` harflerin arkasındaki renktir." },
+            ],
+        },
+        "basic.num": {
+            about: { en: "Makes a number of a text, to calculate with it.", tr: "Bir yazıdan sayı yapar; onunla hesap yapılır." },
+            example: ["const a = \"2\";", "const b = \"3\";", "Label({ left: 40, top: 40, text: a + b });", "Label({ left: 40, top: 80, text: basic.num(a) + basic.num(b) });"],
+            points: [
+                { en: "The first line writes 23: two texts are joined. The second one writes 5.", tr: "İlk satır 23 yazar: iki yazı birleşir. İkincisi 5 yazar." },
+                { en: "When there is no number in the text, the answer is `NaN`: not a number.", tr: "Yazıda sayı yoksa cevap `NaN` olur: sayı değil." },
+            ],
+        },
+        if: {
+            words: ["else"],
+            about: { en: "Does its lines only when the question in `( )` is true.", tr: "İçindeki satırları yalnız `( )` içindeki soru doğruysa yapar." },
+            example: ["const number = random(1, 6);", "if (number === 6) {", "    page.color = \"gold\";", "} else {", "    page.color = \"lightgray\";", "}", "Label({ left: 40, top: 40, text: number, fontSize: 60 });"],
+            points: [
+                { en: "`else` is for when it is not true. It can be left out.", tr: "`else`, doğru değilse yapılandır. Yazılmayabilir." },
+                { en: "`===` the same, `!==` not the same, `>` larger, `<` smaller, `>=` larger or the same.", tr: "`===` aynı, `!==` aynı değil, `>` büyük, `<` küçük, `>=` büyük ya da aynı." },
+            ],
+        },
+        for: {
+            about: { en: "Does the same lines again and again.", tr: "Aynı satırları tekrar tekrar yapar." },
+            example: ["for (let i = 0; i < 5; i++) {", "    Box({ left: 40 + i * 60, top: 40, width: 50, height: 50, color: \"tomato\" });", "}"],
+            points: [
+                { en: "Three parts: where it begins, how long it goes on, what changes after each turn.", tr: "Üç bölümü vardır: nereden başlar, ne kadar sürer, her turdan sonra ne değişir." },
+                { en: "`i++` adds 1 to `i`.", tr: "`i++`, `i` değerine 1 ekler." },
+            ],
+        },
+        loop: {
+            isPage: true,       // the example is a whole page, not lines of start()
+            about: { en: "The function that basic.js runs every second by itself.", tr: "basic.js'in her saniye kendiliğinden çalıştırdığı fonksiyon." },
+            example: ["let count = 0;", "let lblCount;", "", "const start = function () {", "    lblCount = Label({ left: 40, top: 40, text: \"0\", fontSize: 60 });", "};", "", "const loop = function () {", "    count = count + 1;", "    lblCount.text = count;", "};"],
+            points: [
+                { en: "It runs for the first time after one second.", tr: "İlk kez bir saniye sonra çalışır." },
+                { en: "`setLoopTimer(500);` runs it every half second: 1000 is a second.", tr: "`setLoopTimer(500);` yarım saniyede bir çalıştırır: 1000, bir saniyedir." },
+            ],
+        },
+        "basic.time": {
+            about: { en: "The time of this moment: `basic.time.hour`, `basic.time.minute`, `basic.time.second`.", tr: "Şu anın saati: `basic.time.hour`, `basic.time.minute`, `basic.time.second`." },
+            example: ["Label({", "    left: 40,", "    top: 40,", "    text: basic.time.hour + \":\" + basic.time.minute,", "    fontSize: 60,", "});"],
+            points: [
+                { en: "The hour goes from 0 to 23, the minute and the second from 0 to 59.", tr: "Saat 0'dan 23'e, dakika ve saniye 0'dan 59'a gider." },
+            ],
+        },
+        length: {
+            about: { en: "How many items a list has.", tr: "Listede kaç öğe olduğu." },
+            example: ["const colors = [\"tomato\", \"gold\", \"skyblue\"];", "for (let i = 0; i < colors.length; i++) {", "    Box({ left: 40 + i * 90, top: 40, width: 80, height: 80, color: colors[i] });", "}"],
+            points: [
+                { en: "A list stands between `[` and `]`, its items have a comma between them.", tr: "Liste `[` ile `]` arasında durur, öğelerinin arasında virgül olur." },
+                { en: "`colors[0]` is the first item: a list counts from 0.", tr: "`colors[0]` ilk öğedir: liste 0'dan sayar." },
+            ],
+        },
+        true: {
+            words: ["false"],
+            about: { en: "Yes, in code. `false` is no.", tr: "Kodda evet demektir. `false` ise hayır." },
+            example: ["let isLarge = false;", "const btnSize = Button({ left: 40, top: 40, text: \"Size\" });", "btnSize.on(\"click\", function () {", "    isLarge = !isLarge;", "    btnSize.width = isLarge ? 300 : 130;", "});"],
+            points: [
+                { en: "`!` turns it around: `!true` is `false`.", tr: "`!` tersine çevirir: `!true`, `false` olur." },
+                { en: "They are written with no quotes.", tr: "Tırnaksız yazılırlar." },
+            ],
+        },
+        return: {
+            about: { en: "Leaves the function at once. The lines after it are not done.", tr: "Fonksiyondan hemen çıkar. Sonraki satırlar yapılmaz." },
+            example: ["const paint = function (color) {", "    if (color === \"\") return;", "    page.color = color;", "};", "paint(\"skyblue\");", "paint(\"\");"],
+            points: [
+                { en: "It can bring a value too: `return a + b;`", tr: "Bir değer de getirebilir: `return a + b;`" },
+            ],
+        },
+        "Math.floor": {
+            about: { en: "Leaves the part after the point out: `Math.floor(1.8)` is `1`.", tr: "Noktadan sonrasını atar: `Math.floor(1.8)`, `1` olur." },
+            example: ["const seconds = 200;", "const minutes = Math.floor(seconds / 60);", "Label({ left: 40, top: 40, text: minutes + \" min\", fontSize: 40 });"],
+            points: [
+                { en: "`%` gives what is left: `200 % 60` is `20`.", tr: "`%` kalanı verir: `200 % 60`, `20` olur." },
+            ],
+        },
+        "basic.twoDigitFormat": {
+            about: { en: "Writes a number with two digits: 5 is `\"05\"`.", tr: "Sayıyı iki basamakla yazar: 5, `\"05\"` olur." },
+            example: ["Label({ left: 40, top: 40, text: \"1:\" + basic.twoDigitFormat(5), fontSize: 60 });"],
+            points: [
+                { en: "12 stays 12.", tr: "12 yine 12 kalır." },
+            ],
+        },
     };
 
-    // The first word of a code that has a page, or ""
-    function keyIn(code) {
-        const known = CodeTokens.of(code).find(token => Object.hasOwn(ENTRIES, token.text));
-        return known ? known.text : "";
-    }
+    // The list of the words: GROUPS says which stand together
+    const GROUPS = [
+        { name: { en: "What stands on the page", tr: "Sayfada duranlar" }, keys: ["page", "Box", "Label", "Button", "Input", "Icon"] },
+        { name: { en: "How they look", tr: "Nasıl göründükleri" }, keys: ["left", "top", "width", "height", "color", "text", "textColor", "fontSize", "title", "rotate", "load"] },
+        { name: { en: "The words of the code", tr: "Kodun kelimeleri" }, keys: ["start", "function", "let", "const", "if", "for", "loop", "return", "true", "length", "on"] },
+        { name: { en: "Ready helpers", tr: "Hazır yardımcılar" }, keys: ["random", "basic.num", "basic.time", "basic.twoDigitFormat", "Math.floor"] },
+    ];
+
+    // Every word of a code that opens a page -> the key of the page. "basic.num" is known by its last word.
+    const keyOfWord = new Map(Object.entries(ENTRIES).flatMap(([key, { words = [] }]) => [key.split(".").pop(), ...words].map(word => [word, key])));
+
+    // The page of the first word of a code that has one, or ""
+    const keyIn = code => CodeTokens.of(code).map(({ text }) => keyOfWord.get(text)).find(Boolean) || "";
 
     const keys = () => Object.keys(ENTRIES);
+    const groups = () => GROUPS;
     const get = key => Object.hasOwn(ENTRIES, key) ? ENTRIES[key] : null;
     // As a page of its own
-    const pageOf = key => "const start = function () {\n\n" + ENTRIES[key].example.map(line => "    " + line).join("\n") + "\n\n};\n";
+    const pageOf = key => ENTRIES[key].isPage ? ENTRIES[key].example.join("\n") + "\n" : "const start = function () {\n\n" + ENTRIES[key].example.map(line => "    " + line).join("\n") + "\n\n};\n";
 
-    return { keyIn, keys, get, pageOf };
+    return { keyIn, keys, groups, get, pageOf };
 
 })();

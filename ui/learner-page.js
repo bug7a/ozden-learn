@@ -16,15 +16,16 @@ const LearnerPage = (function () {
     const PAGE_FILES = ["code-tokens.js", "loop-guard.js", "page-side.js", "lessons/lesson-parts.js"];
     const fileTexts = new Map();
 
+    // folder: where the pictures of the code are, the one of the lesson or "handbook".
     // mode: "show" for the learner, "check" for the hidden copy the checks look at. basicFiles: the library, from the
     // address of the window. filesAt: where the frame finds the files of the app. openPage(html): gives the address the
     // page is at; without it the page is written into the frame. onMessage gets what page-side.js sends.
-    function open({ mode = "check", lessonKey, stepIndex, code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
+    function open({ mode = "check", lessonKey, folder = lessonKey, stepIndex, code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
         const { width, height } = OzdenLessons[lessonKey].page;
         Object.assign(frame.style, { width: width + "px", height: height + "px", border: "0" });
-        pageHtml({ mode, lessonKey, stepIndex, code, basicFiles, filesAt }).then(async html => {
+        pageHtml({ mode, lessonKey, folder, stepIndex, code, basicFiles, filesAt }).then(async html => {
             if (openPage) frame.src = await openPage(html);
             else frame.srcdoc = html;
         });
@@ -52,14 +53,14 @@ const LearnerPage = (function () {
         return "<script>" + text.split("<\/script").join("<\\/script").split("<!--").join("<\\!--") + "<\/script>";
     }
 
-    async function pageHtml({ mode, lessonKey, stepIndex, code, basicFiles, filesAt }) {
+    async function pageHtml({ mode, lessonKey, folder, stepIndex, code, basicFiles, filesAt }) {
         const address = file => new URL(file, filesAt).href;
         const scripts = await Promise.all([basicFiles.script, ...PAGE_FILES, "lessons/" + lessonKey + "/lesson.js"].map(inlineScript));
         // WHY \u003c: a closing tag in the code of the learner would end the script
         const facts = JSON.stringify({ mode, lessonKey, stepIndex, code }).split("<").join("\\u003c");
         return [
             "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">",
-            '<base href="' + address("lessons/" + lessonKey + "/") + '">',
+            '<base href="' + address("lessons/" + folder + "/") + '">',
             '<link rel="stylesheet" href="' + address(basicFiles.style) + '">',
             ...scripts,
             "<script>OzdenLearn.startPage(" + facts + ")<\/script>",

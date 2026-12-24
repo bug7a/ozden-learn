@@ -13,7 +13,7 @@ const Mistakes = (function () {
 
     const FARTHEST = 2;         // letters that may differ in a name that was meant
     // The names a beginner uses that are not in the code itself
-    const KNOWN_NAMES = ["page", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println", "setLoopTimer"];
+    const KNOWN_NAMES = ["page", "basic", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println", "setLoopTimer"];
 
     // Chrome and WebView2 say it in the first way, WebKit (macOS, Linux) in the second
     const UNKNOWN_NAME = [/(?:ReferenceError: )?([\w$]+) is not defined/, /Can't find variable: ([\w$]+)/];

@@ -25,16 +25,16 @@ const Runner = (function () {
         // BOX: The hidden copy. WHY not visible: 0: a page that is not laid out has no sizes to look at
         const hiddenBox = createIn(page, () => Box({ left: 0, top: 0, width: 1, height: 1, opacity: 0, zIndex: -1, aria: { hidden: true } }));
 
-        function openPage(mode, { code, stepIndex, container }, onMessage) {
-            return LearnerPage.open({ mode, lessonKey, stepIndex, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
+        function openPage(mode, { code, stepIndex, folder, container }, onMessage) {
+            return LearnerPage.open({ mode, lessonKey, folder, stepIndex, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
         }
 
-        // code: what runs. checkedCode: what the checks look at, the same unless an example is shown (then none)
-        function run({ code, stepIndex, isChecked = true }) {
+        // folder: "handbook" for an example, which is not checked
+        function run({ code, stepIndex, folder, isChecked = true }) {
             coming?.close();
             checking?.close();
             checking = null;
-            const next = openPage("show", { code, stepIndex, container: stage.elem }, message => {
+            const next = openPage("show", { code, stepIndex, folder, container: stage.elem }, message => {
                 if (next === coming) onComing(message, () => { if (isChecked) check({ code, stepIndex }); });
                 else if (next === shown) onShown(message);
             });

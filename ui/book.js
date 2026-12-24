@@ -22,11 +22,12 @@ function drawBook({ key, on }) {
 function drawBookList(on) {
     word(tx("Handbook"), { fontFamily: FONT.bold, ...reading(21, 28) });
     sentence(tx("The words of the lessons. A word in the code opens too: put the cursor on it and press F1."), { textColor: colors.soft, ...reading(13, 20) });
-    HGroup({ width: "100%", height: "auto", align: "left top", gap: 7, wrap: 1, clipContent: 0 });
-        for (const key of BookEntries.keys()) {
-            button("", () => on.open(key), { labelText: key, height: 28, style: { label: { fontFamily: FONT.code, fontSize: 12 } } });
-        }
-    endGroup();
+    for (const { name, keys } of BookEntries.groups()) {
+        word(textOf(name), { fontFamily: FONT.bold, ...reading(13, 18), css: { marginTop: "6px" } });
+        HGroup({ width: "100%", height: "auto", align: "left top", gap: 7, wrap: 1, clipContent: 0 });
+            for (const key of keys) button("", () => on.open(key), { labelText: key, height: 28, style: { label: { fontFamily: FONT.code, fontSize: 12 } } });
+        endGroup();
+    }
 }
 
 function drawBookEntry(key, on) {

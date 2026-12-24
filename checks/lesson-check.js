@@ -15,6 +15,7 @@
 //   - every example of the handbook runs.
 //
 //     node checks/lesson-check.js            ends with LESSON CHECK: ALL PASS, or exit code 1
+//     --part 1/3                             every third case, from the first one: three runs side by side do all of them
 //     --only hello,table                     only these lessons (the examples of the handbook and the stops: not)
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
@@ -105,7 +106,7 @@ function casesOf(facts) {
             });
         }
     }
-    const trials = kind => LESSONS.filter(isAsked).flatMap(lesson => trialsOf(lesson)[kind].map(trial => ({ lesson, ...trial })));
+    const trials = kind => PROJECTS.filter(isAsked).flatMap(lesson => trialsOf(lesson)[kind].map(trial => ({ lesson, ...trial })));
     const fromSolution = ({ lesson, step }) => {
         const stepIndex = facts.lessons[lesson].steps.findIndex(({ key }) => key === step);
         return { lesson, stepIndex, solution: facts.lessons[lesson].steps[stepIndex].solution.tr, count: facts.lessons[lesson].steps[stepIndex].checkCount };
@@ -120,7 +121,7 @@ function casesOf(facts) {
     }
     for (const learner of trials("learners")) cases.push(...learnerCases(learner, facts.lessons[learner.lesson]));
     if (only.length) return cases;
-    for (const { word, code } of facts.examples) cases.push({ name: "handbook · " + word, lesson: "dice", stepIndex: NO_STEP, code, expect: "run" });
+    for (const { word, code } of facts.examples) cases.push({ name: "handbook · " + word, lesson: "dice", folder: "handbook", stepIndex: NO_STEP, code, expect: "run" });
     for (const stop of STOPS) {
         const { solution, ...place } = fromSolution({ lesson: "dice", step: "turn" });
         const code = changed(solution, stop);
@@ -165,8 +166,9 @@ function stopFault(stop, stopped) {
 // *** IN THE WINDOW
 const { PROJECTS } = uiScripts(["lessons/projects.js"], ["PROJECTS"]);
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : [];
-const LESSONS = PROJECTS.map(({ key }) => key).filter(key => fs.existsSync(path.join(__dirname, "../ui/lessons", key, "lesson.js")));
-const HOST_FILES = ["learner-page.js", "code-tokens.js", "book-entries.js", "lessons/lesson-parts.js", ...LESSONS.map(key => "lessons/" + key + "/lesson.js")];
+const [part, partCount] = (process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "1/1").split("/").map(Number);
+const LESSONS_FOLDER = path.join(__dirname, "../ui/lessons");
+const HOST_FILES = ["learner-page.js", "code-tokens.js", "book-entries.js", "lessons/lesson-parts.js", ...PROJECTS.map(key => "lessons/" + key + "/lesson.js")];
 const HOST_HTML = '<!DOCTYPE html><meta charset="UTF-8">' + HOST_FILES.map(file => '<script src="' + file + '"><\/script>').join("") + "<body></body>";
 
 function readFacts() {
@@ -193,7 +195,7 @@ function findMissingTexts() {
     return missing;
 }
 
-function runCase({ lesson, stepIndex, code }, longest) {
+function runCase({ lesson, folder, stepIndex, code }, longest) {
     return new Promise(resolve => {
         const messages = [];
         const end = () => {
@@ -203,7 +205,7 @@ function runCase({ lesson, stepIndex, code }, longest) {
         };
         const timer = setTimeout(end, longest);
         const opened = LearnerPage.open({
-            lessonKey: lesson, stepIndex, code, basicFiles: { script: "basic/basic.min.js", style: "basic/basic.min.css" },
+            lessonKey: lesson, folder, stepIndex, code, basicFiles: { script: "basic/basic.min.js", style: "basic/basic.min.css" },
             onMessage(message) {
                 messages.push(message);
                 if (["checked", "broken"].includes(message.ozdenLearn)) end();
@@ -224,7 +226,12 @@ async function main() {
         await page.goto("http://127.0.0.1:" + server.address().port + HOST, { waitUntil: "load" });
         for (const where of await page.evaluate(findMissingTexts)) faults.push("a text is missing in one language: " + where);
 
-        const cases = casesOf(await page.evaluate(readFacts));
+        const facts = await page.evaluate(readFacts);
+        for (const { word, code } of facts.examples) {
+            const pictures = (code.match(/images\/[\w.-]+/g) || []).filter(file => !fs.existsSync(path.join(LESSONS_FOLDER, "handbook", file)));
+            if (pictures.length) faults.push("handbook · " + word + ": a picture is missing: " + pictures.join(", "));
+        }
+        const cases = casesOf(facts).filter((testCase, index) => index % partCount === part - 1);
         let silentCount = 0;
         const runAll = async (waiting, together) => {
             const work = async () => {
