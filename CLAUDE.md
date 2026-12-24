@@ -9,7 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The app (0.1.0, not published) has sixteen lessons and the person's own projects;
+Read the current stage in [plan.md](plan.md) before working. The app (0.1.0, not published) has sixteen lessons and the person's own projects,
+and runs as a desktop app and in a browser (the same `ui/`, on the website);
 its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
 there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
 `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
@@ -19,6 +20,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - `src-tauri/`: `kept.rs` (progress.json), `pictures.rs` (the pictures of the person, a folder beside it), `page.rs` (the scheme
   `page`: the page of the learner and its rules), `frame.rs` (the window), `menu.rs` (macOS), `main.rs` (the commands; the module `check` is the window check). Only `ui/backend.js` may use `window.__TAURI__`: a
   command is a Rust function, its `generate_handler!` entry and a function there, with an answer for the browser.
+- `ui/browser-store.js` (`BrowserStore`): what is kept in a browser: the progress in localStorage, the pictures in IndexedDB. `ui/work-file.js`
+  (`WorkFile`): all the work of a person as one file, saved and added, in the browser and in the desktop app.
 - `ui/app.js` (which screen is open, the settings), `first-screen.js`, `projects-screen.js` (its two lists; the one of the own projects:
   `own-projects.js`), `look.js` (`LOOKS`, icons, buttons, `sentence()`, `makePressable()`),
   `texts.js` (`tx()`, the Turkish of every English text), `progress.js` (what is kept), `measures.js` (the numbers on the page).
@@ -41,8 +44,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - `tools/make-notices.py` writes `THIRD-PARTY-NOTICES.txt` from Cargo.lock: run it when Cargo.lock changes.
 - `.github/workflows/build.yml`: a tag `v<version of Cargo.toml>` builds the installers of every system into a draft release.
   `try-deb.yml` tries the `.deb` on other Linux systems. Neither has run yet.
-- `../webpage-ozden-learn/` (not in git, its own `readme.md`): the website; its demo is this `ui/`. A new or renamed project, or another
-  name that `demo/scenes.js` uses, changes it too: `tools/make-site.sh` there stops and says which.
+- `../webpage-ozden-learn/` (not in git, its own `readme.md`): the website; its `app/` (the version in the browser, and the demo) is this `ui/`.
+  A new or renamed project, or another name that `app/scenes.js` uses, changes it too: `tools/make-site.sh` there stops and says which.
 - `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`). `checks/lessons/<key>.js`: the trials of a lesson.
 
 ## Rules
@@ -67,6 +70,10 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - A new lesson brings its usual mistakes, other right ways and learners with names of their own: `checks/lessons/<key>.js`. Its key goes into
   `projects.js`, its `<script>` into index.html, its new words into the handbook.
 - A text size on a screen goes through `sized()` / `reading()` (`look.js`): it follows the setting and the window.
+- In a browser two tabs share one work: the one that is worked in goes on, the other one stops writing (`Progress.stop`) and says so.
+- What the frame of the learner may do is written twice, and must stay the same: `rules()` of `page.rs` (the desktop app) and `rules()` of
+  `ui/learner-page.js` (a browser). The probe of the window check tries both.
+- `Progress.addWork` deletes nothing: of two codes of a lesson the one that is further on stays, the other one becomes an own project.
 - No network, no account, no telemetry. Never relax the rules of `page.rs` or the CSP of `tauri.conf.json` to silence an error: on Windows Tauri
   gives its key for the commands to every frame, and only `connect-src 'none'` keeps the code of a learner from them.
 - The code of the learner is never lost: a file that can not be read is not written over, a write is whole or not at all.
@@ -78,8 +85,9 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - For Buğra every test runs on winpc, also the ones with Chrome; on the Mac only `node --check` and `cargo fmt`. The macOS window only
   after Buğra says so: `(cd src-tauri && cargo run --features window-check)` (a minute; ask for it after a change of the frame, the code
   column or the menu: WebKit differs there).
-- After a change in `ui/`: `node tools/winpc-web.js` (a minute: the lessons in three parts, the window in two sizes and two groups
-  of steps: `window --group own` is only the own projects) must end with
+- After a change in `ui/`: `node tools/winpc-web.js` (a minute and a half: the lessons in three parts, the window in two sizes and two groups
+  of steps: `window --group own` is only the own projects, the same window in Firefox, and `checks/web-check.js`: the address, two tabs, what is
+  kept in a browser) must end with
   `WINPC WEB: ALL PASS`; its other parts (`lesson --only hello`, `rings`, `shot`, `draft`, `kit`) are in its header.
   Two runs of different kinds (`shot` beside `lesson`) may go side by side, two of the same kind not: they share a folder there.
   Without winpc: `node checks/lesson-check.js` and `node checks/window-check.js`.
@@ -88,9 +96,11 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - Before a release, and after a change of `tauri.conf.json`: `tools/winpc-check.sh --install` (the same, then the installer is made, installed for
   the user, opened once with a folder of its own and taken out). The Mac package, without opening it:
   `(cd src-tauri && CI=true cargo tauri build --bundles app,dmg -- --locked)`.
-- The website: `node tools/winpc-web.js site "?lang=tr" --width 390 --cut`, `site-rings`, and `site-copy` for the copy that goes on the web.
+- Firefox on winpc is a copy of its folder (`claude/firefox`), never the installed one: its start installs an update that waits.
+- The website: `node tools/winpc-web.js site "?lang=tr" --width 390 --cut`, `site-rings`, and `site-copy` for the copy that goes on the web;
+  the app in that copy: `web --page /_dist/webpage-ozden-learn/app/index.html`.
 - The window check writes only into a folder of its own. Never start the installed app or `cargo tauri dev` as a check: it opens the real code of
   the person (`OZDEN_LEARN_CONFIG_DIR` names another folder).
 - Nothing is published without Buğra's word: no open repository, no tag, no release, no page. The steps of that day: plan.md, "Yayın günü".
-- To try the window in a browser: Live Server, `/__projects/ozden-learn/ui/index.html` (it keeps its progress in localStorage).
+- To try the window in a browser: Live Server, `/__projects/ozden-learn/ui/index.html` (what it keeps: `browser-store.js`).
 - A new screen or button gets its step in `checks/window-steps.js`; a new screen also a line in `SCREENS` of `tools/winpc-web.js`.

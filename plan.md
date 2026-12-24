@@ -13,13 +13,15 @@ SPDX-License-Identifier: Apache-2.0
 
 **Durum: on altı ders baştan sona yapılabiliyor (89 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
+**Kurulum istemeyen tarayıcı sürümü de var** (sitenin `app/` adresi olacak).
 **Yayına hazır (0.1.0), yayınlanmadı:** kurulum dosyaları, lisans listesi, README ve site duruyor; GitHub'daki deposu özel (`bug7a/ozden-learn`).
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
 ## Ne yapıyoruz
 
-Kod yazmayı hiç bilmeyen birine, küçük projeler yaptırarak basic.js öğreten bir masaüstü uygulaması. Hesap ve internet istemez.
+Kod yazmayı hiç bilmeyen birine, küçük projeler yaptırarak basic.js öğreten bir uygulama: masaüstünde ve tarayıcıda. Hesap istemez,
+masaüstü sürümü internet de istemez.
 Solda dersin adımları, ortada kod, sağda çalışan sayfa.
 
 Tek fikir: **koddaki sayı, sayfadaki bir ölçüdür ve ikisi aynı renktedir.** `left` mavi, `top` mor, ölçüler macenta.
@@ -34,7 +36,8 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 | 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0), Windows ve macOS pencerelerinde denendi |
 | 4. Dersler | Taslağın “Projeler” ekranındaki on ders, ardından altı yeni ders | 16 / 16 hazır, winpc'de kontrolleri geçiyor |
 | 5. Kendi projeler | Parçalar, nesne listesi, resimler, proje listesi | Uygulamada, Windows ve macOS pencerelerinde kontrolü geçiyor |
-| 6. Yayın | Kurulum dosyaları, lisans listesi, README, gizlilik, site | Hazır; açık depo, sürüm ve sitenin yayını Buğra söyleyince |
+| 6. Tarayıcı sürümü | Siteden tek tıkla, kurulum yapmadan; çalışmaları dosyayla taşıma | Hazır, Chrome ve Firefox'ta kontrolü geçiyor |
+| 7. Yayın | Kurulum dosyaları, lisans listesi, README, gizlilik, site | Hazır; açık depo, sürüm ve sitenin yayını Buğra söyleyince |
 
 ## Kararlar (2026-12-24)
 
@@ -163,7 +166,22 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - Site: `../webpage-ozden-learn/` (gitignored), İngilizce ve Türkçe, açık temayla başlar. Demosu uygulamanın gerçek penceresi; ziyaretçinin
   tarayıcısına bir şey yazmaz.
 
+### Tarayıcı sürümünde alınanlar (2026-12-24, Buğra istedi)
+
+- **Ayrı bir uygulama değil, aynı `ui/` klasörü.** Fark yalnız `ui/backend.js` ve `ui/browser-store.js` içinde.
+- **Siteden aynı sekmede açılır**, sitenin dilinde: `app/?lang=tr`. Projenin kartı kendi dersini açar: `&project=dice`. Bir kez başlayan kişinin
+  uygulamada seçtiği dil değişmez. Sol üstteki simge siteye döner (masaüstünde pencere düğmelerinin yeri).
+- **Resimler koddan ayrı yerde (IndexedDB):** sitenin 5 MB'lık yerini birkaç fotoğraf doldurur, kod kaydedilemez olurdu.
+- **İki sekme aynı çalışmayı ezmez:** son yazılan sekme sürer, öteki yazmayı bırakır ve “Burada devam et” der.
+- **Öğrencinin çerçevesi tarayıcıda da kapalı:** masaüstündeki kurallar (`page.rs`) sayfanın içine yazılır; aynı deneme iki tarayıcıda da geçiyor.
+- **Bütün çalışmalar tek dosya olur** (Ayarlar): tarayıcıdan masaüstüne ya da başka bilgisayara böyle geçilir. Eklenen çalışma buradakine
+  katılır, hiçbir şey silinmez. Tarayıcının verisi temizlenince kod gittiği, Safari de bunu bir haftada kendisi yapabildiği için site bunu açıkça söyler.
+- **Telefonda başlatma düğmesi yok**, “bilgisayarda ya da tablette aç” yazar. Dik tutulan tablet pencereyi küçültülmüş gösterir.
+- Safari'de ve gerçek bir tablette denenmedi; site “Safari'de henüz değil” der.
+
 ### Yayın günü (yalnız Buğra söyleyince)
+
+Site ve tarayıcı sürümü, uygulamanın sürümünü beklemeden de yayınlanabilir (4. adım tek başına): site masaüstü için “hazırlanıyor” der.
 
 1. `tools/winpc-check.sh --install` ve `node tools/winpc-web.js` bir kez daha; macOS penceresi için Buğra'ya sorulur.
 2. Depo herkese açılır (Actions dakikaları o zaman ücretsiz). Actions sayfasında “Run workflow” ile önce etiketsiz derleme, sonra `try-deb.yml`:
@@ -180,7 +198,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 Şimdilik hepsi winpc'de (Buğra, 2026-12-24); Mac'te yazım ve derleme bakışı, Buğra söyleyince de pencere kontrolü.
 
 `node tools/winpc-web.js` (yaklaşık bir dakika) ders kontrolünü üç parçada, pencere kontrolünü iki boyda (1140 × 642, 1000 × 560) ve iki
-grupta (dersler, kendi projeler) yan yana koşar. Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde
+grupta (dersler, kendi projeler), ayrıca Firefox'ta yan yana koşar; `checks/web-check.js` yalnız tarayıcı sürümünde olanlara bakar (adres, iki
+sekme, yeniden açılınca duranlar, dosya). Ders kontrolü her adımı gerçek çerçevede çalıştırır: açılış kodu geçmemeli, çözümü iki dilde
 geçmeli, sık yapılan 200 hata yakalanmalı, doğru olan 68 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 51 öğrenci sona varmalı, Handbook örnekleri çalışmalı
 (`checks/lessons/<ders>.js`). Pencere kontrolü baştan sona gezer: `checks/window-steps.js`.
 

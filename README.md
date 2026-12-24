@@ -11,12 +11,12 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn
 
-A free, open source desktop app for people who have never written code. You make sixteen small projects, from a button that
-writes "Hello world" to a snake game, and the page you make runs beside your code while you type. In English and Turkish,
-for macOS (12.3 or newer), Windows and Linux.
+Free, open source lessons for people who have never written code. You make sixteen small projects, from a button that writes
+"Hello world" to a snake game, and the page you make runs beside your code while you type. In English and Turkish, in your
+browser or as a desktop app for macOS (12.3 or newer), Windows and Linux.
 
-**[Download](https://github.com/bug7a/ozden-learn/releases/latest)** · **[Website](https://bug7a.github.io/ozden-learn/)**,
-with the app itself to try in your browser
+**[Start in the browser](https://bug7a.github.io/ozden-learn/app/)**, nothing to install ·
+**[Download](https://github.com/bug7a/ozden-learn/releases/latest)** · **[Website](https://bug7a.github.io/ozden-learn/)**
 
 ![A lesson: the steps at the left, the code in the middle, the running page and its checks at the right](docs/images/lesson-light.png)
 
@@ -43,6 +43,15 @@ few lines into your code, which you then change. Every finished page is saved as
 
 ![A page of your own: the pieces at the left, the objects of the page under it](docs/images/own-dark.png)
 
+## In the browser
+
+[bug7a.github.io/ozden-learn/app](https://bug7a.github.io/ozden-learn/app/) is the same app. It needs the screen of a computer or a
+tablet. It was tried in Chrome and Firefox, not in Safari yet.
+
+Your code and your pictures are kept in that browser, on that computer. Clearing the data of the browser deletes them, and
+Safari may do that by itself after a week without a visit. **Settings → Save all my work as a file** keeps a copy, and
+**Add work from a file** brings it into the desktop app or another browser. It joins the work that is there and deletes nothing.
+
 ## Install
 
 Download the file of your system from the [latest release](https://github.com/bug7a/ozden-learn/releases/latest):
@@ -64,7 +73,7 @@ The apps are not signed with a certificate yet, so the system asks once:
 
 ## Your code stays with you
 
-No account, no telemetry, no internet connection. What you write is kept on your computer: [privacy](PRIVACY.md). The page
+No account and no telemetry; the desktop app needs no internet connection. What you write is kept on your computer: [privacy](PRIVACY.md). The page
 you make runs in a closed frame: its code reaches neither your files nor the network.
 
 ## What you learn
@@ -90,7 +99,7 @@ cd src-tauri
 cargo tauri build -- --locked
 ```
 
-To try the window without building it, serve the `ui` folder with any web server and open `index.html`.
+The version in the browser is the `ui` folder as it is: serve it with any web server and open `index.html`.
 
 | Folder | What is in it |
 |---|---|
