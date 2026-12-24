@@ -27,8 +27,6 @@ module.exports = {
         { what: "changes nothing", change: {} },
         { what: "other names, one line for each object", change: {
             "text-box": code => code.replace(/txtMessage/g, "kutu").replace(/Input\(\{\s+left: 50,\s+top: 50,\s+\}\)/, "Input({ left: 50, top: 50, width: 300 })"),
-            work: code => code.replace("txtMessage.text", "kutu.text"),
-            clear: code => code.replace("txtMessage.text = \"\"", "kutu.text = \"\""),
         } },
         { what: "no comments, other quotes, no semicolons", change: {
             button: code => code.replace(/^\s*\/\/.*\n/gm, "").replace(/"/g, "'").replace(/;$/gm, ""),

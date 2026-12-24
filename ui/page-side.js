@@ -269,7 +269,7 @@ const OzdenLearn = (function () {
     }
 
     const buttons = () => objectsOf("button").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim() }));
-    const labels = () => objectsOf("label").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim() }));
+    const labels = () => objectsOf("label").map(item => ({ ...factsOf(item), text: item.object.elem.innerText.trim(), fontSize: item.object.fontSize }));
     const boxes = () => objectsOf("box").map(factsOf);
 
     function icons() {
@@ -279,15 +279,16 @@ const OzdenLearn = (function () {
         });
     }
 
-    // The text boxes. write(): as a person who types it
+    // The text boxes. write(): as a person who types it; put(): the page is not told, so only a press can bring it in
     function inputs() {
         return objectsOf("textbox").map(item => {
             const { object } = item;
+            const put = value => { object.inputElement.value = value; };
             const write = value => actAsPerson(() => {
-                object.inputElement.value = value;
+                put(value);
                 for (const name of ["input", "change"]) object.inputElement.dispatchEvent(new Event(name, { bubbles: true }));
             });
-            return { ...factsOf(item), text: object.text, title: object.titleElement.innerText.trim(), write };
+            return { ...factsOf(item), text: object.text, title: object.titleElement.innerText.trim(), write, put };
         });
     }
 
