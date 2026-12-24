@@ -46,7 +46,7 @@ few lines into your code, which you then change. Every finished page is saved as
 ## In the browser
 
 [bug7a.github.io/ozden-learn/app](https://bug7a.github.io/ozden-learn/app/) is the same app. It needs the screen of a computer or a
-tablet. It was tried in Chrome and Firefox, not in Safari yet.
+tablet. Every step was tried in Chrome, Firefox and Safari, on a computer.
 
 Your code and your pictures are kept in that browser, on that computer. Clearing the data of the browser deletes them, and
 Safari may do that by itself after a week without a visit. **Settings → Save all my work as a file** keeps a copy, and

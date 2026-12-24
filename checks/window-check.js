@@ -12,7 +12,9 @@
 //     node checks/window-check.js --pictures <folder>  saves a picture of the screens it goes through
 //     --size 1000x560                                  another size of the window (1140x642)
 //     --group lessons (or own)                         only these steps (checks/window-steps.js)
-//     --browser firefox                                in Firefox, not in Chrome (_browser.js)
+//     --browser firefox                                in Firefox, not in Chrome (_browser.js); safari: in the Safari of
+//                                                      this Mac, in a window as large as it is
+//     --page /_dist/webpage-ozden-learn/app/index.html the copy for the web
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
@@ -23,8 +25,8 @@ const fs = require("fs");
 const chrome = require(path.join(__dirname, "../../../test/_chrome.js"));
 const { launch, prepare, browserName } = require("./_browser.js");
 
-const PAGE = "/__projects/ozden-learn/ui/index.html";
 const optionOf = name => { const at = process.argv.indexOf(name); return at < 0 ? "" : process.argv[at + 1]; };
+const PAGE = optionOf("--page") || "/__projects/ozden-learn/ui/index.html";
 const [width, height] = (optionOf("--size") || "1140x642").split("x").map(Number);
 const folder = optionOf("--pictures");
 

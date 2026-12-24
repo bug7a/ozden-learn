@@ -9,8 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The app (0.1.0, not published) has sixteen lessons and the person's own projects,
-and runs as a desktop app and in a browser (the same `ui/`, on the website);
+Read the current stage in [plan.md](plan.md) before working. The app (0.1.0) has sixteen lessons and the person's own projects,
+and runs in a browser (the same `ui/`, on the website: published, https://bug7a.github.io/ozden-learn/) and as a desktop app (not published);
 its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
 there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
 `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
@@ -96,11 +96,15 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - Before a release, and after a change of `tauri.conf.json`: `tools/winpc-check.sh --install` (the same, then the installer is made, installed for
   the user, opened once with a folder of its own and taken out). The Mac package, without opening it:
   `(cd src-tauri && CI=true cargo tauri build --bundles app,dmg -- --locked)`.
+- Safari is on the Mac only, so like the macOS window only after Buğra says so: `node checks/web-check.js --browser safari` and
+  `node checks/window-check.js --browser safari --group own` (then `lessons`), one after the other (`checks/_safari.js`: ordinary tabs that open and
+  close in front; no setting of Safari is changed). The published copy: `web-check.js --at https://bug7a.github.io/ozden-learn/app/index.html`.
 - Firefox on winpc is a copy of its folder (`claude/firefox`), never the installed one: its start installs an update that waits.
 - The website: `node tools/winpc-web.js site "?lang=tr" --width 390 --cut`, `site-rings`, and `site-copy` for the copy that goes on the web;
   the app in that copy: `web --page /_dist/webpage-ozden-learn/app/index.html`.
 - The window check writes only into a folder of its own. Never start the installed app or `cargo tauri dev` as a check: it opens the real code of
   the person (`OZDEN_LEARN_CONFIG_DIR` names another folder).
-- Nothing is published without Buğra's word: no open repository, no tag, no release, no page. The steps of that day: plan.md, "Yayın günü".
+- Nothing is published without Buğra's word: no open repository, no tag, no release, no renewed page (a change of `ui/` does not reach the website
+  by itself). The steps: plan.md, "Yayın günü", and the readme.md of the website.
 - To try the window in a browser: Live Server, `/__projects/ozden-learn/ui/index.html` (what it keeps: `browser-store.js`).
 - A new screen or button gets its step in `checks/window-steps.js`; a new screen also a line in `SCREENS` of `tools/winpc-web.js`.

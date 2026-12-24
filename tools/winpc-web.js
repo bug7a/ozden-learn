@@ -23,7 +23,8 @@
 //     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (SCREENS
 //                                                    below): a click leaves no ring, the Tab key shows where it is
 //     node tools/winpc-web.js site [arguments]       pictures of the website (../webpage-ozden-learn, not in git) and its app:
-//                                                    site "?lang=en" "?lang=tr&theme=dark" --width 390 --cut; "app/demo.html?scene=own"
+//                                                    site "?lang=en" "?lang=tr&theme=dark" --width 390 --cut; "app/demo.html?scene=own";
+//                                                    "https://bug7a.github.io/ozden-learn/?lang=tr": the published one
 //     node tools/winpc-web.js site-copy [arguments]  the same of the copy for the web (_dist/webpage-ozden-learn, made by
 //                                                    tools/make-site.sh of the website)
 //     node tools/winpc-web.js site-rings [address]   test/focus-rings.js on the website, a click and the Tab key
@@ -96,8 +97,10 @@ function partsOf([kind, ...rest]) {
     }
     if (kind === "site" || kind === "site-copy") {
         const folder = kind === "site" ? SITE : SITE_COPY;
-        const isPage = option => option.startsWith("?") || option.startsWith("app/");
-        const pages = rest.filter(isPage).map(address => folder + (address.startsWith("?") ? "index.html" : "") + address);
+        const isPublished = option => option.startsWith("https://");
+        const isPage = option => option.startsWith("?") || option.startsWith("app/") || isPublished(option);
+        const placeOf = address => folder + (address.startsWith("?") ? "index.html" : "") + address;
+        const pages = rest.filter(isPage).map(address => isPublished(address) ? address : placeOf(address));
         return [{ name: "site", args: ["test/screenshot.js", ...(pages.length ? pages : [folder + "index.html"]), ...rest.filter(option => !isPage(option))], site: folder }];
     }
     if (kind === "site-rings") {

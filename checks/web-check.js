@@ -10,8 +10,10 @@
 // page is opened again. The window itself: window-check.js.
 //
 //     node checks/web-check.js                      in headless Chrome; ends with WEB CHECK: ALL PASS, or exit code 1
-//     node checks/web-check.js --browser firefox    in headless Firefox (_browser.js)
-//     --page /_dist/webpage-ozden-learn/app/index.html    the copy for the web
+//     node checks/web-check.js --browser firefox    in headless Firefox (_browser.js); safari: in the Safari of this Mac
+//     --at https://bug7a.github.io/ozden-learn/app/index.html    the published one
+//     --only website                                only the steps with this in their name
+//     --page /_dist/webpage-ozden-learn/app/index.html    the copy for the web, with the way from the website into it
 //
 // It needs the repository of OzdenUI around it (../../test/_chrome.js).
 
@@ -22,7 +24,9 @@ const { launch, prepare, browserName } = require("./_browser.js");
 
 const optionOf = name => { const at = process.argv.indexOf(name); return at < 0 ? "" : process.argv[at + 1]; };
 const PAGE = optionOf("--page") || "/__projects/ozden-learn/ui/index.html";
-const LONGEST_WAIT = 5000;      // ms
+const PUBLISHED = optionOf("--at");
+const LONGEST_WAIT = PUBLISHED ? 15000 : 5000;      // ms
+const DEMO_WAIT = 12000;        // ms
 const UPRIGHT_TABLET = { width: 768, height: 1024, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
 
 const expect = (isSo, what) => { if (!isSo) throw new Error(what); };
@@ -128,10 +132,27 @@ const STEPS = {
         expect(await page.evaluate(() => app.root.lesson.codeColumn.editor.getValue()) === "// not kept", "the code is gone");
     },
     async "a tablet that is held upright shows the whole window, smaller"({ open }) {
-        if (browserName === "firefox") return;      // it has no such screen to try
+        if (browserName !== "chrome") return;       // the others have no such screen to try
         const page = await open("", UPRIGHT_TABLET);
         const width = await page.evaluate(() => window.innerWidth);
         expect(width === 900, "the page is " + width + " px wide");
+    },
+    async "the website opens the app, and a card its lesson"({ open, openSite }) {
+        if (!PUBLISHED && !PAGE.includes("webpage-ozden-learn")) return;
+        const press = async (page, name) => {
+            await Promise.all([page.waitForNavigation(), page.evaluate(name => {
+                const found = [...document.querySelectorAll("button, [role=button], [role=link]")].find(elem => [elem.innerText.trim(), elem.getAttribute("aria-label")].includes(name));
+                setTimeout(() => found.click(), 100);       // after the answer of this line: the page goes with the click
+            }, name)]);
+            await ready(page);
+        };
+        const site = await openSite("?lang=tr");
+        await site.waitForFunction(() => document.querySelector("iframe")?.style.opacity === "1", { ...WAIT, timeout: DEMO_WAIT }).catch(() => { throw new Error("the demo does not open"); });
+        await press(site, "Tarayıcıda başla");
+        expect(await site.evaluate(() => Progress.get("language")) === "tr", "it is not in the language of the website");
+        const again = await openSite("?lang=tr");
+        await press(again, "Merhaba dünya: dersi aç");
+        expect(await again.evaluate(() => Progress.get("openProject")) === "hello", "another lesson is open");
     },
     async "the mark in the corner leads to the website"({ open }) {
         const page = await open();
@@ -152,13 +173,13 @@ async function main() {
     const browser = await launch();
     const server = await chrome.startServer({});
     const run = chrome.startRun("web-check");
-    const address = "http://127.0.0.1:" + server.address().port + PAGE;
+    const address = PUBLISHED || "http://127.0.0.1:" + server.address().port + PAGE;
     const faults = [];
     let count = 0;
     try {
-        for (const [name, step] of Object.entries(STEPS)) {
+        for (const [name, step] of Object.entries(STEPS).filter(([name]) => name.includes(optionOf("--only")))) {
             const pages = [];
-            const open = async (query = "", viewport = { width: 1140, height: 642 }) => {
+            const openPage = async (url, viewport = { width: 1140, height: 642 }) => {
                 const page = await browser.newPage();
                 pages.push(page);
                 await prepare(page);
@@ -166,12 +187,17 @@ async function main() {
                 await page.exposeFunction("reportError", text => faults.push(name + ": an error of the window: " + text));
                 // WHY only the window: in the frame of the learner a mistake is an error too
                 await page.evaluateOnNewDocument(() => { if (window === window.top) window.addEventListener("error", event => reportError(event.message)); });
-                await page.goto(address + query, { waitUntil: "load" });
+                await page.goto(url, { waitUntil: "load" });
+                return page;
+            };
+            const open = async (query = "", viewport) => {
+                const page = await openPage(address + query, viewport);
                 await ready(page);
                 return page;
             };
+            const openSite = query => openPage(new URL("../index.html" + query, address).href);
             count++;
-            await step({ open }).catch(error => faults.push(name + ": " + error.message));
+            await step({ open, openSite }).catch(error => faults.push(name + ": " + error.message));
             for (const page of pages) if (!page.isClosed()) await page.close();
         }
         faults.forEach(fault => console.log("FAIL  " + fault));

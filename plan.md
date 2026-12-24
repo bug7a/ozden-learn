@@ -13,8 +13,8 @@ SPDX-License-Identifier: Apache-2.0
 
 **Durum: on altı ders baştan sona yapılabiliyor (89 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
-**Kurulum istemeyen tarayıcı sürümü de var** (sitenin `app/` adresi olacak).
-**Yayına hazır (0.1.0), yayınlanmadı:** kurulum dosyaları, lisans listesi, README ve site duruyor; GitHub'daki deposu özel (`bug7a/ozden-learn`).
+**Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
+**Masaüstü sürümü (0.1.0) hazır, yayınlanmadı:** kurulum dosyaları, lisans listesi ve README duruyor; GitHub'daki deposu özel (`bug7a/ozden-learn`).
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -36,8 +36,8 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 | 3. Pencere | Tauri 2, OzdenUI bileşenleri, kod editörü, kayıt | Çalışıyor (0.1.0), Windows ve macOS pencerelerinde denendi |
 | 4. Dersler | Taslağın “Projeler” ekranındaki on ders, ardından altı yeni ders | 16 / 16 hazır, winpc'de kontrolleri geçiyor |
 | 5. Kendi projeler | Parçalar, nesne listesi, resimler, proje listesi | Uygulamada, Windows ve macOS pencerelerinde kontrolü geçiyor |
-| 6. Tarayıcı sürümü | Siteden tek tıkla, kurulum yapmadan; çalışmaları dosyayla taşıma | Hazır, Chrome ve Firefox'ta kontrolü geçiyor |
-| 7. Yayın | Kurulum dosyaları, lisans listesi, README, gizlilik, site | Hazır; açık depo, sürüm ve sitenin yayını Buğra söyleyince |
+| 6. Tarayıcı sürümü | Siteden tek tıkla, kurulum yapmadan; çalışmaları dosyayla taşıma | Yayında (2026-12-24); Chrome, Firefox ve Safari'de kontrolü geçiyor |
+| 7. Yayın | Kurulum dosyaları, lisans listesi, README, gizlilik, site | Site yayında; açık depo ve masaüstü sürümü Buğra söyleyince |
 
 ## Kararlar (2026-12-24)
 
@@ -177,11 +177,12 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - **Bütün çalışmalar tek dosya olur** (Ayarlar): tarayıcıdan masaüstüne ya da başka bilgisayara böyle geçilir. Eklenen çalışma buradakine
   katılır, hiçbir şey silinmez. Tarayıcının verisi temizlenince kod gittiği, Safari de bunu bir haftada kendisi yapabildiği için site bunu açıkça söyler.
 - **Telefonda başlatma düğmesi yok**, “bilgisayarda ya da tablette aç” yazar. Dik tutulan tablet pencereyi küçültülmüş gösterir.
-- Safari'de ve gerçek bir tablette denenmedi; site “Safari'de henüz değil” der.
+- Safari'de de bütün adımlar geçti (Buğra'nın onayıyla, Mac'te). Gerçek bir tablette denenmedi.
 
 ### Yayın günü (yalnız Buğra söyleyince)
 
-Site ve tarayıcı sürümü, uygulamanın sürümünü beklemeden de yayınlanabilir (4. adım tek başına): site masaüstü için “hazırlanıyor” der.
+Site ve tarayıcı sürümü önden yayınlandı (2026-12-24), `bug7a.github.io` deposunun `ozden-learn/` klasöründe; site masaüstü için “hazırlanıyor” der.
+Yenilemek: `../webpage-ozden-learn/readme.md`, “Yayındaki siteyi yenilemek”.
 
 1. `tools/winpc-check.sh --install` ve `node tools/winpc-web.js` bir kez daha; macOS penceresi için Buğra'ya sorulur.
 2. Depo herkese açılır (Actions dakikaları o zaman ücretsiz). Actions sayfasında “Run workflow” ile önce etiketsiz derleme, sonra `try-deb.yml`:
