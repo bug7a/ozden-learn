@@ -19,16 +19,16 @@ const LearnerPage = (function () {
     // lessonKey: the lesson with its checks; an own project has none, but a size. folder: where the pictures of the code
     // are, the one of the lesson or "handbook". pictures: { "images/sun.svg": its address }: the ones that are somewhere
     // else. tellsObjects: the page tells what is on it, again when it changes.
-    // mode: "show" for the learner, "check" for the hidden copy the checks look at. basicFiles: the library, from the
+    // mode: "show" for the learner, "check" for the hidden copy the checks look at. skips: see step-check.js. basicFiles: the library, from the
     // address of the window. filesAt: where the frame finds the files of the app. openPage(html): gives the address the
     // page is at; without it the page is written into the frame. onMessage gets what page-side.js sends.
-    function open({ mode = "check", lessonKey, size, folder = lessonKey, pictures = null, tellsObjects = false, stepIndex, code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
+    function open({ mode = "check", lessonKey, size, folder = lessonKey, pictures = null, tellsObjects = false, stepIndex, skips = [], code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
         const { width, height } = size || OzdenLessons[lessonKey].page;
         let isClosed = false;
         Object.assign(frame.style, { width: width + "px", height: height + "px", border: "0" });
-        pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt, hasRules: !openPage }).then(async html => {
+        pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, skips, code, basicFiles, filesAt, hasRules: !openPage }).then(async html => {
             if (openPage) frame.src = await openPage(html);
             else frame.srcdoc = html;
         }).catch(error => { if (!isClosed) onMessage({ ozdenLearn: "broken", isFileMissing: true, text: String(error) }); });
@@ -103,12 +103,12 @@ const LearnerPage = (function () {
         ].join("\n");
     }
 
-    async function pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, code, basicFiles, filesAt, hasRules }) {
+    async function pageHtml({ mode, lessonKey, folder, pictures, tellsObjects, stepIndex, skips, code, basicFiles, filesAt, hasRules }) {
         const address = file => new URL(file, filesAt).href;
         const lessonFiles = lessonKey ? ["lessons/" + lessonKey + "/lesson.js"] : [];
         const files = await Promise.all([basicFiles.script, ...PAGE_FILES, ...lessonFiles].map(textOfFile));
         if (pictures) files.push(picturesScript(pictures));
-        const scripts = [...files, "OzdenLearn.startPage(" + JSON.stringify({ mode, lessonKey, stepIndex, code, tellsObjects }) + ");"];
+        const scripts = [...files, "OzdenLearn.startPage(" + JSON.stringify({ mode, lessonKey, stepIndex, skips, code, tellsObjects }) + ");"];
         return [
             "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">" + (hasRules ? rules(filesAt) : ""),
             '<base href="' + address("lessons/" + folder + "/") + '">',

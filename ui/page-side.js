@@ -28,6 +28,7 @@ const OzdenLearn = (function () {
     const OBJECTS_PART = 20;        // a look takes at most one part of this many of the time: a page with thousands of objects
     const MOST_PLACES = 60;         // of one line: the page does not show more of them
     const NO_PLACE = -1000;         // the left and the top basic.js gives an object whose place is not written
+    const skipped = new Set();      // lines of the code whose objects the checks do not see (step-check.js)
     const lost = new Set();         // the objects that stood outside of the page when it opened, for the checks
 
     function send(type, more = {}) {
@@ -36,7 +37,8 @@ const OzdenLearn = (function () {
     }
 
     // *** THE CODE
-    function startPage({ mode, lessonKey, stepIndex, code, tellsObjects }) {
+    function startPage({ mode, lessonKey, stepIndex, skips = [], code, tellsObjects }) {
+        skips.forEach(line => skipped.add(line));
         window.addEventListener("error", reportError);
         rememberLines();
         if (mode === "check") clock = takeClock();
@@ -55,7 +57,7 @@ const OzdenLearn = (function () {
                 const results = hasStopped ? [] : checks.map(runCheck);
                 const firstOpen = results.find(({ isDone }) => !isDone);
                 if (firstOpen && placeOfLost) firstOpen.now ??= placeOfLost;
-                send("checked", { results });
+                send("checked", { results, made: madeLines() });
             } catch (error) {
                 // WHY: a fault of the app itself, not of the learner: without a word of it the window would wait forever
                 send("broken", { text: String(error) });
@@ -242,6 +244,12 @@ const OzdenLearn = (function () {
 
     const lineInStack = stack => [CODE_NAME, codeAddress].map(name => parseInt(String(stack).split(name + ":")[1], 10)).find(Boolean) || 0;
 
+    // The lines that made an object, with its word: a loop makes many at one line
+    function madeLines() {
+        const lines = new Map([...madeAt].map(([object, line]) => [line, kindOf.get(object)]));
+        return [...lines].map(([line, kind]) => ({ line, kind }));
+    }
+
     // left, top: from the corner of the page; startLeft, startTop: the corner its own left and top are counted from
     function measuresOf(object) {
         const placed = objectsIn(page.mainBox).find(item => item.object === object);
@@ -327,7 +335,7 @@ const OzdenLearn = (function () {
 
     // WHY _type: the classes of basic.js are not global. Its kinds: box, button, textbox, label, image
     // WHY not a lost one: a button nobody can see is not on the page. One that comes in later is
-    const objectsOf = kind => objectsIn(page.mainBox).filter(placed => placed.object._type === kind && !(lost.has(placed.object) && isOutside(placed)));
+    const objectsOf = kind => objectsIn(page.mainBox).filter(placed => placed.object._type === kind && !skipped.has(madeAt.get(placed.object)) && !(lost.has(placed.object) && isOutside(placed)));
 
     // What every object has. color: of its ground, textColor: of its letters, as the browser says them ("rgb(255, 0, 0)")
     function factsOf({ object, left, top }) {

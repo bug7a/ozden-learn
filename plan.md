@@ -59,6 +59,8 @@ Fare bir nesnenin üstüne gelince onun sayıları sayfada ölçü olarak görü
 - **Hata son harften 1,4 saniye sonra gösterilir.** Yarım yazılmış kelime hata sayılmaz. Doğru kod 0,35 saniyede çalışır.
 - **Öğrencinin kodu ile dersin satırları birleştirilir** (`ui/code-merge.js`): sonraki adımın “buraya yaz” satırı, öğrencinin değiştirdiği
   kodda da yerini bulur. Aynı satırı ikisi de değiştirmişse açılışta öğrencininki, çözümde dersinki kalır.
+- **Öğrencinin sayfasında dersten fazlası olabilir** (kendi başlığı, bir kutu): kontroller geçmezse ve sayfada çözümdekinden çok nesne varsa,
+  fazla olanlar yok sayılıp yeni bir kopyaya bir daha bakılır; en çok kontrolü geçen bakış cevaptır (`ui/step-check.js`, en çok 12 bakış).
 - **Sayının sayfadaki nesnesi satır numarasından bulunur:** nesneyi yapan satır, hata yığınından okunur (`ui/page-side.js`).
 - **“Bunu mu demek istedin” ilk sürümde var** (`ui/mistakes.js`): `pge` yazana `page` önerilir.
 - **Biten proje tek bir `.htm` dosyası olur** (`ui/page-file.js`): kütüphane, yazı tipi ve resimler içinde, yaklaşık 320 KB.
@@ -214,6 +216,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Üç dersin son önerileri denenince yanlış ya da sığmayan bir sonuç veriyordu: tabloda 20 satır, "çift satırlar" (tekleri yazıyordu) ve boş
     kutuda `NaN`; aranabilir listede 9. ad; şifre üreticide alt alta beş şifre. Öbür derslerin önerileri de kodlarıyla karşılaştırıldı.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
+  - Dersin ortasında sayfaya kendi başlığını ya da kutusunu koyan öğrencide doğru iş kırmızı kalıyordu ("Üstünde 0 yazıyor, şu an Benim
+    sayfam"): kontrol sayfadaki ilk etikete bakar. 91 adımın 50'sinde böyleydi; artık fazlayı yok sayıp bir daha bakar (`step-check.js`).
   - Kopyalanıp yanlış değiştirilen satırlar yeşil geçiyordu: hesap makinesinde + düğmesinin `multiply` çağırması, rokette `left` değerinin
     `top`'tan hesaplanması ve alt kenarın `left` sorması. Rokette `STEP` 50 yapılınca da doğru oyun kırmızı kalıyordu: kontrolün pilotu artık
     roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler.

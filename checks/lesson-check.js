@@ -35,7 +35,7 @@ const { CodeMerge, CodeTokens } = uiScripts(["code-tokens.js", "code-merge.js"],
 const UI = "/__projects/ozden-learn/ui/";
 const HOST = UI + "__lesson-check__.htm";
 const TOGETHER = 8;                 // frames open at once
-const LONGEST_CASE = 4000;          // ms: a case takes about 0.2 s, one that is stopped 1 s
+const LONGEST_CASE = 8000;          // ms: a case takes about 0.2 s, one that is stopped 1 s, a snake that is looked at again 2 s
 const MOST_SILENT = 6;              // so many cases with no answer: the frame itself is broken, the rest would only wait
 const LANGUAGES = ["en", "tr"];
 
@@ -52,6 +52,7 @@ const trialsOf = lesson => require(path.join(__dirname, "lessons", lesson + ".js
 const HABITS = [
     { what: "every name is their own, and things of their own", change: code => withOwnThings(withOwnNames(code)) },
     { what: "no comments", change: code => code.split("\n").filter(line => line.trim() && !line.trim().startsWith("//")).join("\n") },
+    { what: "a title and a box of their own over the others", change: withOwnTitle },
     { what: "arrow functions", change: code => code.replace(/^const (\w+) = function (\(.*?\)) \{/gm, "const $1 = $2 => {") },
 ];
 const OWN_END = "Benim";
@@ -64,6 +65,12 @@ function withOwnNames(code) {
     const names = new Set(tokens.filter((token, index) => CodeTokens.isName(token) && isDeclared(token, index)).map(({ text }) => text));
     const isKey = index => tokens[CodeTokens.nextIndex(tokens, index)]?.text === ":" && ["{", ","].includes(before(index));
     return tokens.map(({ text }, index) => names.has(text) && before(index) !== "." && !isKey(index) ? text + OWN_END : text).join("");
+}
+
+// The first things of the page, before the ones of the lesson
+function withOwnTitle(code) {
+    const TITLE = '    Label({ left: 20, top: 300, text: "Benim sayfam" });\n    Box({ left: 500, top: 330, width: 40, height: 40, color: "red" });\n';
+    return code.includes(TITLE) ? code : code.replace(/^const start = .*\n/m, line => line + TITLE);
 }
 
 // One more in each step: a name over start() and a function at the end
@@ -249,7 +256,7 @@ const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf
 const repeat = process.argv.includes("--repeat") ? Number(process.argv[process.argv.indexOf("--repeat") + 1]) : 1;
 const [part, partCount] = (process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "1/1").split("/").map(Number);
 const LESSONS_FOLDER = path.join(__dirname, "../ui/lessons");
-const HOST_FILES = ["learner-page.js", "code-tokens.js", "book-entries.js", "lessons/lesson-parts.js", ...PROJECTS.map(key => "lessons/" + key + "/lesson.js")];
+const HOST_FILES = ["learner-page.js", "code-tokens.js", "step-check.js", "book-entries.js", "lessons/lesson-parts.js", ...PROJECTS.map(key => "lessons/" + key + "/lesson.js")];
 const HOST_HTML = '<!DOCTYPE html><meta charset="UTF-8">' + HOST_FILES.map(file => '<script src="' + file + '"><\/script>').join("") + "<body></body>";
 
 function readFacts() {
@@ -285,8 +292,10 @@ function runCase({ lesson, folder, stepIndex, code }, longest) {
             resolve(messages);
         };
         const timer = setTimeout(end, longest);
-        const opened = LearnerPage.open({
-            lessonKey: lesson, folder, stepIndex, code, basicFiles: { script: "basic/basic.min.js", style: "basic/basic.min.css" },
+        const basicFiles = { script: "basic/basic.min.js", style: "basic/basic.min.css" };
+        const opened = StepCheck.open({
+            lessonKey: lesson, stepIndex, code,
+            openPage: (skips, onMessage) => LearnerPage.open({ lessonKey: lesson, folder, stepIndex, skips, code, basicFiles, onMessage }),
             onMessage(message) {
                 messages.push(message);
                 if (["checked", "broken"].includes(message.ozdenLearn)) end();

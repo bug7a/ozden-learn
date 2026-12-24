@@ -28,9 +28,9 @@ const Runner = (function () {
         // BOX: The hidden copy. WHY not visible: 0: a page that is not laid out has no sizes to look at
         const hiddenBox = createIn(page, () => Box({ left: 0, top: 0, width: 1, height: 1, opacity: 0, zIndex: -1, aria: { hidden: true } }));
 
-        function openPage(mode, { code, stepIndex, folder, container }, onMessage) {
+        function openPage(mode, { code, stepIndex, skips, folder, container }, onMessage) {
             const pictures = source.pictures?.() || null;
-            return LearnerPage.open({ ...source, mode, folder: folder || source.folder, pictures, stepIndex, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
+            return LearnerPage.open({ ...source, mode, folder: folder || source.folder, pictures, stepIndex, skips, code, basicFiles: FILES, container, onMessage, ...Backend.frame });
         }
 
         // folder: "handbook" for an example, which is not checked
@@ -76,9 +76,15 @@ const Runner = (function () {
 
         const isStop = message => ["error", "loop", "broken"].includes(message.ozdenLearn);
 
+        // The checks of a step look at a hidden copy of the page
+        const openCheck = ({ code, stepIndex }, onMessage) => StepCheck.open({
+            lessonKey: source.lessonKey, code, stepIndex, onMessage,
+            openPage: (skips, onEach) => openPage("check", { code, stepIndex, skips, container: hiddenBox.elem }, onEach),
+        });
+
         function check({ code, stepIndex }) {
             checking?.close();
-            const copy = openPage("check", { code, stepIndex, container: hiddenBox.elem }, message => {
+            const copy = openCheck({ code, stepIndex }, message => {
                 if (copy !== checking) return;
                 if (isStop(message)) on.stopped?.(message);
                 else if (message.ozdenLearn === "checked" && message.results.length) on.checked(message.results);
@@ -92,7 +98,7 @@ const Runner = (function () {
         // The checks of a step look at a code that is not the one of the learner yet. onWrong(): it does not pass them
         function tryOut({ code, stepIndex, onWrong }) {
             trying?.close();
-            const copy = openPage("check", { code, stepIndex, container: hiddenBox.elem }, message => {
+            const copy = openCheck({ code, stepIndex }, message => {
                 if (copy !== trying || !(isStop(message) || message.ozdenLearn === "checked")) return;
                 trying.close();
                 trying = null;

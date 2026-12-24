@@ -30,7 +30,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
   `own-screen.js` the pieces (`pieces-column.js`) and the list of what is on the page (`objects-list.js`).
 - `ui/pieces.js` (`Pieces`: the lines of each piece; `FreePlace`), `ui/code-insert.js` (`CodeInsert`: where they go into the code, a name that is
   free), `ui/pictures.js` (`Pictures`: the ones of the app and of the person), `ui/start-drawings.js` (the small drawings of the projects).
-- `ui/runner.js`: two pages for each run, the one that is seen and a hidden copy for the checks. `ui/code-merge.js`: the lines of the lesson come
+- `ui/runner.js`: two pages for each run, the one that is seen and a hidden copy for the checks. `ui/step-check.js` (`StepCheck`): the checks
+  look again without the things a learner put on the page beside the ones of the lesson. `ui/code-merge.js`: the lines of the lesson come
   into the code of the learner. `ui/mistakes.js`: an error of Chrome or WebKit in the words of a beginner. `ui/book-entries.js`: the handbook.
 - `ui/basic/` and `ui/comp/` are copies: never edit them. After a change in OzdenUI, at its root:
   `./_make-standalone.sh __projects/ozden-learn/ui --in-place`. A new component first gets its `<script src="../../../comp/name.js">` in index.html.

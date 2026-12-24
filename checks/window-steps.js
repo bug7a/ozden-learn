@@ -15,6 +15,7 @@
 const WindowSteps = (function () {
 
     const LONGEST_WAIT = 5000;      // ms: until something must be seen
+    const LOOKED = 1000;            // ms: the checks have looked at a code twice
     const POINTER = 1;
     const SIDE_BY_SIDE = 6;         // pages at a time
     const messages = [];
@@ -532,6 +533,23 @@ const WindowSteps = (function () {
             await untilPassed();
             press("Geri al");
             expect(code() === ownCode, "Undo does not bring the code of the person back");
+            openProject("dice");
+            await untilText("Zar bitti");
+        },
+        async "a title of the person over the page of the lesson is left alone by the checks"() {
+            const { steps } = OzdenLessons.counter;
+            const title = '    Label({ left: 20, top: 300, text: "Benim sayfam" });';
+            const withTitle = steps[0].opening(inLanguage).replace(/^const start = .*\n/m, line => line + title + "\n");
+            Progress.setProject("counter", { step: 0, done: 0, hints: 0, code: withTitle });
+            openProject("counter");
+            while (!hasButton("Çözümü göster")) press("İpucu");
+            press("Çözümü göster");
+            await until(() => hasButton("Koduma ekle"), "the solution");
+            await sleep(LOOKED);
+            expect(!document.body.innerText.includes("dersin bütün kodu"), "the title made the solution a wrong one");
+            press("Koduma ekle");
+            await untilPassed();
+            expect(code().includes(title), "the title of the person is gone");
             openProject("dice");
             await untilText("Zar bitti");
         },
