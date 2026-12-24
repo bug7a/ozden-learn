@@ -15,6 +15,8 @@ const start = async function () {
     await Progress.open();
     systemIsDark.addEventListener("change", () => { if (Progress.get("theme") === "system") draw(); });
     draw();
+    page.onResize(fitText);
+    window.addEventListener("keydown", onSizeKey);
     app.isReady = true;
 };
 
@@ -44,6 +46,33 @@ function closeLesson() {
     draw();
 }
 
+// *** THE SIZE OF THE TEXTS
+function setTextSize(value) {
+    Progress.set({ textSize: value });
+    fitText();
+}
+
+// The lesson goes on as it is, only its texts change; another screen is drawn again
+function fitText() {
+    if (textSizeNow() === textSize) return;
+    if (!app.root.fitText) {
+        draw();
+        return;
+    }
+    textSize = textSizeNow();
+    app.root.fitText();
+}
+
+// Ctrl (macOS: Cmd) with + and -: one size up or down, with 0: as the window
+function onSizeKey(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const way = { "+": 1, "=": 1, "-": -1, "0": 0 }[event.key];
+    if (way === undefined) return;
+    event.preventDefault();
+    const next = TEXT_SIZES[TEXT_SIZES.indexOf(textSize) + way] || textSize;
+    setTextSize(way ? next.key : "window");
+}
+
 function openSettings(target) {
     app.menu?.remove();
     const choice = (name, value, text) => ({ text, checked: Progress.get(name) === value ? 1 : 0, onClick: () => {
@@ -51,9 +80,11 @@ function openSettings(target) {
         // WHY later: the menu is still closing, and it belongs to the screen that goes
         setTimeout(draw);
     } });
+    const sizeChoice = (value, text) => ({ text, checked: Progress.get("textSize") === value ? 1 : 0, onClick: () => setTimeout(() => setTextSize(value)) });
     app.menu = ContextMenu({ styleName, ariaLabel: tx("Settings"), items: [
         choice("language", "tr", "Türkçe"), choice("language", "en", "English"), "-",
-        choice("theme", "system", tx("As the system")), choice("theme", "minimal", tx("Light")), choice("theme", "minimalDark", tx("Dark")),
+        choice("theme", "system", tx("As the system")), choice("theme", "minimal", tx("Light")), choice("theme", "minimalDark", tx("Dark")), "-",
+        sizeChoice("window", tx("Text as the window")), sizeChoice("normal", tx("Normal text")), sizeChoice("large", tx("Large text")), sizeChoice("larger", tx("Larger text")),
     ] });
     app.menu.openBelow(target);
 }

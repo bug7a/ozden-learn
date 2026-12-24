@@ -33,8 +33,12 @@ const EDGE = 18;                // from the edge of a column to what is in it
 const IS_MAC = navigator.platform.startsWith("Mac");
 const RESPECTS_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 
+// How large the texts to read and the code are. "window": it follows the width of the window (from: px)
+const TEXT_SIZES = [{ key: "normal", scale: 1, from: 0 }, { key: "large", scale: 7 / 6, from: 1440 }, { key: "larger", scale: 4 / 3, from: 1900 }];
+
 let styleName = "minimal";
 let colors = LOOKS.minimal;
+let textSize = TEXT_SIZES[0];
 
 const systemIsDark = matchMedia("(prefers-color-scheme: dark)");
 
@@ -43,11 +47,22 @@ function useLook() {
     const ofSystem = systemIsDark.matches ? "minimalDark" : "minimal";
     styleName = theme === "system" ? ofSystem : theme;
     colors = LOOKS[styleName];
+    textSize = textSizeNow();
     page.color = colors.ground;
     document.documentElement.lang = Progress.get("language");
     Backend.ground(colors.ground);
     Backend.language(Progress.get("language"));
 }
+
+// *** THE SIZE OF THE TEXTS
+function textSizeNow() {
+    const chosen = Progress.get("textSize");
+    return TEXT_SIZES.find(({ key }) => key === chosen) || TEXT_SIZES.findLast(({ from }) => page.width >= from);
+}
+
+const sized = value => Math.round(value * textSize.scale);
+// The size of a text that is read, and of its line
+const reading = (fontSize, lineHeight) => ({ fontSize: sized(fontSize), lineHeight: sized(lineHeight) + "px" });
 
 // *** ICONS: lines on a paper of 24 x 24
 const PATHS = {
@@ -81,7 +96,7 @@ function word(value, props = {}) {
 
 // A sentence as wide as its box, its `code` in a soft plate. A word the handbook knows opens it there.
 function sentence(value, { onWord = null, ...props } = {}) {
-    const label = Label({ text: sentenceHtml(value, !!onWord), width: "100%", height: "auto", fontSize: 14, lineHeight: "22px", fontFamily: FONT.normal, textColor: colors.text, ...props });
+    const label = Label({ text: sentenceHtml(value, !!onWord), width: "100%", height: "auto", ...reading(14, 22), fontFamily: FONT.normal, textColor: colors.text, ...props });
     if (onWord) label.on("click", (self, event) => openWordAt(event, onWord));
     if (onWord) label.on("keydown", (self, event) => { if (event.key === "Enter") openWordAt(event, onWord); });
     return label;

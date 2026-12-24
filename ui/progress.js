@@ -8,7 +8,7 @@
 
 "use strict";
 
-// What the app keeps of the learner: the language, the theme, and for each project the open step and the code.
+// What the app keeps of the learner: the language, the theme, the size of the texts, and for each project the open step and the code.
 const Progress = (function () {
 
     const FORM = 1;             // the form of the kept text
@@ -16,6 +16,7 @@ const Progress = (function () {
     const TELL_DELAY = 600;     // ms without a change: the word "Saved" shows. WHY: it would blink while a person types
     const THEMES = ["system", "minimal", "minimalDark"];
     const LANGUAGES = ["en", "tr"];
+    const TEXT_SIZES = ["window", "normal", "large", "larger"];
 
     let kept = null;
     let timer = 0;
@@ -44,8 +45,9 @@ const Progress = (function () {
         }
         const language = LANGUAGES.includes(value?.language) ? value.language : systemLanguage();
         const theme = THEMES.includes(value?.theme) ? value.theme : "system";
+        const textSize = TEXT_SIZES.includes(value?.textSize) ? value.textSize : "window";
         const projects = Object.fromEntries(Object.entries(value?.projects || {}).filter(([, project]) => isProject(project)));
-        return { form: FORM, language, theme, hasStarted: value?.hasStarted === true, openProject: String(value?.openProject || ""), projects };
+        return { form: FORM, language, theme, textSize, hasStarted: value?.hasStarted === true, openProject: String(value?.openProject || ""), projects };
     }
 
     const isProject = project => Number.isInteger(project?.step) && Number.isInteger(project?.done) && typeof project?.code === "string";

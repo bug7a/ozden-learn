@@ -108,7 +108,7 @@ function drawResultColumn({ lesson, on }) {
                 VGroup({ width: "100%", height: "auto", align: "left top", gap: 9, role: "status" });
                     step.checks.forEach((check, index) => drawCheck(textOf(check.text), results[index]));
                     const how = isPassed && results.find(result => result?.how)?.how;
-                    if (how) word(how, { fontFamily: FONT.code, fontSize: 12, textColor: colors.soft, css: { whiteSpace: "pre", marginLeft: "26px", marginTop: "4px" } });
+                    if (how) word(how, { fontFamily: FONT.code, ...reading(12, 18), textColor: colors.soft, css: { whiteSpace: "pre", marginLeft: "26px", marginTop: "4px" } });
                 endGroup();
             }, () => {
                 const hasMore = hints < step.hints.length;
@@ -121,7 +121,7 @@ function drawResultColumn({ lesson, on }) {
         },
         stopped({ stop }) {
             drawUnder(() => {
-                word(stop.title, { fontSize: 15, lineHeight: "20px", fontFamily: FONT.bold, textColor: colors[stop.tone] });
+                word(stop.title, { ...reading(15, 20), fontFamily: FONT.bold, textColor: colors[stop.tone] });
                 sentence(stop.advice);
             }, () => { if (stop.line) button("Go to the line", on.goToLine); }, () => {
                 column.btnMain = button("Run again", on.again, { icon: "again" });
@@ -129,15 +129,15 @@ function drawResultColumn({ lesson, on }) {
         },
         example({ word: name }) {
             drawUnder(() => {
-                word(tx("The example of {word}", { word: name }), { fontSize: 15, lineHeight: "20px", fontFamily: FONT.bold });
+                word(tx("The example of {word}", { word: name }), { ...reading(15, 20), fontFamily: FONT.bold });
                 sentence(tx("Your own code waits as it is."));
             }, () => {}, () => { column.btnMain = button("Back to my page", on.closeExample, { icon: "back" }); });
         },
         finished({ lineCount, next }) {
             drawUnder(() => {
-                word(tx("{project} is ready", { project: textOf(lesson.name) }), { fontSize: 21, lineHeight: "28px", fontFamily: FONT.bold });
+                word(tx("{project} is ready", { project: textOf(lesson.name) }), { ...reading(21, 28), fontFamily: FONT.bold });
                 sentence(tx("You wrote {count} lines. Save them as one file: it opens in every browser, on every computer.", { count: lineCount }));
-                column.lblSavedFile = sentence("", { fontSize: 13, lineHeight: "20px", textColor: colors.soft, role: "status" });
+                column.lblSavedFile = sentence("", { ...reading(13, 20), textColor: colors.soft, role: "status" });
             }, () => button("Save as a file", on.save, { icon: "save" }), () => {
                 column.btnMain = next ? button("", on.nextProject, { labelText: tx("Next: {project}", { project: textOf(next.name) }), iconAfter: "right", look: "next" })
                     : button("Projects", on.nextProject, { iconAfter: "right", look: "next" });
@@ -169,12 +169,12 @@ const NEXT_KEYS = IS_MAC ? "⌘ Enter" : "Ctrl + Enter";
 function drawCheck(text, result) {
     const isNear = result && !result.isDone;
     HGroup({ width: "100%", height: "auto", align: "left top", gap: 10 });
-        startBox({ width: 16, height: 16, position: "relative", round: 8, shrink: 0, color: result?.isDone ? colors.green : "transparent", css: { marginTop: "2px" } });
+        startBox({ width: 16, height: 16, position: "relative", round: 8, shrink: 0, color: result?.isDone ? colors.green : "transparent", css: { marginTop: sized(20) / 2 - 8 + "px" } });
             if (result?.isDone) sign("check", colors.onInk, 12, { left: 2, top: 2 });
             else Box({ left: 5, top: 5, width: 6, height: 6, round: 3, color: isNear && result.now ? colors.amber : colors.faint });
         endBox();
-        const now = isNear && result.now ? ' <span style="font-size:13px;font-family:' + FONT.bold + ";color:" + colors.amber + '">' + basic.escapeHtml(tx("now {value}", { value: result.now })) + "</span>" : "";
+        const now = isNear && result.now ? ' <span style="font-size:' + sized(13) + 'px;font-family:' + FONT.bold + ";color:" + colors.amber + '">' + basic.escapeHtml(tx("now {value}", { value: result.now })) + "</span>" : "";
         const isWaiting = !result?.isDone && !now;
-        Label({ width: "100%", height: "auto", shrink: 1, text: sentenceHtml(text, false) + now, fontSize: 14, lineHeight: "20px", fontFamily: FONT.normal, textColor: isWaiting ? colors.soft : colors.text });
+        Label({ width: "100%", height: "auto", shrink: 1, text: sentenceHtml(text, false) + now, ...reading(14, 20), fontFamily: FONT.normal, textColor: isWaiting ? colors.soft : colors.text });
     endGroup();
 }

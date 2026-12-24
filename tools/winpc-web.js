@@ -15,6 +15,7 @@
 //     node tools/winpc-web.js window [arguments]     only checks/window-check.js; --pictures: they come to _screenshots/
 //     node tools/winpc-web.js shot [arguments]       a picture: test/screenshot.js of OzdenUI with these arguments, the page
 //                                                    is the window; --kept '{...}': what the app has kept (progress.js)
+//     node tools/winpc-web.js kit [arguments]        test/run-tests.js of OzdenUI there (Ex: kit behavior --only code-editor)
 // The exit code is 0 only when every part passed.
 
 "use strict";
@@ -29,6 +30,7 @@ const OZDENUI = path.join(PROJECT, "../..");
 const PLACE = "__projects/ozden-learn/";
 const PAGE = PLACE + "ui/index.html";
 const REMOTE = "claude/ozden-learn-web";
+const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "context", "index.htm", "_api-summary.js", "__handbook", "_starter"];
 // The warnings of the SSH server of winpc about its key exchange, on every call
 const NOISE = /post-quantum|store now, decrypt later|openssh\.com\/pq|may need to be upgraded/;
 
@@ -44,6 +46,7 @@ function partsOf([kind, ...rest]) {
         const keeps = kept.length ? ["--init", "try { localStorage.setItem('ozden-learn', " + JSON.stringify(kept[1]) + ") } catch (error) {}"] : [];
         return [{ name: "shot", args: ["test/screenshot.js", PAGE, ...keeps, ...rest] }];
     }
+    if (kind === "kit") return [{ name: "kit", args: ["test/run-tests.js", ...rest], needsKit: true }];
     if (kind) throw new Error("unknown part: " + kind + " (see the top of tools/winpc-web.js)");
     return [
         { name: "lesson", args: [PLACE + "checks/lesson-check.js"] },
@@ -70,32 +73,40 @@ function runThere() {
     });
 }
 
+// WHY: one connection for all the calls, kept for the next run too: each new one takes a second or two
+const CONNECTION = ["BatchMode=yes", "ConnectTimeout=10", "ControlMaster=auto", "ControlPath=~/.ssh/ozden-learn-%C", "ControlPersist=120"].flatMap(option => ["-o", option]);
+
 function remote(command) {
-    const { status, stdout, stderr } = spawnSync("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "winpc", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + command], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    const { status, stdout, stderr } = spawnSync("ssh", [...CONNECTION, "winpc", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + command], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     process.stdout.write(stdout.replace(/\r/g, ""));
     const errors = stderr.split("\n").filter(line => line.trim() && !NOISE.test(line));
     if (errors.length) console.error(errors.join("\n"));
     return status;
 }
 
+// What git knows or would take, as it is now
+function filesIn(root, folders) {
+    return execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...folders], { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 })
+        .split("\0").filter(file => file && fs.existsSync(path.join(root, file)));
+}
+
 function main() {
     const parts = partsOf(process.argv.slice(2));
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "ozden-learn-web-"));
     try {
-        const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "ui", "checks"], { cwd: PROJECT, encoding: "utf8" })
-            .split("\0").filter(file => file && fs.existsSync(path.join(PROJECT, file))).map(file => PLACE + file);
+        const files = parts.some(({ needsKit }) => needsKit) ? filesIn(OZDENUI, KIT_FOLDERS) : filesIn(PROJECT, ["ui", "checks"]).map(file => PLACE + file);
         fs.writeFileSync(path.join(work, "parts.json"), JSON.stringify(parts));
         fs.writeFileSync(path.join(work, "run.js"), "(" + runThere + ")();\n");
-        fs.writeFileSync(path.join(work, "files"), [...files, "test/_chrome.js", "test/screenshot.js"].join("\n") + "\n");
+        fs.writeFileSync(path.join(work, "files"), [...new Set([...files, "test/_chrome.js", "test/screenshot.js"])].join("\n") + "\n");
         execFileSync("tar", ["-czf", path.join(work, "web.tgz"), "-T", path.join(work, "files")], { cwd: OZDENUI, env: { ...process.env, COPYFILE_DISABLE: "1" } });
         remote("New-Item -ItemType Directory -Force -Path \"$HOME\\" + REMOTE.replace("/", "\\") + "\" | Out-Null");
-        execFileSync("scp", ["-q", ...["web.tgz", "parts.json", "run.js"].map(name => path.join(work, name)), "winpc:" + REMOTE + "/"], { stdio: ["ignore", "inherit", "ignore"] });
+        execFileSync("scp", ["-q", ...CONNECTION, ...["web.tgz", "parts.json", "run.js"].map(name => path.join(work, name)), "winpc:" + REMOTE + "/"], { stdio: ["ignore", "inherit", "ignore"] });
         // WHY the folders go first: a file deleted here must not stay there, nor a picture of an older run
-        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', 'test', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
+        const status = remote("Set-Location \"$HOME\\" + REMOTE.replace("/", "\\") + "\"; foreach ($folder in '__projects', 'test', 'basic', 'comp', 'index', 'context', '02-comp-examples', '__handbook', '_starter', '_screenshots') { if (Test-Path $folder) { cmd /c rmdir /s /q $folder } }; " +
             "New-Item -ItemType Directory _screenshots | Out-Null; tar -xzf web.tgz; $env:NODE_PATH = \"$HOME\\claude\\js-components\\__video\\node_modules\"; " +
             "$env:CHROME_PATH = \"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\"; node run.js; $code = $LASTEXITCODE; " +
             "if (Get-ChildItem _screenshots) { tar -czf pictures.tgz -C _screenshots . } elseif (Test-Path pictures.tgz) { Remove-Item pictures.tgz }; exit $code");
-        const hasPictures = spawnSync("scp", ["-q", "winpc:" + REMOTE + "/pictures.tgz", work + "/"], { stdio: "ignore" }).status === 0;
+        const hasPictures = spawnSync("scp", ["-q", ...CONNECTION, "winpc:" + REMOTE + "/pictures.tgz", work + "/"], { stdio: "ignore" }).status === 0;
         if (hasPictures) {
             const folder = path.join(PROJECT, "_screenshots/winpc");
             fs.rmSync(folder, { recursive: true, force: true });

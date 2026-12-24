@@ -12,7 +12,9 @@
 const TURKISH = {
     "Window": "Pencere", "Close window": "Pencereyi kapat", "Minimize window": "Pencereyi küçült", "Maximize window": "Pencereyi büyüt", "Restore window": "Eski boyuna dön",
     "Projects": "Projeler", "Settings": "Ayarlar", "Handbook": "Handbook", "Handbook (F1)": "Handbook (F1)", "Close": "Kapat",
-    "As the system": "Sistem gibi", "Light": "Açık", "Dark": "Koyu", "Soon": "Yakında", "Start": "Başla", "Start again": "Baştan başla", "Open the project": "Projeyi aç",
+    "As the system": "Sistem gibi", "Light": "Açık", "Dark": "Koyu",
+    "Text as the window": "Yazı: pencereye göre", "Normal text": "Yazı: normal", "Large text": "Yazı: büyük", "Larger text": "Yazı: daha büyük",
+    "Soon": "Yakında", "Start": "Başla", "Start again": "Baştan başla", "Open the project": "Projeyi aç",
     "Go on: {step}": "Devam et: {step}", "Your code of this project is deleted. Click again.": "Bu projedeki kodun silinir. Bir daha tıkla.",
     "Write your first line of code.": "İlk kod satırını yaz.", "Change the color in the line and look at the page.": "Satırdaki rengi değiştir. Sağdaki sayfa onunla değişir.",
     "Start with the first project": "İlk projeye başla", "No account, no internet": "Hesap ve internet gerekmez",

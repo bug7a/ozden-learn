@@ -15,14 +15,14 @@ CodeEditor.languages[CODE_LANGUAGE] = {
     builtins: ["page", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println"],
 };
 const WRITE_HERE = /: (?:write it here|buraya yaz)$/;       // the end of the comment over the place of a step
-const CODE_LINE = 19;
+const CODE_TEXT = { size: 12, line: 19, number: 11 };
 const BIG_STEP = 10;            // a number dragged with Shift goes in these steps
 const DRAG_STARTS_AT = 3;       // px: until then a press on a number is a click
 
 function codeStyle() {
     return {
-        box: { border: 0, round: 0 }, gutter: { lineColor: "transparent", fontSize: 11 },
-        text: { fontSize: 12, lineHeight: CODE_LINE, fontFamily: FONT.code, paddingX: 6, paddingY: 12 },
+        box: { border: 0, round: 0 }, gutter: { lineColor: "transparent", fontSize: sized(CODE_TEXT.number) },
+        text: { fontSize: sized(CODE_TEXT.size), lineHeight: sized(CODE_TEXT.line), fontFamily: FONT.code, paddingX: 6, paddingY: 12 },
     };
 }
 
@@ -92,7 +92,7 @@ function drawCodeColumn({ code, on }) {
         const end = editor.getPlaceOf(number.line, endOf(number));
         return over(group, () => Label({
             left: place.left - 2, top: place.top + 2, width: "auto", height: place.height - 4, plainText: String(value), textColor: colors.onInk, color: measureColor(number.prop),
-            round: 2, fontFamily: FONT.code, fontSize: 12, lineHeight: place.height - 4 + "px", css: { minWidth: end.left - place.left + 4 + "px", paddingLeft: "2px", whiteSpace: "pre", boxSizing: "border-box" },
+            round: 2, fontFamily: FONT.code, fontSize: sized(CODE_TEXT.size), lineHeight: place.height - 4 + "px", css: { minWidth: end.left - place.left + 4 + "px", paddingLeft: "2px", whiteSpace: "pre", boxSizing: "border-box" },
         }));
     }
 
@@ -171,10 +171,10 @@ function drawCodeColumn({ code, on }) {
         const place = editor.getPlaceOf(number.line, number.column);
         drag.tag?.remove();
         drag.tag = over("number", () => {
-            const tag = HGroup({ left: place.left, top: place.top + place.height + 4, hug: 1, height: 28, align: "left center", gap: 12, padding: [10, 0], round: 4,
+            const tag = HGroup({ left: place.left, top: place.top + place.height + 4, hug: 1, height: sized(28), align: "left center", gap: 12, padding: [10, 0], round: 4,
                 color: colors.ground, border: 1, borderColor: colors.line, boxShadow: "0 4px 12px rgba(0,0,0,.14)" });
-                word(number.value + " → " + value, { fontFamily: FONT.code, fontSize: 12 });
-                word(tx("Esc: back to {value}", { value: number.value }), { fontSize: 12, textColor: colors.soft });
+                word(number.value + " → " + value, { fontFamily: FONT.code, ...reading(12, 18) });
+                word(tx("Esc: back to {value}", { value: number.value }), { ...reading(12, 18), textColor: colors.soft });
             endGroup();
             return tag;
         });
@@ -237,10 +237,10 @@ function drawCodeColumn({ code, on }) {
 
     function drawNote({ text, detail, tone }) {
         const box = HGroup({ left: 0, top: 0, width: "calc(100% - " + EDGE + "px)", height: "auto", align: "left top", gap: 10, padding: [12, 9], round: 4, color: colors[tone + "Tint"], role: "alert" });
-            sign("warning", colors[tone], 16).css = { marginTop: "2px" };
+            sign("warning", colors[tone], 16).css = { marginTop: sized(21) / 2 - 8 + "px" };
             VGroup({ width: "100%", height: "auto", align: "left top", gap: 2, shrink: 1 });
-                sentence(text, { fontSize: 13, lineHeight: "21px" });
-                if (detail) Label({ width: "100%", height: "auto", plainText: detail, fontFamily: FONT.code, fontSize: 11, lineHeight: "16px", textColor: colors.soft });
+                sentence(text, reading(13, 21));
+                if (detail) Label({ width: "100%", height: "auto", plainText: detail, fontFamily: FONT.code, ...reading(11, 16), textColor: colors.soft });
             endGroup();
         endGroup();
         return box;
@@ -324,6 +324,13 @@ function drawCodeColumn({ code, on }) {
         const index = editor.getValue().split("\n").findIndex(text => WRITE_HERE.test(text));
         if (index >= 0) column.placeCaret(index + 2, lineText(index + 2).length + 1);
         else editor.focusEditor();
+    };
+    // Another size of the texts: the undo of the code stays
+    column.fitText = stop => {
+        editor.setTextSize(sized(CODE_TEXT.size), sized(CODE_TEXT.line));
+        leaveNumber();
+        clearMarks("call");
+        if (stop) column.showStop(stop);
     };
     column.goToLine = line => editor.goToLine(line);
     column.wordAtCaret = () => {

@@ -63,7 +63,7 @@ function drawStep({ index, title, isDone, isOpen, isReached, isLast, on }, drawT
     HGroup({ width: "100%", height: "auto", align: "left top", gap: 12, clipContent: 0 });
         drawStepMark({ index, isDone, isOpen, isLast });
         VGroup({ width: "100%", height: "auto", align: "left top", gap: 10, shrink: 1, clipContent: 0, css: { paddingBottom: isOpen ? "18px" : "12px", minWidth: "0" } });
-            const lblTitle = Label({ width: "100%", height: "auto", plainText: title, fontSize: 14, lineHeight: "18px", textColor: isOpen ? colors.text : colors.soft, fontFamily: isOpen ? FONT.bold : FONT.normal });
+            const lblTitle = Label({ width: "100%", height: "auto", plainText: title, ...reading(14, 18), textColor: isOpen ? colors.text : colors.soft, fontFamily: isOpen ? FONT.bold : FONT.normal });
             if (isReached && !isOpen) makePressable(lblTitle, () => on.openStep(index));
             if (isOpen) drawText();
         endGroup();
@@ -96,14 +96,14 @@ function drawStepMark({ index, isDone, isOpen, isLast }) {
 
 function drawHint(hint, index) {
     VGroup({ width: "100%", height: "auto", align: "left top", gap: 3, padding: [11, 9], round: 4, color: colors.ground, border: 1, borderColor: colors.line });
-        word(tx("Hint {number}", { number: index + 1 }), { fontSize: 12, textColor: colors.soft, fontFamily: FONT.bold });
-        sentence(textOf(hint), { fontSize: 13, lineHeight: "20px" });
+        word(tx("Hint {number}", { number: index + 1 }), { ...reading(12, 18), textColor: colors.soft, fontFamily: FONT.bold });
+        sentence(textOf(hint), reading(13, 20));
     endGroup();
 }
 
 function drawIdea(idea) {
     HGroup({ width: "100%", height: "auto", align: "left top", gap: 9 });
-        Box({ width: 5, height: 5, round: 3, color: colors.soft, position: "relative", shrink: 0, css: { marginTop: "9px" } });
+        Box({ width: 5, height: 5, round: 3, color: colors.soft, position: "relative", shrink: 0, css: { marginTop: sized(9) + "px" } });
         sentence(textOf(idea), { shrink: 1 });
     endGroup();
 }

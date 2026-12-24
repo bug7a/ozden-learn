@@ -20,8 +20,8 @@ function drawBook({ key, on }) {
 }
 
 function drawBookList(on) {
-    word(tx("Handbook"), { fontFamily: FONT.bold, fontSize: 21, lineHeight: "28px" });
-    sentence(tx("The words of the lessons. A word in the code opens too: put the cursor on it and press F1."), { textColor: colors.soft, fontSize: 13, lineHeight: "20px" });
+    word(tx("Handbook"), { fontFamily: FONT.bold, ...reading(21, 28) });
+    sentence(tx("The words of the lessons. A word in the code opens too: put the cursor on it and press F1."), { textColor: colors.soft, ...reading(13, 20) });
     HGroup({ width: "100%", height: "auto", align: "left top", gap: 7, wrap: 1, clipContent: 0 });
         for (const key of BookEntries.keys()) {
             button("", () => on.open(key), { labelText: key, height: 28, style: { label: { fontFamily: FONT.code, fontSize: 12 } } });
@@ -31,12 +31,12 @@ function drawBookList(on) {
 
 function drawBookEntry(key, on) {
     const { about, example, points } = BookEntries.get(key);
-    word(key, { fontFamily: FONT.bold, fontSize: 21, lineHeight: "28px" });
+    word(key, { fontFamily: FONT.bold, ...reading(21, 28) });
     sentence(textOf(about), { onWord: on.open });
     // LABEL: The example. WHY it wraps: the column is narrow and a code that is only read needs no scroll
-    Label({ width: "100%", height: "auto", text: CodeEditor.colorHtml(example.join("\n"), CODE_LANGUAGE, styleName), fontFamily: FONT.code, fontSize: 12, lineHeight: "19px",
+    Label({ width: "100%", height: "auto", text: CodeEditor.colorHtml(example.join("\n"), CODE_LANGUAGE, styleName), fontFamily: FONT.code, ...reading(12, 19),
         textColor: colors.text, color: colors.ground, border: 1, borderColor: colors.grid, round: 4, padding: [11, 8], css: { whiteSpace: "pre-wrap", overflowWrap: "anywhere", boxSizing: "border-box" } });
     button("Try the example", () => on.tryExample(key), { iconAfter: "right" });
-    word(tx("Good to know"), { fontFamily: FONT.bold, fontSize: 14 });
+    word(tx("Good to know"), { fontFamily: FONT.bold, ...reading(14, 18) });
     points.forEach(point => sentence(textOf(point), { onWord: on.open }));
 }
