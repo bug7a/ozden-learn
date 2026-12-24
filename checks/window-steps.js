@@ -642,6 +642,11 @@ const WindowSteps = (function () {
             const before = code();
             press(pieceButton("clock"));
             expect(code() === before, "a second loop came into the code");
+            const inOtherWords = before.replace("const loop = function () {", "function loop() {");
+            own().codeColumn.change(inOtherWords);
+            press(pieceButton("clock"));
+            expect(inOtherWords !== before && code() === inOtherWords, "a second loop beside function loop()");
+            own().codeColumn.change(before);
             rowElement(own().piecesColumn.place, "Every second").click();
             await until(() => textsSeen().includes("Your code has it already."), "the page says that it is there");
             press("Pieces");

@@ -53,7 +53,7 @@ const CodeInsert = (function () {
     // letLine: the last line of the last `let` over start(), 0: there is none
     function readCode(code) {
         const tokens = CodeTokens.of(code);
-        const startIndex = tokens.findIndex((token, index) => isStart(tokens, index));
+        const startIndex = tokens.findIndex((token, index) => isGiven("start", tokens, index));
         const opened = startIndex < 0 ? -1 : tokens.findIndex((token, index) => index > startIndex && token.text === "{");
         const closed = opened < 0 ? -1 : endOf(tokens, opened);
         const body = closed < 0 ? null : {
@@ -62,8 +62,9 @@ const CodeInsert = (function () {
         return { hasStart: startIndex >= 0, body, letLine: lastLetLine(code, tokens, startIndex < 0 ? tokens.length : startIndex), tokens };
     }
 
-    function isStart(tokens, index) {
-        if (tokens[index].text !== "start") return false;
+    // The place where a function gets its name: start = ... or function start
+    function isGiven(name, tokens, index) {
+        if (tokens[index].text !== name) return false;
         return tokens[CodeTokens.nextIndex(tokens, index)]?.text === "=" || CodeTokens.textBefore(tokens, index) === "function";
     }
 
@@ -119,6 +120,6 @@ const CodeInsert = (function () {
         return CodeTokens.of(code).filter(({ text }) => text === word).map(({ at }) => CodeTokens.positionOf(code, at)).filter(({ line }) => lines.includes(line));
     }
 
-    return { add, namesInStart, freeName, placesOf };
+    return { add, isGiven, namesInStart, freeName, placesOf };
 
 })();

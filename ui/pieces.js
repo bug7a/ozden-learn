@@ -177,7 +177,7 @@ const Pieces = (function () {
         const word = PIECES[key].onlyOnce;
         if (!word) return 0;
         const tokens = CodeTokens.of(code);
-        const found = tokens.find((token, index) => token.text === word && tokens[CodeTokens.nextIndex(tokens, index)]?.text === "=");
+        const found = tokens.find((token, index) => CodeInsert.isGiven(word, tokens, index));
         return found ? CodeTokens.positionOf(code, found.at).line : 0;
     }
 
