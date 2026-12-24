@@ -16,7 +16,8 @@ const OzdenLearn = (function () {
 
     const LONGEST_RUN = 1000;       // ms: code that goes on longer in one go is stopped
     const LONGEST_PICTURE = 2000;   // ms: a picture that has not come until then is taken as missing
-    const CODE_NAME = "code.js";    // the name of the learner's code in the errors
+    const CODE_NAME = "code.js";    // the name of the learner's code in the errors of Chrome
+    let codeAddress = "";           // its name in the ones of WebKit
     let runBegan = 0;
     let hasStopped = false;
     let clock = null;               // the time of the hidden copy
@@ -52,8 +53,11 @@ const OzdenLearn = (function () {
     }
 
     function runCode(code) {
+        // WHY a file of its own: see runScripts() of learner-page.js
+        codeAddress = URL.createObjectURL(new Blob([safeCode(code) + "\n//# sourceURL=" + CODE_NAME], { type: "text/javascript" }));
         const script = document.createElement("script");
-        script.textContent = safeCode(code) + "\n//# sourceURL=" + CODE_NAME;
+        script.async = false;
+        script.src = codeAddress;
         document.head.append(script);
     }
 
@@ -76,7 +80,7 @@ const OzdenLearn = (function () {
 
     // A mistake may come out in basic.js: its line is then the one of the learner that called it
     function lineOf(event) {
-        if (event.filename.endsWith(CODE_NAME)) return event.lineno;
+        if (event.filename.endsWith(CODE_NAME) || event.filename === codeAddress) return event.lineno;
         const called = lineInStack(event.error?.stack);
         if (called) return called;
         // WHY: code that can not be read never ran, so its mistake carries no name of a file, but its line is right
@@ -217,7 +221,7 @@ const OzdenLearn = (function () {
         }
     }
 
-    const lineInStack = stack => parseInt(String(stack).split(CODE_NAME + ":")[1], 10) || 0;
+    const lineInStack = stack => [CODE_NAME, codeAddress].map(name => parseInt(String(stack).split(name + ":")[1], 10)).find(Boolean) || 0;
 
     // left, top: from the corner of the page; startLeft, startTop: the corner its own left and top are counted from
     function measuresOf(object) {

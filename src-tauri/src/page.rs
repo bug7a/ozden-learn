@@ -57,12 +57,13 @@ fn find(pages: &Mutex<Pages>, path: &str) -> Option<Arc<String>> {
 }
 
 // What the code of the learner may do. WHY connect-src 'none' matters so much: a sandbox alone does not close the network,
-// and on Windows Tauri gives its key for the commands to every frame.
+// and on Windows Tauri gives its key for the commands to every frame. blob: the scripts the page makes itself
+// (ui/learner-page.js); a worker would be such a script too, and the page needs none.
 fn rules() -> String {
     format!(
-        "default-src 'none'; script-src {SOURCE} 'unsafe-inline' 'unsafe-eval'; style-src {SOURCE} 'unsafe-inline'; \
+        "default-src 'none'; script-src {SOURCE} blob: 'unsafe-inline' 'unsafe-eval'; style-src {SOURCE} 'unsafe-inline'; \
          img-src {SOURCE} data: blob:; font-src {SOURCE} data:; media-src data: blob:; connect-src 'none'; \
-         frame-src 'none'; object-src 'none'; form-action 'none'; base-uri {SOURCE}"
+         worker-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri {SOURCE}"
     )
 }
 
