@@ -316,6 +316,7 @@ const WindowSteps = (function () {
                 ["let yılan; yılam();", "`yılam` adında bir şey yok. `yılan` olabilir mi?"],
                 ["let düğme = Box(0, 0, 9, 9); düğme.yanlış();", "`düğme.yanlış` ( ) ile çağrılabilen bir şey değil."],
                 ["let sayı; let sayı;", "`sayı` adı iki kez verilmiş."],
+                ["for (let i = 0, i < 5, i++) { }", "`for` içindeki üç bölümün arasına virgül değil `;` gelir."],
                 ["const renk = 1; renk = 2;", "`const` ilk değerini korur."],
                 ["let kutu; kutu.left = 5;", "Bu satırda kullanılan bir şey henüz yok."],
             ];
@@ -325,12 +326,17 @@ const WindowSteps = (function () {
                 await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
             }
         },
-        async "a line outside of start is told where it belongs"() {
+        async "a line outside of start is told where it belongs, a name of the browser as one"() {
             const before = code();
             lesson().codeColumn.change('page.color = "red";\n' + before);
             await untilText("Kod 1. satırda durdu");
             expect(textsSeen().includes("start içine"), "it does not say where the line belongs");
             await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with the line");
+            // (an empty line first: the caret comes back to the start of the code, not into its first word)
+            lesson().codeColumn.change("\nlet top = 40;\n" + before);
+            await untilText("top adını tarayıcının kendisi kullanıyor");
+            expect(textsSeen().includes("Kod 2. satırda durdu"), "the name of the browser has not its line");
+            await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with the name");
         },
         async "the note of a mistake does not come while the person writes on"() {
             const before = code();
@@ -452,8 +458,21 @@ const WindowSteps = (function () {
             const withTags = await PageFile.htmlOf({ name: "Tags", code: 'const tags = "</script></SCRIPT><!--";', pictures: {} });
             expect(new DOMParser().parseFromString(withTags, "text/html").body.textContent.trim() === "", "a closing tag in a text of the code ends the script");
             if (!Backend.isDesktop) return;
-            press("Dosya olarak kaydet");
+            press("Kaydet");
             await untilText("Kaydedildi: zar.htm");
+        },
+        async "the names of all the projects have room under a finished one"() {
+            const cut = [];
+            for (const language of ["en", "tr"]) {
+                Progress.set({ language });
+                for (const key of PROJECTS) {
+                    const box = createIn(lesson().resultColumn.under, () => Box({ left: 0, top: 0, width: "100%", height: "100%" }));
+                    createIn(box, () => drawFinishedUnder({ lesson: OzdenLessons.dice, lineCount: 40, next: OzdenLessons[key], on: { savedLabel() {} } }));
+                    cut.push(...[...box.elem.querySelectorAll(".basic_label")].filter(elem => elem.scrollWidth > elem.clientWidth + 1).map(elem => elem.innerText));
+                    box.remove();
+                }
+            }
+            expect(!cut.length, "cut: " + cut.join(", "));
         },
         async "the finished project leads to the next one"() {
             const next = nextLesson("dice");
@@ -689,9 +708,18 @@ const WindowSteps = (function () {
             await until(() => optionOf("Kedili sayfa") && hasButton("Make a copy"), "the list of the own projects");
             await sleep(400);
             await picture("21-own");
+            const { savePage } = Backend;
             press("Make a copy");
             await until(() => optionOf("Copy of Kedili sayfa"), "the copy");
             expect(Progress.ownIds().length === 2, "projects: " + Progress.ownIds().length);
+            const widthsOf = names => names.map(name => Math.round(buttonOf(name).getBoundingClientRect().width)).join();
+            const row = ["Open", "Make a copy", "Save as a file", "Delete"];
+            const widths = widthsOf(row);
+            Object.assign(Backend, { savePage: async () => "a-page-with-a-name-that-is-longer-than-its-place-in-the-row.htm" });
+            press("Save as a file");
+            await untilText("Saved: a-page");
+            Object.assign(Backend, { savePage });
+            expect(widthsOf(row) === widths, "the name of the file takes the room of the buttons: " + widths + " -> " + widthsOf(row));
             press("Delete");
             await untilText("The project is deleted.");
             await sleep(700);

@@ -205,6 +205,10 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Kayıttaki adım dersin adımlarından büyükse (ders kısalırsa) pencere hep boş açılırdı.
   - Pencere kapanırken yolda olan ya da yapılamamış son kayıt beklenmiyordu.
   - "Yazı: daha büyük" ile dar sütunda "Sayfadaki nesneler" listesinin adları "i…" kadar kalıyordu (`listSizes`, `objects-list.js`).
+  - `let top` (tarayıcının kendi adı) ve virgüllü `for (let i = 0, i < 5, i++)` için "adı iki kez verilmiş" deniyordu (`explainTwice`, `mistakes.js`).
+  - Türkçede biten dersin altındaki "Sıradaki: Matematik oyunu" düğmesinin yazısı kesiliyordu (1140 px'te de): yanındaki düğme artık "Kaydet".
+  - Kendi projeler listesinde dosya kaydedilince uzun dosya adı öbür düğmeleri eziyordu.
+  - "Sayfadaki nesneler" pencere daraltılınca ölçüsünü yenilemiyordu; sayfa açılır açılmaz başlık çubuğuna basmak çift basış sayılıyordu.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
 
 ## Açık sorular

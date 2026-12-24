@@ -135,6 +135,7 @@ function drawOwnScreen(root, id) {
                     open: row => codeColumn.goToLine(row.line),
                 } });
                 list.hasObjects = rows.length > 0;
+                list.room = resultColumn.under.width;
                 list.show(rows);
             },
             note: savedName || saveFault ? drawSavedNote : null,
@@ -173,6 +174,8 @@ function drawOwnScreen(root, id) {
         }
     }
 
+    // The list takes the sizes of its texts from its room
+    root.onPageResize(() => { if (list && list.room !== resultColumn.under.width) place.refreshUnder(); });
     leftColumn.showName(Progress.ownOf(id).name);
     refreshPieces();
     place.refreshUnder();

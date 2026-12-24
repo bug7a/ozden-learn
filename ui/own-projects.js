@@ -66,8 +66,8 @@ function drawOwnProject({ id, room, on }) {
         sentence(aboutOwn(project), { textColor: colors.soft, css: { marginBottom: "14px" } });
         preview = drawRunningPage({ size: OWN_PAGE, scale, source: ownSource(), code: project.code });
         HGroup({ width: "100%", height: 36, align: "left center", gap: 10, shrink: 0, clipContent: 0, css: { marginTop: "26px" } });
-            button("Open", () => openProject(Progress.ownKey(id)), { look: "primary", iconAfter: "right", height: 36 });
-            button("Make a copy", () => on.choose(Progress.addOwn({ name: tx("Copy of {project}", { project: project.name }), code: project.code })), { height: 36 });
+            const btnOpen = button("Open", () => openProject(Progress.ownKey(id)), { look: "primary", iconAfter: "right", height: 36 });
+            const btnCopy = button("Make a copy", () => on.choose(Progress.addOwn({ name: tx("Copy of {project}", { project: project.name }), code: project.code })), { height: 36 });
             const btnSave = button("Save as a file", async () => {
                 const result = await saveOwnProject(id);
                 if (btnSave.isRemoved == 1 || !result) return;
@@ -78,7 +78,8 @@ function drawOwnProject({ id, room, on }) {
                 Progress.removeOwn(id);
                 on.choose("");
             }, { height: 36, ask: tx("The project is deleted. Click again."), iconFile: lineIcon("trash", colors.danger), style: { label: { textColor: colors.danger }, icon: { width: 14, height: 14, filter: "none", opacity: 1 } } });
-            btnDelete.shrink = 0;
+            // WHY: only the name of the file gives way when the row is full
+            [btnOpen, btnCopy, btnSave, btnDelete].forEach(made => { made.shrink = 0; });
         endGroup();
     endGroup();
     return preview;

@@ -62,7 +62,8 @@ function drawFinishedUnder({ lesson, lineCount, next, isAllDone, on }) {
             sentence(text);
             on.savedLabel(sentence("", { ...reading(13, 20), textColor: colors.soft, role: "status" }));
         },
-        left: () => button("Save as a file", on.save, { icon: "save" }),
+        // WHY one word: the name of the next project needs the room, and the sentence over it says the rest
+        left: () => button("Save", on.save, { icon: "save" }),
         right() {
             if (isAllDone) return button("My own project", on.ownProject, { iconAfter: "right", look: "next" });
             if (!next) return button("Projects", on.nextProject, { iconAfter: "right", look: "next" });

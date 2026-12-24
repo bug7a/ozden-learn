@@ -139,7 +139,8 @@ const STEPS = {
         const onTab = await asked();
         expect(!onTab, "a tab asks for: " + onTab);
         await drag([560, 22]);
-        expect(await asked() === "a drag", "the free part of a title bar does not move the window");
+        const onFreePart = await asked();
+        expect(onFreePart === "a drag", "the free part of a title bar asks for: " + onFreePart);
     },
     async "a file of the app that does not come is said, and comes when it is asked again"({ open }) {
         const page = await open();
@@ -177,6 +178,27 @@ const STEPS = {
         await page.setViewport({ width: 1140, height: 642 });
         await page.waitForFunction(() => window.page.zoom === 1 && window.page.width === 1140, WAIT).catch(() => { throw new Error("it stays small in a wide window"); });
         expect(await codeWidth() > 400, "the code has only " + await codeWidth() + " px in a wide window");
+    },
+    async "the names in the list of the objects have room when the window gets smaller"({ open }) {
+        const page = await open("", { width: 1500, height: 800 });
+        await page.evaluate(() => {
+            Progress.set({ hasStarted: true, textSize: "larger" });
+            openProject(Progress.ownKey(Progress.addOwn({ name: "A page", code: OzdenLessons.dice.steps.at(-1).solution(inLanguage) })));
+        });
+        const untilList = most => page.waitForFunction(most => {
+            const { under } = app.root.own.resultColumn;
+            return under.width < most && [...under.elem.querySelectorAll('[role="button"] .basic_label')].some(elem => elem.innerText === "imgDice2");
+        }, WAIT, most).catch(() => { throw new Error("no list in a room under " + most + " px"); });
+        await untilList(600);
+        await page.setViewport({ width: 1000, height: 560 });
+        await untilList(330);
+        const cut = await page.evaluate(() => [...app.root.own.resultColumn.under.elem.querySelectorAll('[role="button"] .basic_label')].filter(elem => elem.scrollWidth > elem.clientWidth).map(elem => elem.innerText));
+        expect(!cut.length, "cut: " + cut.join(", "));
+        await page.evaluate(async () => {
+            Progress.removeOwn(Progress.ownIds()[0]);
+            Progress.set({ textSize: "window", openProject: "dice" });
+            await Progress.saveNow();
+        });
     },
     async "all the work comes as a file"({ open }) {
         const page = await open();

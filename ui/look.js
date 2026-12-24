@@ -189,14 +189,14 @@ const DOUBLE_PRESS = 400;       // ms
 const TITLE_DRAG_START = 4;     // px
 const HAS_OWN_PRESS = 'button, input, [role="button"], [role="tab"], [role="link"]';
 function dragsWindow(box) {
-    let pressedAt = 0;
+    let pressedAt = -Infinity;     // WHY not 0: the first press of a page that has just opened would be the second one
     let start = null;
     box.clickable = 1;
     box.on("mousedown", (self, event) => {
         if (event.button !== 0 || event.target.closest(HAS_OWN_PRESS)) return;
         // WHY a time of its own: the system takes the release of the first press for the drag, so no dblclick comes
         if (event.timeStamp - pressedAt < DOUBLE_PRESS) {
-            pressedAt = 0;
+            pressedAt = -Infinity;
             start = null;
             Backend.windowControl("maximize");
             return;
