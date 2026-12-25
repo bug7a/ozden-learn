@@ -380,20 +380,31 @@ const WindowSteps = (function () {
         },
         async "the note of a mistake does not come while the person writes on"() {
             const before = code();
-            await write("pge");
-            await until(() => messages.some(message => message.ozdenLearn === "error"), "the mistake");
-            await sleep(600);
+            // ms after the first ones: just before the note would come (MISTAKE_REST). WHY not earlier: the run of the next letter
+            // (TYPING_REST after it) takes the old note away too, and nobody would see that it was not forgotten
+            const NEXT_LETTER = 1200;
+            const undoAll = () => until(() => {
+                if (code() !== before) press(tx("Undo"));   // one step, or two when the letters came slowly
+                return code() === before && !textsSeen().includes("satırda durdu");
+            }, "the code without the word");
+
+            // WHY more than once: on a busy computer the note may be right before the next letter is written
+            for (let tries = 1; ; tries++) {
+                const began = Date.now();
+                await write("pge");
+                await until(() => messages.some(message => message.ozdenLearn === "error"), "the mistake");
+                await sleep(NEXT_LETTER - (Date.now() - began));
+                if (!textsSeen().includes("satırda durdu")) break;
+                expect(tries < 5, "the computer is too slow for this step: the note was always there before the next letter");
+                await undoAll();
+            }
             await write("x");
-            const began = Date.now();
-            while (Date.now() - began < 700) {
-                expect(!textsSeen().includes("satırda durdu"), "the note came " + (Date.now() - began) + " ms after the last letter");
+            const wroteAt = Date.now();
+            while (Date.now() - wroteAt < 700) {
+                expect(!textsSeen().includes("satırda durdu"), "the note came " + (Date.now() - wroteAt) + " ms after the last letter");
                 await sleep(20);
             }
-            // (one step of the undo, or two when the letters came slowly)
-            await until(() => {
-                if (code() !== before) press(tx("Undo"));
-                return code() === before;
-            }, "the code without the word");
+            await undoAll();
         },
         async "a loop that never ends is stopped"({ picture }) {
             await write("let i = 0; while (i < 3) { }");
