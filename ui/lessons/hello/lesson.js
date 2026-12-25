@@ -30,7 +30,7 @@ OzdenLessons.hello = (function () {
     });
 
     // *** THE CODE, part by part
-    const pageColor = ["    page.color = \"whitesmoke\";"];
+    const pageColor = ["    page.color = \"skyblue\";"];
     const messageBox = say => ["", say("    // The text box", "    // Metin kutusu"), ...make("txtMessage", "Input", { left: 50, top: 50 })];
     const writeButton = say => [
         "", say("    // The button that writes", "    // Yazan düğme"),

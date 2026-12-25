@@ -48,7 +48,7 @@ OzdenLessons.dice = (function () {
         "    " + name + " = Icon({", "        left: " + left + ",", "        top: 50,", "        width: 100,", "        height: 100,", "    });",
         "    " + name + ".load(\"images/dice" + face + ".png\");",
     ];
-    const pageColor = ["    page.color = \"whitesmoke\";"];
+    const pageColor = ["    page.color = \"skyblue\";"];
     const firstDie = say => ["", say("    // The first die", "    // Birinci zar"), ...die("imgDice1", 175, 1)];
     const secondDie = say => ["", say("    // The second die", "    // İkinci zar"), ...die("imgDice2", 325, 6)];
     const rollButton = say => [

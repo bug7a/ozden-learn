@@ -30,13 +30,13 @@ module.exports = {
         { step: "turn", what: "a key rolls too", from: "btnRoll.on(\"click\", rollTheDice);", to: "btnRoll.on(\"click\", rollTheDice);\n    page.on(\"keydown\", rollTheDice);" },
         { step: "second-die", what: "other names", from: /imgDice/g, to: "zar" },
         { step: "second-die", what: "the place is calculated", from: "left: 325", to: "left: imgDice1.left + imgDice1.width + 50" },
-        { step: "color", what: "another color", from: "whitesmoke", to: "gold" },
+        { step: "color", what: "another color", from: "skyblue", to: "gold" },
         { step: "turn", what: "a loop that ends", from: "const number1", to: "for (let i = 0; i < 3; i++) { random(1, 6); }\n    const number1" },
     ],
     learners: [
         { what: "changes nothing", change: {} },
         { what: "another color, one line for each die", change: {
-            color: code => code.replace("whitesmoke", "gold"),
+            color: code => code.replace("skyblue", "gold"),
             "first-die": code => code.replace(/Icon\(\{\s+left: 175,\s+top: 50,\s+width: 100,\s+height: 100,\s+\}\)/, "Icon({ left: 175, top: 50, width: 100, height: 100 })"),
         } },
         { what: "no comments, other quotes, no semicolons", change: {
