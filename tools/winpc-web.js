@@ -169,8 +169,9 @@ function runThere() {
     });
 }
 
-// WHY: one connection for all the calls, kept for the next run too: each new one takes a second or two
-const CONNECTION = ["BatchMode=yes", "ConnectTimeout=10", "ControlMaster=auto", "ControlPath=~/.ssh/ozden-learn-%C", "ControlPersist=120"].flatMap(option => ["-o", option]);
+// WHY: one connection for all the calls, kept for the next run too: each new one takes a second or two.
+// ServerAlive: without it a connection that is lost on the way is waited for without an end; so the run fails after 30 s
+const CONNECTION = ["BatchMode=yes", "ConnectTimeout=10", "ServerAliveInterval=10", "ServerAliveCountMax=3", "ControlMaster=auto", "ControlPath=~/.ssh/ozden-learn-%C", "ControlPersist=120"].flatMap(option => ["-o", option]);
 
 function remote(command) {
     const { status, stdout, stderr } = spawnSync("ssh", [...CONNECTION, "winpc", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + command], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
