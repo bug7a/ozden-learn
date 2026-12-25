@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Ozden Learn development
 
-Read the current stage in [plan.md](plan.md) before working. The app (0.1.0) has sixteen lessons and the person's own projects,
+Read the current stage in [plan.md](plan.md) before working. The app (0.1.1) has sixteen lessons and the person's own projects,
 and runs in a browser (the same `ui/`, on the website, https://bug7a.github.io/ozden-learn/) and as a desktop app (the releases of this repository, public since 2026-12-24);
 its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
 there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
@@ -54,6 +54,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - The frame of the learner has `sandbox="allow-scripts"` only. Never add `allow-same-origin`, `allow-popups` or `allow-top-navigation`.
 - Every script of the frame (basic.js, the ones of the app, the code of the learner) is a blob the frame makes itself (`runScripts`), never
   inline and never an address of the app: WebKit (inline) and Chrome (an address) give such a mistake no line ("Script error.").
+- Firefox may give a frame its size after "load" (1 of 70 pages on a busy computer). `runScripts` waits for it: on a page of 0 px everything stands
+  outside, and a right step stayed red.
 - WebKit forgets the undo of the whole page when an iframe closes, and every run closes one: the code column keeps its own (`ownUndo: 1` of
   CodeEditor), and Undo / Redo of the macOS menu are items of the app (`menu.rs`) that ask the window (`runEditMenu`).
 - A piece only writes lines into the code, through `CodeInsert`; the list of the objects only shows. Nothing of a page is kept anywhere but in its code.
@@ -99,7 +101,7 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
   `(cd src-tauri && CI=true cargo tauri build --bundles app,dmg -- --locked)`.
 - Safari is on the Mac only, so like the macOS window only after Buğra says so: `node checks/web-check.js --browser safari` and
   `node checks/window-check.js --browser safari --group own` (then `lessons`), one after the other (`checks/_safari.js`: ordinary tabs that open and
-  close in front; no setting of Safari is changed). The published copy: `web-check.js --at https://bug7a.github.io/ozden-learn/app/index.html`.
+  close in front; no setting of Safari is changed; it has no mouse and no window size to give, so three steps of web-check are left out there). The published copy: `web-check.js --at https://bug7a.github.io/ozden-learn/app/index.html`.
 - Firefox on winpc is a copy of its folder (`claude/firefox`), never the installed one: its start installs an update that waits.
 - The website: `node tools/winpc-web.js site "?lang=tr" --width 390 --cut`, `site-rings`, and `site-copy` for the copy that goes on the web;
   the app in that copy: `web --page /_dist/webpage-ozden-learn/app/index.html`.

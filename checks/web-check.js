@@ -29,6 +29,9 @@ const LONGEST_WAIT = PUBLISHED ? 15000 : 5000;      // ms
 const DEMO_WAIT = 12000;        // ms
 const UPRIGHT_TABLET = { width: 768, height: 1024, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
 
+// WHY: the ordinary Safari of a person (_safari.js) has no mouse and no size of the window to give to a check
+const hasOwnWindow = browserName !== "safari";
+
 const expect = (isSo, what) => { if (!isSo) throw new Error(what); };
 
 const STEPS = {
@@ -110,6 +113,7 @@ const STEPS = {
         expect(!isLeft.includes(true), "the browser gets the key");
     },
     async "a press in a field or on a tab of a title bar does not move the window"({ open }) {
+        if (!hasOwnWindow) return;
         const page = await open();
         // (what the desktop app does for them)
         await page.evaluate(() => {
@@ -147,7 +151,8 @@ const STEPS = {
         await page.evaluate(() => {
             const fetchNow = window.fetch;
             window.isOffline = true;
-            window.fetch = file => isOffline && String(file).includes("snake") ? Promise.reject(new TypeError("Failed to fetch")) : fetchNow(file);
+            // WHY options: the check itself speaks to a page of Safari with fetch
+            window.fetch = (file, options) => isOffline && String(file).includes("snake") ? Promise.reject(new TypeError("Failed to fetch")) : fetchNow(file, options);
             openProject("snake");
         });
         await seen(page, "İnternet bağlantına bak");
@@ -156,6 +161,23 @@ const STEPS = {
             [...document.querySelectorAll("button, [role=button]")].find(elem => elem.innerText.trim() === "Yeniden çalıştır").click();
         });
         await page.waitForFunction(() => !document.body.innerText.includes("İnternet bağlantına bak") && [...document.querySelectorAll("iframe")].some(frame => frame.style.opacity === "1"), WAIT).catch(() => { throw new Error("the page does not come after it"); });
+    },
+    // Firefox gives one now and then by itself: everything on a page of 0 px stands outside
+    async "a page that gets its size late is checked right"({ open }) {
+        const page = await open();
+        const wrong = await page.evaluate(async () => {
+            const container = document.createElement("div");
+            container.style.display = "none";
+            document.body.append(container);
+            setTimeout(() => { container.style.display = "block"; }, 500);
+            const stepIndex = OzdenLessons.dice.steps.length - 1;
+            const { ozdenLearn, results = [] } = await new Promise(done => {
+                LearnerPage.open({ lessonKey: "dice", stepIndex, code: OzdenLessons.dice.steps[stepIndex].solution(inLanguage), basicFiles: Runner.FILES, container, onMessage: done });
+            });
+            container.remove();
+            return ozdenLearn === "checked" && results.length ? results.filter(({ isDone }) => !isDone).map(({ now }) => String(now)).join() : ozdenLearn;
+        });
+        expect(!wrong, "the right code is wrong: " + wrong);
     },
     async "a kept step the lesson has not is no blank window"({ open }) {
         const page = await open();
@@ -172,6 +194,7 @@ const STEPS = {
         });
     },
     async "a narrow window shows the whole app, smaller"({ open }) {
+        if (!hasOwnWindow) return;
         const page = await open("", { width: 700, height: 700 });
         const codeWidth = () => page.evaluate(() => app.root.lesson.codeColumn.width);
         expect(await codeWidth() > 280, "the code has " + await codeWidth() + " px");
@@ -180,6 +203,7 @@ const STEPS = {
         expect(await codeWidth() > 400, "the code has only " + await codeWidth() + " px in a wide window");
     },
     async "the names in the list of the objects have room when the window gets smaller"({ open }) {
+        if (!hasOwnWindow) return;
         const page = await open("", { width: 1500, height: 800 });
         await page.evaluate(() => {
             Progress.set({ hasStarted: true, textSize: "larger" });

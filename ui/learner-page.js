@@ -78,12 +78,33 @@ const LearnerPage = (function () {
     // WHY: the frame has no origin. A mistake in a file of an address, and in WebKit also in a script written into the page,
     // is only "Script error." with no line; what the frame made itself is its own
     function runScripts(texts) {
-        for (const text of texts) {
+        const LONGEST_WAIT = 2000;      // ms
+        const addScript = text => {
             const script = document.createElement("script");
             script.async = false;
             script.src = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
             document.head.append(script);
+            return script;
+        };
+        if (window.innerWidth) {
+            texts.forEach(addScript);
+            return;
         }
+        // WHY: Firefox sometimes gives a frame its size only after "load". Until then the page is 0 px wide, and everything
+        // on it stands outside. The scripts wait for the size, and get a "load" of their own after the last one
+        window.addEventListener("load", () => {
+            const began = performance.now();
+            const lookAtSize = () => {
+                if (!window.innerWidth && performance.now() - began < LONGEST_WAIT) {
+                    setTimeout(lookAtSize, 10);
+                    return;
+                }
+                const last = texts.map(addScript).at(-1);
+                // WHY in a script: the last one has put the code of the learner behind it, which must run before
+                last.addEventListener("load", () => addScript('window.dispatchEvent(new Event("load"));'));
+            };
+            lookAtSize();
+        }, { once: true });
     }
 
     // The code asks for "images/sun.svg" wherever that file is: an Icon that loads one of these names gets it from its place.

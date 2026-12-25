@@ -14,7 +14,8 @@ SPDX-License-Identifier: Apache-2.0
 **Durum: on altı ders baştan sona yapılabiliyor (89 adım, Türkçe ve İngilizce), “Kendi projelerim” de uygulamada.** Buğra iki taslağı
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
-**Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn
+**Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
+sonra 0.1.1: 2026-12-25 (Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -158,7 +159,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 
 ### Yayın hazırlığında alınanlar (2026-12-24)
 
-- Sürüm 0.1.0. Numara ayarlar menüsünün son satırında durur; ayrı bir “Hakkında” ekranı yok.
+- İlk sürüm 0.1.0. Numara ayarlar menüsünün son satırında durur; ayrı bir “Hakkında” ekranı yok.
 - En düşük macOS 12.3: pencere `Object.hasOwn` ve `.at()` kullanıyor, daha eski WebKit'te açılmaz. Paket bunu kendisi söyler.
 - Uygulamalar sertifikayla imzalı değil (Ozden FTP gibi): macOS ve Windows ilk açılışta bir kez sorar, README ve site ne yapılacağını anlatır.
 - Windows kurulum dosyası İngilizce ve Türkçe, kullanıcı için kurulur (yönetici izni istemez).
@@ -190,7 +191,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 4. Taslaktaki dosyalar denenir, notu yazılır, sürüm yayınlanır.
 5. Site: dosya boyutları (`SITE_CONFIG.downloads`) ve `../webpage-ozden-learn/readme.md`, “Yayındaki siteyi yenilemek”.
 
-## Yayından sonra düzelenler (sonraki sürüme girecekler)
+## 0.1.1'de düzelenler (2026-12-24 ve 25)
 
 - 2026-12-24: Kod pencereden uzunsa ve hata son satırındaysa açıklaması pencerenin altında kalıyordu, kaydırınca da çıkmıyordu. Altında yer
   yoksa artık satırın üstünde durur (`placeNote`, `code-column.js`). Kontrolü `window-steps.js` içinde.
@@ -228,6 +229,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     değişmiyordu. Artık beyaz, kaydedilen dosyanın tarayıcıda açıldığı gibi (`result-column.js`, `projects-screen.js`).
   - Sonraki adıma geçince öğrencinin bıraktığı yorum kendi satırından ayrılabiliyordu: dersin yeni satırları ikisinin arasına giriyordu (73 geçişin
     10'unda). Artık ikisinin üstüne gelir (`mergePart`, `code-merge.js`). Not ortalamasının son adımında imleç yazılacak yere gitmiyordu.
+  - Firefox bir çerçevenin ölçüsünü bazen "load"dan sonra veriyor (yoğun bilgisayarda 1.388 sayfanın 21'i): 0 px genişliğindeki sayfada her şey
+    dışarıda sayılıyor, doğru adım kırmızı kalıyordu. Kod artık ölçüyü bekler (`runScripts`, `learner-page.js`).
   - Aranabilir listede kendi adlarını yazan öğrencide doğru kod kırmızı kalabiliyordu: "Ali" araması "Halil"i de bulur, "IŞIL" küçülünce
     "işil" olur. Kontrol artık tek başına bulunan bir ad seçer (`clearNames`).
   - Yılan dersinde yanlış oyun yeşil oluyordu: `<` yerine `>` yazınca oyun ilk adımda bitiyor, üst ve alt duvar unutulunca yılan oradan çıkıyor,
@@ -269,4 +272,6 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 - 2026-12-24, yayın hazırlığıyla: aynı kontroller yine geçti; Windows kurulumu kuruldu, açıldı, kaldırıldı ve geride dosya bırakmadı. Mac paketinin
   imzası, içindeki lisans dosyaları ve `.dmg` içeriği açılmadan denetlendi.
 - 2026-12-25, hata taramasının sonunda (13 tur, son ikisi temiz): ders kontrolü 1812 durum, pencere kontrolü 50 adım (iki boyda ve Firefox'ta), tarayıcı
-  kontrolü 17 adım (Chrome, Firefox), WebView2 penceresi, Rust testleri: hepsi geçti. macOS penceresi ve Safari bu değişikliklerle denenmedi.
+  kontrolü 17 adım (Chrome, Firefox), WebView2 penceresi, Rust testleri: hepsi geçti.
+- 2026-12-25, 0.1.1'den önce (Buğra Mac'e izin verdi): yukarıdakiler yine, macOS penceresi, Safari'de pencere (50 adım) ve tarayıcı kontrolü (18 adım, üçü
+  Safari'de atlanır), Windows kurulumu (kuruldu, açıldı, kaldırıldı, geride dosya yok): hepsi geçti.
