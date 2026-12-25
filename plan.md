@@ -246,6 +246,19 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     birleşen kod gizli sayfada denenir, kontrolleri geçmezse dersin bütün kodu gösterilir ve söylenir (`tryOut`, `runner.js`). Ders kontrolü
     artık her doğru yolu sonraki adımlara taşır ve her derste üç alışkanlığı dener (`HABITS`).
 
+## 0.1.1'den sonra (sonraki sürüme girecekler, yayında değil)
+
+- 2026-12-25, Buğra istedi: “Merhaba” ve “Zar” derslerinde sayfanın rengi `whitesmoke` yerine `skyblue`. Eski renk beyaza o kadar yakındı ki ilk
+  adımı yapan bir şeyin değiştiğini göremiyordu. Öbür derslerin ve boş projenin rengi aynı kaldı; `docs/images/lesson-light.png` yenilendi.
+- 2026-12-25, Buğra istedi: yanlış yazılan özellik adının notu (`spelling.js`). `lblCount.tet = 5;` JavaScript için hata değildir: sayfa çalışır,
+  hiçbir şey değişmez. Artık satırın altında kehribar bir not var: “`tet` hiçbir şeyi değiştirmiyor: öyle bir ad yok. `text` olabilir mi?”. Sayfa ve
+  kontroller beklemez. Kodda `Label(...)`, `Box(...)`... ile yapılan nesnelerin, `page`'in ve listeye konan nesnelerin adlarına, bir de `{ }` içindeki
+  adlara bakar. Öğrencinin nesneye verdiği kendi adına (bir yerde yazılıp başka satırda okunan, ya da içinde nesne veya işlev duran) not düşmez.
+  Denendi: uygulamanın 394 kodu ile OzdenUI'nin 236 örnek sayfasında yanlış not yok; bilerek bozulan adlardan 2.118'ine not düştü, 2.110'unda önerdiği
+  ad doğruydu.
+- 2026-12-25, Sayaç dersinin videosu hazırlanırken görüldü: “0 olunca "Başla!" yaz” önerisinde ünlem etikete sığmıyordu, sözü artık “Bitti!”;
+  3. adımın “Döngü” sözü `for` ile karışıyordu, artık `loop` diyor.
+
 ## Açık sorular
 
 Şimdilik yok.
@@ -275,3 +288,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   kontrolü 17 adım (Chrome, Firefox), WebView2 penceresi, Rust testleri: hepsi geçti.
 - 2026-12-25, 0.1.1'den önce (Buğra Mac'e izin verdi): yukarıdakiler yine, macOS penceresi, Safari'de pencere (50 adım) ve tarayıcı kontrolü (18 adım, üçü
   Safari'de atlanır), Windows kurulumu (kuruldu, açıldı, kaldırıldı, geride dosya yok): hepsi geçti.
+- 2026-12-25, `skyblue` ve yazım notundan sonra: `node tools/winpc-web.js` (1.812 ders durumu, Chrome ve Firefox'ta pencere 33 + 19 adım, tarayıcı kontrolü 18 adım)
+  ve `tools/winpc-check.sh` (WebView2) geçti. macOS penceresi ve Safari bu değişiklikle denenmedi: sonraki sürümden önce, Buğra söyleyince.
