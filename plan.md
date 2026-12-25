@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
-sonra 0.1.1, ardından 0.1.2, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (ikisini de Buğra istedi).
+sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (üçünü de Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-about.htm](../../_designs/ozden-learn-about.htm) (Hakkında, 6 durum), [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm)
 (kendi projeler) ve [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); son ikisi 13'er durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -187,7 +187,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 1. `src-tauri/Cargo.toml` ve `ui/backend.js` (`APP_VERSION`) içindeki sürüm yükselir (`cargo check` `Cargo.lock`'u da yeniler); site: `SITE_CONFIG.version`, `index.html` → `softwareVersion`.
 2. `node tools/winpc-web.js`, `tools/winpc-check.sh --install`; macOS penceresi için Buğra'ya sorulur.
 3. `git tag vX.Y.Z` ve `git push origin vX.Y.Z`: GitHub taslak sürüme dosyaları koyar (dolu saatlerde Mac makinesi bulunamayınca iki Mac parçası iptal
-   olur, 0.1.1'de iki kez oldu, üçüncüsü geçti: `gh run rerun <numara> --failed`). Sonra `gh workflow run try-deb.yml -f from=vX.Y.Z`.
+   olur, 0.1.1'de iki, 0.1.3'te üç kez oldu, bir saat sürdü: `gh run rerun <numara> --failed`). Sonra `gh workflow run try-deb.yml -f from=vX.Y.Z`.
 4. Taslaktaki dosyalar denenir, notu yazılır, sürüm yayınlanır.
 5. Site: dosya boyutları (`SITE_CONFIG.downloads`) ve `../webpage-ozden-learn/readme.md`, “Yayındaki siteyi yenilemek”.
 
@@ -322,3 +322,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   uygulamada değildi: “Hakkında” adımı pencereyi dar sanıyordu (geniş pencerede yazılar kendiliğinden büyür); denetimin sunucusu bir bağlantıyı yeniden
   kullanırken kopunca dosyayı vermiyordu, uygulama bir dersi olmadan açılıyordu (`_safari.js`, artık her dosyanın kendi bağlantısı var); Mac çok doluyken
   bir sekme 20 saniyede açılmadı.
+- 2026-12-25, yayındaki 0.1.3: taslaktaki Windows kurulumu, `.deb` (Ubuntu 22.04 ve 24.04), iki Mac paketinin imzası ve içindekiler; yedi indirme
+  bağlantısı; tarayıcı kontrolü yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Mac'te kurulu uygulama 7 MB oldu, site bunu söyler.
