@@ -262,7 +262,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   üstünde kalıp sonraki adıma taşınıyordu. Artık boş kalan yer yorumuyla birlikte gider, “bu satırı değiştir” gibi sözler de yapılınca silinir
   (`withoutTasks`, `code-merge.js`).
 
-## 0.1.2'den sonra (yayında değil)
+## 0.1.3'te değişenler (2026-12-25)
 
 - 2026-12-25, Buğra istedi: masaüstü uygulamasında pencere düğmelerinin köşesi yanındaki sütundan belli belirsiz ayrı (`colors.corner`: açık temada
   `#E7E9EB`, koyuda `#333533`; Ozden Files ve Ozden Commit ile aynı renkler). Köşe seçili bir satırdan daha belirgin olmaz: siyah da, daha koyu bir ton da
@@ -317,3 +317,8 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 - 2026-12-25, “Hakkında” ve sayfanın kenarından sonra: `node tools/winpc-web.js` (1.812 ders durumu, Chrome ve Firefox'ta pencere 39 + 19 adım, tarayıcı
   kontrolü 18 adım), `tools/winpc-check.sh` (10 Rust testi, WebView2) ve odak kontrolü (iki yeni ekran) geçti. macOS penceresi ve Safari denenmedi; bağlantının
   sistemin tarayıcısında açıldığına hiçbir kontrol bakmaz (kontrol başka pencere açmaz).
+- 2026-12-25, 0.1.3'ten önce (Buğra Mac'e izin verdi): `node tools/winpc-web.js`, macOS penceresi (58 adım), Safari'de pencere (19 + 39 adım) ve tarayıcı
+  kontrolü (18 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti. Safari'de önce üç şey düştü, hiçbiri
+  uygulamada değildi: “Hakkında” adımı pencereyi dar sanıyordu (geniş pencerede yazılar kendiliğinden büyür); denetimin sunucusu bir bağlantıyı yeniden
+  kullanırken kopunca dosyayı vermiyordu, uygulama bir dersi olmadan açılıyordu (`_safari.js`, artık her dosyanın kendi bağlantısı var); Mac çok doluyken
+  bir sekme 20 saniyede açılmadı.
