@@ -80,7 +80,7 @@ function drawLessonScreen(root, key) {
     function goToNextStep() {
         if (step === ownStep || place.stop || !isPassedNow()) return;
         const before = stepNow().solution(say);
-        const own = place.code.split("\n").map(line => line.replace(WRITE_HERE, "")).join("\n");
+        const own = CodeMerge.withoutTasks(place.code, stepNow().opening(say));
         step++;
         opened = step;
         hints = 0;

@@ -14,7 +14,6 @@ CodeEditor.languages[CODE_LANGUAGE] = {
     ...CodeEditor.languages.javascript,
     builtins: ["page", "basic", "random", "Box", "Button", "Icon", "Input", "Label", "HGroup", "VGroup", "startBox", "endBox", "endGroup", "println"],
 };
-const WRITE_HERE = /: (?:write it here|buraya yaz)$/;       // the end of the comment over the place of a step
 const CODE_TEXT = { size: 12, line: 19, number: 11 };
 const BIG_STEP = 10;            // a number dragged with Shift goes in these steps
 const DRAG_STARTS_AT = 3;       // px: until then a press on a number is a click

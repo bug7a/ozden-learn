@@ -258,6 +258,9 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   ad doğruydu.
 - 2026-12-25, Sayaç dersinin videosu hazırlanırken görüldü: “0 olunca "Başla!" yaz” önerisinde ünlem etikete sığmıyordu, sözü artık “Bitti!”;
   3. adımın “Döngü” sözü `for` ile karışıyordu, artık `loop` diyor.
+- 2026-12-25, Duvar saati dersinin videosu hazırlanırken görüldü: işi başka bir satırda olan adımda (“Üstteki satıra dakikaları ekle”) yorum boş yerin
+  üstünde kalıp sonraki adıma taşınıyordu. Artık boş kalan yer yorumuyla birlikte gider, “bu satırı değiştir” gibi sözler de yapılınca silinir
+  (`withoutTasks`, `code-merge.js`).
 
 ## Açık sorular
 
@@ -288,5 +291,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   kontrolü 17 adım (Chrome, Firefox), WebView2 penceresi, Rust testleri: hepsi geçti.
 - 2026-12-25, 0.1.1'den önce (Buğra Mac'e izin verdi): yukarıdakiler yine, macOS penceresi, Safari'de pencere (50 adım) ve tarayıcı kontrolü (18 adım, üçü
   Safari'de atlanır), Windows kurulumu (kuruldu, açıldı, kaldırıldı, geride dosya yok): hepsi geçti.
-- 2026-12-25, `skyblue` ve yazım notundan sonra: `node tools/winpc-web.js` (1.812 ders durumu, Chrome ve Firefox'ta pencere 33 + 19 adım, tarayıcı kontrolü 18 adım)
+- 2026-12-25, `skyblue` ve yazım notundan sonra: `node tools/winpc-web.js` (1.812 ders durumu, Chrome ve Firefox'ta pencere 34 + 19 adım, tarayıcı kontrolü 18 adım)
   ve `tools/winpc-check.sh` (WebView2) geçti. macOS penceresi ve Safari bu değişiklikle denenmedi: sonraki sürümden önce, Buğra söyleyince.

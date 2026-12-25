@@ -11,6 +11,9 @@
 // Brings the lines of a lesson into the code of the learner, which may differ from the code of the lesson.
 // A name the learner has changed is changed in those lines too.
 // base: the code both started from, mine: what the learner made of it, theirs: what the lesson makes of it.
+const WRITE_HERE = /: (?:write it here|buraya yaz)$/;       // the end of the comment over the place of a step
+const CHANGE_LINE = /: (?:change (?:this line|the line of \w+)|(?:bu|\w+) satır(?:ı|ını) değiştir)$/;   // the end of the comment over a line to change
+
 const CodeMerge = (function () {
 
     const LINE_WEIGHT = 20;     // WHY: a line with words is worth more than an empty one, which is the same everywhere
@@ -183,12 +186,28 @@ const CodeMerge = (function () {
         return count > 0 && mine.filter(isWork).length === count;
     }
 
+    // The code of a step that is passed, for the next one: its comments only name what stands under them. A place where nothing
+    // was written goes with its comment (the work was in another line, or the learner has another way)
+    function withoutTasks(code, opening) {
+        const [lines, openingLines] = [code, opening].map(text => linesOf(text).map(line => line.trim()));
+        const under = (all, index) => all.findIndex((line, at) => at > index && hasWords(line));
+        const isStillEmpty = index => {
+            const at = openingLines.indexOf(lines[index]);
+            return at >= 0 && WRITE_HERE.test(lines[index]) && lines[under(lines, index)] === openingLines[under(openingLines, at)];
+        };
+        let emptyUntil = 0;
+        return linesOf(code).filter((line, index) => {
+            if (isStillEmpty(index)) emptyUntil = under(lines, index);
+            return index >= emptyUntil;
+        }).map(line => line.replace(WRITE_HERE, "").replace(CHANGE_LINE, "")).join("\n");
+    }
+
     // The indexes of the lines of code that are not in the code before
     function newLines(before, code) {
         const stayed = stayedLines(linesOf(code), linesOf(before));
         return linesOf(code).map((line, index) => index).filter(index => !stayed.has(index));
     }
 
-    return { merge, newLines };
+    return { merge, withoutTasks, newLines };
 
 })();

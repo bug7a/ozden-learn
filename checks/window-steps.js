@@ -564,6 +564,18 @@ const WindowSteps = (function () {
             openProject("dice");
             await untilText("Zar bitti");
         },
+        async "the comment of a place that stayed empty does not go into the next step"() {
+            const { steps } = OzdenLessons.clock;
+            const stepIndex = steps.findIndex(({ key }) => key === "half-past");
+            const passed = steps[stepIndex].opening(inLanguage).replace("basic.time.hour * 30;", "basic.time.hour * 30 + basic.time.minute / 2;");
+            Progress.setProject("clock", { step: stepIndex, done: stepIndex, hints: 0, code: passed });
+            openProject("clock");
+            await untilPassed();
+            press("Sonraki adım");
+            expect(code() === steps[stepIndex + 1].opening(inLanguage), "the next step does not open as the lesson has it:\n" + code());
+            openProject("dice");
+            await untilText("Zar bitti");
+        },
         async "a title of the person over the page of the lesson is left alone by the checks"() {
             const { steps } = OzdenLessons.counter;
             const title = '    Label({ left: 20, top: 300, text: "Benim sayfam" });';

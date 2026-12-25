@@ -162,7 +162,8 @@ function lostCases(lesson, { steps }) {
 // *** WITHOUT A PAGE: the code alone
 const NOTE = "    // benim notum";
 const PLACE = /(?:write it here|buraya yaz)$/i;
-const KNOWN_PLACE = /: (?:write it here|buraya yaz)$/;     // WRITE_HERE of code-column.js: the caret goes there
+const KNOWN_PLACE = /: (?:write it here|buraya yaz)$/;     // WRITE_HERE of code-merge.js: the caret goes there
+const TASK = /(?:write it here|buraya yaz|değiştir)$|: change /i;
 
 function codeFaults(facts) {
     const asked = Object.entries(facts.lessons).filter(([lesson]) => !only.length || only.includes(lesson));
@@ -171,7 +172,9 @@ function codeFaults(facts) {
         const opening = step.opening[language];
         const unknown = opening.split("\n").filter(line => PLACE.test(line) && !KNOWN_PLACE.test(line));
         const left = stepIndex ? leftNotes(steps[stepIndex - 1].solution[language], opening) : [];
-        return [...unknown.map(line => name + "the caret does not find this place: " + line.trim()), ...left.map(line => name + "a note does not stay over its line: " + line)];
+        const asking = CodeMerge.withoutTasks(opening, opening).split("\n").filter(line => /^\s*\/\//.test(line) && TASK.test(line));
+        return [...asking.map(line => name + "this comment still asks for work in the next step: " + line.trim()),
+            ...unknown.map(line => name + "the caret does not find this place: " + line.trim()), ...left.map(line => name + "a note does not stay over its line: " + line)];
     })));
 }
 
