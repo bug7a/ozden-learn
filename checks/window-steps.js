@@ -276,6 +276,7 @@ const WindowSteps = (function () {
             await until(() => hasButton("Başla"), "the dice are chosen");
             press("Başla");
             await untilText("Sayfaya bir renk ver.");
+            expect(getComputedStyle(lesson().resultColumn.stage.elem.parentElement).backgroundColor === "rgb(255, 255, 255)", "a page with no color is not white");
             await write('page.color = "whitesmoke";');
             await untilPassed();
             expect(Progress.projectOf("hello").done === 1, "the first project is not kept");

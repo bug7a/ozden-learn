@@ -11,7 +11,9 @@
 module.exports = {
     mistakes: [
         { step: "square", what: "another picture", from: "xox-empty.svg", to: "xox-x.svg", fails: [3] },
-        { step: "square", what: "a file that is not there", from: "xox-empty.svg", to: "empty.svg", fails: [3] },
+        { step: "square", what: "a file that is not there", from: "xox-empty.svg", to: "empty.svg", fails: [0, 3], now: "no picture" },
+        { step: "press", what: "a folder that is not there", from: "images/xox-x", to: "image/xox-x", fails: [0] },
+        { step: "turn", what: "a folder that is not there", from: '"images/xox-" + whoIsNext', to: '"image/xox-" + whoIsNext', fails: [0, 1, 2] },
         { step: "row", what: "one on the other", from: "60 + column * 110", to: "60", fails: [2], now: "-100 px" },
         { step: "row", what: "side by side with no room", from: "column * 110", to: "column * 100", fails: [2], now: "0 px" },
         { step: "row", what: "four of them", from: "column < 3", to: "column <= 3", fails: [0], now: "4" },

@@ -222,6 +222,10 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     `top`'tan hesaplanması ve alt kenarın `left` sorması. Rokette `STEP` 50 yapılınca da doğru oyun kırmızı kalıyordu: kontrolün pilotu artık
     roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler. Şifre dersinde
     sonda dört rakam da "iki rakam" sayılıyordu.
+  - XOX dersinde resmin klasörü yanlış yazılınca (`image/xox-x.svg`) kareler boş kalıyor, iki adım yine de yeşil oluyordu. Zar ve XOX'un ilk
+    adımında `load` yazılmadan "Sayfada bir resim var" deniyor, kesik çizgili hedef de siliniyordu: artık resim görünmeden yeşil olmaz (`isSeen`).
+  - Rengi verilmemiş sayfanın arkası uygulamada `whitesmoke` idi: "Sayfa artık beyaz değil" derken beyaz değildi, `whitesmoke` yazınca da hiçbir şey
+    değişmiyordu. Artık beyaz, kaydedilen dosyanın tarayıcıda açıldığı gibi (`result-column.js`, `projects-screen.js`).
   - Aranabilir listede kendi adlarını yazan öğrencide doğru kod kırmızı kalabiliyordu: "Ali" araması "Halil"i de bulur, "IŞIL" küçülünce
     "işil" olur. Kontrol artık tek başına bulunan bir ad seçer (`clearNames`).
   - Yılan dersinde yanlış oyun yeşil oluyordu: `<` yerine `>` yazınca oyun ilk adımda bitiyor, üst ve alt duvar unutulunca yılan oradan çıkıyor,

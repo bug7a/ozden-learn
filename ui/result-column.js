@@ -39,9 +39,10 @@ function drawResultColumn({ size, on }) {
         made.on("click", (self, event) => { if (event.target === made.elem) setLarge(false); });
         return made;
     }));
-    // BOX: The page of the learner, always its own size, shown smaller or larger
+    // BOX: The page of the learner, always its own size, shown smaller or larger. WHY white: a page with no color is white in
+    // the browser too, where the saved file opens
     const frameBox = column.own(createIn(page, () => {
-        const made = startBox({ left: 0, top: 0, width: 0, height: 0, color: "whitesmoke", round: 4, clipContent: 1, clickable: 1, zIndex: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
+        const made = startBox({ left: 0, top: 0, width: 0, height: 0, color: "white", round: 4, clipContent: 1, clickable: 1, zIndex: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
             made.stage = Box({ left: 0, top: 0, width: pageWidth, height: pageHeight, color: "transparent", css: { transformOrigin: "0 0" } });
             made.overlay = Box({ left: 0, top: 0, width: "100%", height: "100%", color: "transparent" });
         endBox();

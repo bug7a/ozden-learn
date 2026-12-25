@@ -11,7 +11,9 @@
 module.exports = {
     mistakes: [
         { step: "first-die", what: "another place", from: "left: 175", to: "left: 100", fails: [1], now: "100, 50" },
-        { step: "first-die", what: "a folder that is not there", from: "images/dice1.png", to: "image/dice1.png", fails: [3] },
+        { step: "first-die", what: "a folder that is not there", from: "images/dice1.png", to: "image/dice1.png", fails: [0, 3], now: "no picture" },
+        { step: "first-die", what: "no picture is loaded", from: /    imgDice1\.load\(.*\n/, to: "", fails: [0, 3], now: "no picture" },
+        { step: "second-die", what: "no picture is loaded", from: /    imgDice2\.load\(.*\n/, to: "", fails: [0, 3], now: "no picture" },
         { step: "second-die", what: "side by side", from: "left: 325", to: "left: 275", fails: [2], now: "0 px" },
         { step: "second-die", what: "one on the other", from: "left: 325", to: "left: 175", fails: [2], now: "-100 px" },
         { step: "second-die", what: "lower", from: /top: 50(?![\s\S]*top: 50)/, to: "top: 80", fails: [1], now: "50, 80" },

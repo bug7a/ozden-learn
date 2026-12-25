@@ -64,8 +64,8 @@ OzdenLessons.hello = (function () {
                 text: [
                     { en: "`start` runs by itself when the page opens. What you write between `{` and `}` is done from top to bottom.",
                         tr: "Sayfa açılınca `start` kendiliğinden çalışır. `{` ile `}` arasına yazdıkların yukarıdan aşağıya yapılır." },
-                    { en: "`page` is the whole page, `page.color` is its color. The name of a color is written in quotes: \"whitesmoke\", \"gold\", \"skyblue\"...",
-                        tr: "`page` bütün sayfadır, `page.color` onun rengidir. Rengin adı tırnak içinde durur: \"whitesmoke\", \"gold\", \"skyblue\"..." },
+                    { en: "`page` is the whole page, `page.color` is its color. The name of a color is written in quotes: \"gold\", \"skyblue\", \"whitesmoke\"...",
+                        tr: "`page` bütün sayfadır, `page.color` onun rengidir. Rengin adı tırnak içinde durur: \"gold\", \"skyblue\", \"whitesmoke\"..." },
                 ],
                 task: { en: "Give the page a color.", tr: "Sayfaya bir renk ver." },
                 checks: [{

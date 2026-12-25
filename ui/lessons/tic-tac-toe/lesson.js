@@ -13,13 +13,13 @@ var OzdenLessons = window.OzdenLessons || {};
 
 OzdenLessons["tic-tac-toe"] = (function () {
 
-    const { place, make, isAt, isSized, rightOf, bottomOf } = LessonParts;
+    const { place, make, isSeen, isAt, isSized, rightOf, bottomOf } = LessonParts;
     const SIDE = 3;
     const GAP = 10;
 
     // *** WHAT THE CHECKS ASK
     const squares = look => look.icons();
-    const signIn = square => square?.file.match(/xox-(\w+)\.svg$/)?.[1] || "";
+    const signIn = square => square?.file.match(/(?:^|\/)images\/xox-(\w+)\.svg$/)?.[1] || "";
     const signs = look => squares(look).map(signIn);
     const isShown = look => squares(look).length > 0 && squares(look).every(square => square.isShown);
     const signName = sign => ({ x: "X", o: "O", empty: "" }[sign] ?? sign);
@@ -97,7 +97,7 @@ OzdenLessons["tic-tac-toe"] = (function () {
                 ],
                 task: { en: "Put an empty square of 100 × 100 px at left 60, top 50.", tr: "Soldan 60, üstten 50 px uzağa 100 × 100 px boş bir kare koy." },
                 checks: [
-                    { text: { en: "There is a square on the page", tr: "Sayfada bir kare var" }, test: look => squares(look).length > 0 },
+                    isSeen("There is a square on the page", "Sayfada bir kare var", look => squares(look)[0]),
                     isAt(look => squares(look)[0], 60, 50), isSized(look => squares(look)[0], 100, 100),
                     { text: { en: "It is empty", tr: "Kare boş" }, test: look => isShown(look) && signs(look)[0] === "empty" },
                 ],

@@ -20,7 +20,7 @@ var OzdenLessons = window.OzdenLessons || {};
 
 OzdenLessons.dice = (function () {
 
-    const { place } = LessonParts;
+    const { place, isSeen } = LessonParts;
     const PRESSES = 120;            // WHY so many: a right die shows all of its six faces in them (a miss: 2 in a billion)
     const DIE = 100;
     const MOST_TURN = 90;
@@ -87,8 +87,8 @@ OzdenLessons.dice = (function () {
                 text: [
                     { en: "`start` runs by itself when the page opens. What you write between `{` and `}` is done from top to bottom.",
                         tr: "Sayfa açılınca `start` kendiliğinden çalışır. `{` ile `}` arasına yazdıkların yukarıdan aşağıya yapılır." },
-                    { en: "`page` is the whole page. `page.color` is its color: \"whitesmoke\", \"gold\", \"skyblue\"...",
-                        tr: "`page` bütün sayfadır. `page.color` onun rengidir: \"whitesmoke\", \"gold\", \"skyblue\"..." },
+                    { en: "`page` is the whole page. `page.color` is its color: \"gold\", \"skyblue\", \"whitesmoke\"...",
+                        tr: "`page` bütün sayfadır. `page.color` onun rengidir: \"gold\", \"skyblue\", \"whitesmoke\"..." },
                 ],
                 task: { en: "Give the page a color.", tr: "Sayfaya bir renk ver." },
                 checks: [{
@@ -113,7 +113,7 @@ OzdenLessons.dice = (function () {
                 ],
                 task: { en: "Put a die of 100 × 100 px at left 175, top 50. It shows 1.", tr: "Soldan 175, üstten 50 px uzağa 100 × 100 px bir zar koy. Üstünde 1 olsun." },
                 checks: [
-                    { text: { en: "There is a picture on the page", tr: "Sayfada bir resim var" }, test: look => look.icons().length > 0 },
+                    isSeen("There is a picture on the page", "Sayfada bir resim var", look => look.icons()[0]),
                     {
                         text: { en: "Its place is 175, 50", tr: "Yeri 175, 50" },
                         test: look => {
@@ -150,7 +150,7 @@ OzdenLessons.dice = (function () {
                 task: { en: "Put the second die at the right of the first one, with 50 px between them. It shows 6.",
                     tr: "İkinci zarı birincinin sağına koy, arada 50 px kalsın. Üstünde 6 olsun." },
                 checks: [
-                    { text: { en: "The second die is on the page", tr: "İkinci zar sayfada" }, test: look => look.icons().length > 1 },
+                    isSeen("The second die is on the page", "İkinci zar sayfada", look => look.icons()[1]),
                     {
                         text: { en: "The two dice are on one line", tr: "İki zar aynı hizada" },
                         test: look => {

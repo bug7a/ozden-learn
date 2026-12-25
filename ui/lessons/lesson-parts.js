@@ -45,6 +45,15 @@ var LessonParts = (function () {
     // *** THE CHECKS: read(look) gives the object they ask about
     const there = (english, turkish, read) => ({ text: { en: english, tr: turkish }, test: look => Boolean(read(look)) });
 
+    // For a picture. WHY not there() alone: an Icon whose file did not come, or was never asked for, is an empty place
+    const isSeen = (english, turkish, read) => ({
+        text: { en: english, tr: turkish },
+        test: look => {
+            const icon = read(look);
+            return { isDone: Boolean(icon?.isShown), now: icon && !icon.isShown ? { en: "no picture", tr: "resim yok" } : undefined };
+        },
+    });
+
     const isAt = (read, left, top) => ({
         text: { en: "Its place is " + left + ", " + top, tr: "Yeri " + left + ", " + top },
         test: look => {
@@ -71,6 +80,6 @@ var LessonParts = (function () {
     // The numbers in a text, in their order
     const numbersIn = text => (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 
-    return { place, make, program, there, isAt, isSized, rightOf, bottomOf, isApart, numbersIn, moveText };
+    return { place, make, program, there, isSeen, isAt, isSized, rightOf, bottomOf, isApart, numbersIn, moveText };
 
 })();
