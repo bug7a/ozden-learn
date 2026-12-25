@@ -139,7 +139,7 @@ const CodeMerge = (function () {
         const merged = [];
         let [baseAt, mineAt, theirAt] = [0, 0, 0];
         const closePart = (baseEnd, mineEnd, theirEnd) => {
-            merged.push(...mergePart(baseLines.slice(baseAt, baseEnd), mineLines.slice(mineAt, mineEnd), theirLines.slice(theirAt, theirEnd), keepMine));
+            merged.push(...mergePart(baseLines.slice(baseAt, baseEnd), mineLines.slice(mineAt, mineEnd), theirLines.slice(theirAt, theirEnd), keepMine, mineLines[mineEnd]));
         };
         baseLines.forEach((line, index) => {
             if (!inMine.has(index) || !inTheirs.has(index)) return;
@@ -153,18 +153,23 @@ const CodeMerge = (function () {
         return merged.join("\n");
     }
 
-    function mergePart(base, mine, theirs, keepMine) {
+    // below: the line of the learner that stands under this part
+    function mergePart(base, mine, theirs, keepMine, below = "") {
         if (isSame(base, theirs) || isSame(mine, theirs)) return mine;
         if (isSame(base, mine) || !keepMine || isOnlyTidied(base, mine)) return theirs;
         const old = [...stayedLines(theirs, base).keys()].filter(index => hasWords(theirs[index]));
         if (!old.length && isRewritten(base, mine)) return theirs;
         const firstOld = old.length ? Math.min(...old) : 0;
         const rest = theirs.slice(firstOld).filter((line, index) => !old.includes(firstOld + index));
-        return [...theirs.slice(0, firstOld), ...mine, ...rest];
+        // WHY: a comment speaks of the line under it, so the lines of the lesson come over the two, not between them
+        const ownEnd = isClosing(below) ? mine.length : mine.findLastIndex(line => !isComment(line)) + 1;
+        return [...theirs.slice(0, firstOld), ...mine.slice(0, ownEnd), ...rest, ...mine.slice(ownEnd)];
     }
 
     const hasWords = line => line.trim() !== "";
-    const isWork = line => hasWords(line) && !line.trim().startsWith("//");
+    const isComment = line => line.trim().startsWith("//");
+    const isWork = line => hasWords(line) && !isComment(line);
+    const isClosing = line => /^[\s})\];,]*$/.test(line);      // also an empty one: nothing a comment could speak of
 
     // The learner took out comments and empty lines, and wrote nothing
     function isOnlyTidied(base, mine) {

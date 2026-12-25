@@ -226,6 +226,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     adımında `load` yazılmadan "Sayfada bir resim var" deniyor, kesik çizgili hedef de siliniyordu: artık resim görünmeden yeşil olmaz (`isSeen`).
   - Rengi verilmemiş sayfanın arkası uygulamada `whitesmoke` idi: "Sayfa artık beyaz değil" derken beyaz değildi, `whitesmoke` yazınca da hiçbir şey
     değişmiyordu. Artık beyaz, kaydedilen dosyanın tarayıcıda açıldığı gibi (`result-column.js`, `projects-screen.js`).
+  - Sonraki adıma geçince öğrencinin bıraktığı yorum kendi satırından ayrılabiliyordu: dersin yeni satırları ikisinin arasına giriyordu (73 geçişin
+    10'unda). Artık ikisinin üstüne gelir (`mergePart`, `code-merge.js`). Not ortalamasının son adımında imleç yazılacak yere gitmiyordu.
   - Aranabilir listede kendi adlarını yazan öğrencide doğru kod kırmızı kalabiliyordu: "Ali" araması "Halil"i de bulur, "IŞIL" küçülünce
     "işil" olur. Kontrol artık tek başına bulunan bir ad seçer (`clearNames`).
   - Yılan dersinde yanlış oyun yeşil oluyordu: `<` yerine `>` yazınca oyun ilk adımda bitiyor, üst ve alt duvar unutulunca yılan oradan çıkıyor,

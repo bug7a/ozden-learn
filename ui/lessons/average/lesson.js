@@ -208,7 +208,7 @@ OzdenLessons.average = (function () {
                     { en: "First give it a name: `const grade = basic.num(txtGrade.text);`", tr: "Önce ona bir ad ver: `const grade = basic.num(txtGrade.text);`" },
                     { en: "`if (grade >= 0 && grade <= 100) {`: the three lines go into it", tr: "`if (grade >= 0 && grade <= 100) {`: üç satır onun içine girer" },
                 ],
-                opening: say => withWord(say, [say("    // Is it from 0 to 100? Write it here", "    // 0 ile 100 arasında mı? Buraya yaz"), "    ", ...adds, SHOW], saysWord(say)),
+                opening: say => withWord(say, [say("    // Is it from 0 to 100: write it here", "    // 0 ile 100 arasında mı: buraya yaz"), "    ", ...adds, SHOW], saysWord(say)),
                 solution: say => withWord(say, addsOnlyGrades, saysWord(say)),
             },
         ],

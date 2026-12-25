@@ -159,6 +159,34 @@ function lostCases(lesson, { steps }) {
     return cases;
 }
 
+// *** WITHOUT A PAGE: the code alone
+const NOTE = "    // benim notum";
+const PLACE = /(?:write it here|buraya yaz)$/i;
+const KNOWN_PLACE = /: (?:write it here|buraya yaz)$/;     // WRITE_HERE of code-column.js: the caret goes there
+
+function codeFaults(facts) {
+    const asked = Object.entries(facts.lessons).filter(([lesson]) => !only.length || only.includes(lesson));
+    return LANGUAGES.flatMap(language => asked.flatMap(([lesson, { steps }]) => steps.flatMap((step, stepIndex) => {
+        const name = lesson + " · " + step.key + " · " + language + " · ";
+        const opening = step.opening[language];
+        const unknown = opening.split("\n").filter(line => PLACE.test(line) && !KNOWN_PLACE.test(line));
+        const left = stepIndex ? leftNotes(steps[stepIndex - 1].solution[language], opening) : [];
+        return [...unknown.map(line => name + "the caret does not find this place: " + line.trim()), ...left.map(line => name + "a note does not stay over its line: " + line)];
+    })));
+}
+
+// A note of the learner over any line of a step stands over the same line in the next step, when that line is still there
+function leftNotes(solution, opening) {
+    const [lines, nextLines] = [solution, opening].map(code => code.split("\n").map(line => line.trim()));
+    const isOneIn = (list, line) => list.filter(other => other === line).length === 1;
+    return lines.filter((line, index) => {
+        if (!/\w/.test(line) || line.startsWith("//") || !isOneIn(lines, line) || !isOneIn(nextLines, line)) return false;
+        const withNote = solution.split("\n").toSpliced(index, 0, NOTE).join("\n");
+        const merged = CodeMerge.merge(solution, withNote, opening, { keepMine: true }).split("\n");
+        return merged[merged.indexOf(NOTE) + 1].trim() !== line;
+    });
+}
+
 // facts: { lessons: { dice: { steps: [{ key, checkCount, opening: { en, tr }, solution: { en, tr } }] } }, examples: [{ word, code }] }
 function casesOf(facts) {
     const cases = [];
@@ -321,6 +349,7 @@ async function main() {
             const pictures = (code.match(/images\/[\w.-]+/g) || []).filter(file => !fs.existsSync(path.join(LESSONS_FOLDER, "handbook", file)));
             if (pictures.length) faults.push("handbook · " + word + ": a picture is missing: " + pictures.join(", "));
         }
+        if (part === 1) faults.push(...codeFaults(facts));
         const cases = Array.from({ length: repeat }, () => casesOf(facts)).flat().filter((testCase, index) => index % partCount === part - 1);
         let silentCount = 0;
         const runAll = async (waiting, together) => {
