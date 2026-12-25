@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
-sonra 0.1.1, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (Buğra istedi).
+sonra 0.1.1, ardından 0.1.2, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (ikisini de Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -297,3 +297,7 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   kontrolü (18 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti. winpc doluyken iki şey düştü, ikisi de
   uygulamada değildi: Firefox'ta “not yazarken çıkmaz” adımı kendi süresini tutmuyordu (`window-steps.js`), WebView2 penceresi de düşük öncelikle açılıyordu
   (js-components, `_ai-tools/winpc-window.sh`).
+- 2026-12-25, yayındaki 0.1.2: taslaktaki Windows kurulumu, `.deb` (Ubuntu 22.04 ve 24.04), iki Mac paketinin imzası ve içindekiler; yedi indirme
+  bağlantısı; tarayıcı kontrolü yayındaki adreste (Chrome, Firefox): hepsi geçti.
+- Pencere kontrolünde bir süre kırık resim görünmesi doğrudur (Buğra sordu): “a picture that is gone is told in the list” adımı kedi resmini galeriden
+  bilerek siler, liste “no picture” der; sonraki birkaç adım aynı projede sürer.
