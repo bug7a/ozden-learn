@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
-sonra 0.1.1: 2026-12-25 (Buğra istedi).
+sonra 0.1.1, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
 [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -187,7 +187,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 1. `src-tauri/Cargo.toml` içindeki sürüm yükselir (`cargo check` `Cargo.lock`'u da yeniler); site: `SITE_CONFIG.version`, `index.html` → `softwareVersion`.
 2. `node tools/winpc-web.js`, `tools/winpc-check.sh --install`; macOS penceresi için Buğra'ya sorulur.
 3. `git tag vX.Y.Z` ve `git push origin vX.Y.Z`: GitHub taslak sürüme dosyaları koyar (dolu saatlerde Mac makinesi bulunamayınca iki Mac parçası iptal
-   olur: `gh run rerun <numara> --failed`). Sonra `gh workflow run try-deb.yml -f from=vX.Y.Z`.
+   olur, 0.1.1'de iki kez oldu, üçüncüsü geçti: `gh run rerun <numara> --failed`). Sonra `gh workflow run try-deb.yml -f from=vX.Y.Z`.
 4. Taslaktaki dosyalar denenir, notu yazılır, sürüm yayınlanır.
 5. Site: dosya boyutları (`SITE_CONFIG.downloads`) ve `../webpage-ozden-learn/readme.md`, “Yayındaki siteyi yenilemek”.
 
