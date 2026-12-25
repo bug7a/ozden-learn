@@ -61,6 +61,7 @@ const TURKISH = {
     "A loop goes on while its question is true. Something in it must change the answer.": "Döngü, sorusu doğru oldukça sürer. İçinde bu cevabı değiştiren bir şey olmalı.",
     "This loop did not end, so it was stopped.": "Bu döngü bitmiyordu, durduruldu.", "{name} is still {value}: something in the loop must change it": "{name} hâlâ {value}: döngünün içinde değişmesi gerekir",
     "There is nothing with the name `{name}`. Is it `{meant}`?": "`{name}` adında bir şey yok. `{meant}` olabilir mi?",
+    "`{name}` changes nothing: there is no such name. Is it `{meant}`?": "`{name}` hiçbir şeyi değiştirmiyor: öyle bir ad yok. `{meant}` olabilir mi?",
     "There is nothing with the name `{name}`. A text needs quotes, a name of your own needs `let`.": "`{name}` adında bir şey yok. Yazılar tırnak ister, kendi verdiğin ad `let` ister.",
     "`{name}` is nothing that can be called with ( ). Is it written right?": "`{name}` ( ) ile çağrılabilen bir şey değil. Doğru yazıldı mı?",
     "`page` is there only when `start` runs. Write this line inside `start`, between its `{` and `}`.": "`page` yalnız `start` çalışırken vardır. Bu satırı `start` içine, `{` ile `}` arasına yaz.",

@@ -22,11 +22,12 @@ const EVERY_MEASURE = ["left", "top", "width", "height"];
 // drawLeft(place): makes the left column. drawUnder(): what stands under the page while the code runs.
 // stepToCheck(): the step whose checks look at the page, or -1.
 // on: { change(), shown(), checked(results), dragged(code), endDrag(), refreshLeft(), solution(isTaken), overObject(object), objects(rows) }
-// The answer, place: { code, example, stop, book, codeColumn, leftColumn, resultColumn, runner, ... }:
-//     example: the word whose example is on the page, or "". stop: the mistake that is shown, or null.
+// The answer, place: { code, example, stop, slip, book, codeColumn, leftColumn, resultColumn, runner, ... }:
+//     example: the word whose example is on the page, or "". stop: the mistake that is shown, or null. slip: a name that is
+//     written wrong while the page runs (Spelling), or null: only a note under its line, nothing waits for it.
 //     book: null, "" (the list of the words) or a word
 function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck = () => -1, on }) {
-    const place = { code, example: "", stop: null, book: null, run, open, showObjects, hideObjects, openBook, closeBook, tryExample, leaveExample, refreshUnder };
+    const place = { code, example: "", stop: null, slip: null, book: null, run, open, showObjects, hideObjects, openBook, closeBook, tryExample, leaveExample, refreshUnder };
     let typedAt = 0;
     let cancelRun = null;
     let cancelStop = null;
@@ -37,8 +38,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
         change(newCode) {
             place.code = newCode;
             typedAt = Date.now();
-            cancelStop?.();
-            place.stop = null;
+            forgetNote();
             on.change();
             leaveExample();
             runSoon();
@@ -52,18 +52,14 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
     const resultColumn = place.resultColumn = drawResultColumn({ size: source.size, on: { again: () => run(), settings: openSettings } });
     const runner = place.runner = Runner.create({ stage: resultColumn.stage, source, on: {
         shown() {
-            cancelStop?.();
-            place.stop = null;
+            forgetNote();
             codeColumn.clearStop();
             resultColumn.showOver({ isOld: false, measured: null });
             on.shown?.();
             refreshUnder();
+            if (!place.example) whenTypingRests(showSlip);
         },
-        stopped: message => {
-            const rest = MISTAKE_REST - (Date.now() - typedAt);
-            cancelStop?.();
-            cancelStop = root.after(Math.max(0, rest), () => showStop(message));
-        },
+        stopped: message => whenTypingRests(() => showStop(message)),
         checked: results => on.checked?.(results),
         objects: rows => on.objects?.(rows),
         over(object) {
@@ -92,6 +88,26 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
     function open(newCode) {
         place.code = newCode;
         codeColumn.open(newCode);
+    }
+
+    // *** WHAT IS WRONG IN THE CODE
+    function whenTypingRests(show) {
+        cancelStop?.();
+        cancelStop = root.after(Math.max(0, MISTAKE_REST - (Date.now() - typedAt)), show);
+    }
+
+    function forgetNote() {
+        cancelStop?.();
+        place.stop = null;
+        place.slip = null;
+    }
+
+    function showSlip() {
+        const slip = Spelling.find(place.code);
+        if (!slip || codeColumn.solution) return;
+        const text = tx("`{name}` changes nothing: there is no such name. Is it `{meant}`?", slip);
+        place.slip = { line: slip.line, name: slip.name, text, detail: "", tone: "amber" };
+        codeColumn.showStop(place.slip);
     }
 
     function showStop(message) {
@@ -184,7 +200,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
     root.onPageResize(placeColumns);
     root.fitText = () => {
         placeColumns();
-        codeColumn.fitText(place.stop);
+        codeColumn.fitText(place.stop || place.slip);
         on.refreshLeft();
         refreshUnder();
     };

@@ -32,7 +32,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
   free), `ui/pictures.js` (`Pictures`: the ones of the app and of the person), `ui/start-drawings.js` (the small drawings of the projects).
 - `ui/runner.js`: two pages for each run, the one that is seen and a hidden copy for the checks. `ui/step-check.js` (`StepCheck`): the checks
   look again without the things a learner put on the page beside the ones of the lesson. `ui/code-merge.js`: the lines of the lesson come
-  into the code of the learner. `ui/mistakes.js`: an error of Chrome or WebKit in the words of a beginner. `ui/book-entries.js`: the handbook.
+  into the code of the learner. `ui/mistakes.js`: an error of Chrome or WebKit in the words of a beginner. `ui/spelling.js`
+  (`Spelling.find()`): a property that is written wrong, which is no error for JavaScript. `ui/book-entries.js`: the handbook.
 - `ui/basic/` and `ui/comp/` are copies: never edit them. After a change in OzdenUI, at its root:
   `./_make-standalone.sh __projects/ozden-learn/ui --in-place`. A new component first gets its `<script src="../../../comp/name.js">` in index.html.
 - `ui/learner-page.js` (`LearnerPage.open()`): the sandboxed frame the learner's code runs in.
@@ -65,6 +66,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - A check looks at the running page (`look`), never at the text of the code or at a name. When it can, it answers `now`: what is seen.
   `now` is a value of the page, or `{ en, tr }` when it is said in words (`moveText`); never "undefined" while nothing is written yet.
   It is not green before its work is done, except for a thing the step before has made (`lesson --green` lists what is green at the start).
+- The note of a name that is written wrong (`Spelling`) is only for a name that is sure to be a slip: a learner may give an object a name of
+  their own (`square.sign`). A wrong note is worse than none; no right code of the lessons may get one (a step of `window-steps.js` looks at all).
 - The checks have a clock of their own (`look.wait(65)`, `look.setTime(10, 30)`): never wait for the real one. Only in the hidden copy.
 - A check over random numbers presses enough times that a right code practically never fails (`PRESSES`). A lesson with random places is tried
   many times: `node tools/winpc-web.js lesson --only snake --repeat 20`.

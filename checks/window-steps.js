@@ -277,7 +277,7 @@ const WindowSteps = (function () {
             press("Başla");
             await untilText("Sayfaya bir renk ver.");
             expect(getComputedStyle(lesson().resultColumn.stage.elem.parentElement).backgroundColor === "rgb(255, 255, 255)", "a page with no color is not white");
-            await write('page.color = "whitesmoke";');
+            await write('page.color = "skyblue";');
             await untilPassed();
             expect(Progress.projectOf("hello").done === 1, "the first project is not kept");
         },
@@ -299,7 +299,7 @@ const WindowSteps = (function () {
         async "the keys open the next step, the code stays"() {
             key("Enter", { ctrlKey: true });
             await until(() => kept().step === 1, "the second step");
-            expect(code().includes('page.color = "whitesmoke";'), "the line of the first step is gone");
+            expect(code().includes('page.color = "skyblue";'), "the line of the first step is gone");
             expect(isOff("Sonraki adım"), "the second step is open at once");
         },
         async "a wrong name is told under its line"({ picture }) {
@@ -337,6 +337,33 @@ const WindowSteps = (function () {
                 await write(wrong);
                 await untilText(words.replace(/`/g, ""));
                 await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
+            }
+        },
+        async "a property that is written wrong gets a note, the page goes on"({ picture }) {
+            const SLIPS = [
+                ["page.colr = 1;", "colr", "color"],
+                ["const lblOne = Label({ left: 9, tpo: 9 });", "tpo", "top"],
+                ["const boxOne = Box({ left: 9 }); boxOne.hight = 30;", "hight", "height"],
+                ["const list = []; list.push(Label({ left: 9 })); list[0].tetx = 5;", "tetx", "text"],
+            ];
+            const wordsOf = (name, meant) => name + " hiçbir şeyi değiştirmiyor: öyle bir ad yok. " + meant + " olabilir mi?";
+            for (const [wrong, name, meant] of SLIPS) {
+                await write(wrong);
+                await untilText(wordsOf(name, meant));
+                expect(!textsSeen().includes("satırda durdu") && !hasButton("Satıra git"), "the page is told as stopped: " + wrong);
+                if (name === "hight") await picture("2-slip");
+                setTextSize("larger");
+                expect(textsSeen().includes(wordsOf(name, meant)), "the note is gone with another size of the texts");
+                setTextSize("window");
+                await undoUntil(() => !textsSeen().includes("öyle bir ad yok"), "the note goes with " + wrong);
+            }
+        },
+        async "no right code gets a note of a name that is written wrong"() {
+            const codes = PROJECTS.flatMap(key => OzdenLessons[key].steps).flatMap(step => [step.opening, step.solution]).flatMap(make => [make((english, turkish) => turkish), make(english => english)]);
+            const ownNames = ["const boxBall = Box({ left: 1, speed: 4 });\nboxBall.colr = 2;\nprintln(boxBall.colr);", "const card = Box({ left: 1 });\ncard.txt = Label({ text: \"a\" });", "const day = { lef: 2 };\nday.tpo = 3;"];
+            for (const code of [...codes, ...BookEntries.keys().map(BookEntries.pageOf), ...ownNames]) {
+                const slip = Spelling.find(code);
+                expect(!slip, JSON.stringify(slip) + " in " + code);
             }
         },
         async "a line outside of start is told where it belongs, a name of the browser as one"() {
@@ -581,7 +608,7 @@ const WindowSteps = (function () {
             await picture("13-again");
             press("Start again");
             await until(() => app.root.lesson && kept().step === 0, "the first step again");
-            expect(!code().includes("whitesmoke"), "the old code is still there");
+            expect(!code().includes("skyblue"), "the old code is still there");
         },
     };
 

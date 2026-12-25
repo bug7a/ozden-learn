@@ -102,24 +102,7 @@ const Mistakes = (function () {
 
     function nearestName(name, code) {
         const names = CodeTokens.of(code).filter(CodeTokens.isName).map(token => token.text);
-        const distances = [...new Set([...names, ...KNOWN_NAMES])].filter(text => text !== name).map(text => ({ text, distance: distanceOf(name.toLowerCase(), text.toLowerCase()) }));
-        distances.sort((one, other) => one.distance - other.distance);
-        const most = Math.min(FARTHEST, Math.floor(name.length / 3));
-        return distances[0]?.distance <= most ? distances[0].text : "";
-    }
-
-    // How many letters are added, taken out or changed
-    function distanceOf(one, other) {
-        let row = Array.from({ length: other.length + 1 }, (_, i) => i);
-        for (let i = 1; i <= one.length; i++) {
-            const next = [i];
-            for (let j = 1; j <= other.length; j++) {
-                const change = row[j - 1] + (one[i - 1] === other[j - 1] ? 0 : 1);
-                next.push(Math.min(change, row[j] + 1, next[j - 1] + 1));
-            }
-            row = next;
-        }
-        return row[other.length];
+        return Spelling.nearest(name, [...new Set([...names, ...KNOWN_NAMES])], Math.min(FARTHEST, Math.floor(name.length / 3)));
     }
 
     // The loop that did not end: values are the ones of its question at that moment
