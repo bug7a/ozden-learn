@@ -107,8 +107,8 @@ OzdenLessons.counter = (function () {
                 key: "reset",
                 title: { en: "Back to zero", tr: "Sıfırla" },
                 text: [
-                    { en: "The button only has to change `count` and write it. The loop goes on from there by itself.",
-                        tr: "Düğmenin tek işi `count` değerini değiştirip yazmaktır. Döngü oradan kendiliğinden sürer." },
+                    { en: "The button only has to change `count` and write it. `loop` goes on from there by itself.",
+                        tr: "Düğmenin tek işi `count` değerini değiştirip yazmaktır. `loop` oradan kendiliğinden sürer." },
                     { en: "When only the label is changed, the old number comes back a second later.", tr: "Yalnız etiket değişirse, bir saniye sonra eski sayı geri gelir." },
                 ],
                 task: { en: "Put a button under the number that starts it from zero again.", tr: "Sayının altına onu yeniden sıfırdan başlatan bir düğme koy." },
@@ -155,7 +155,7 @@ OzdenLessons.counter = (function () {
         ],
 
         ideas: [
-            { en: "Count down from 10 and say \"Go!\" at 0", tr: "10'dan geriye say, 0 olunca \"Başla!\" yaz" },
+            { en: "Count down from 10 and say \"Go!\" at 0", tr: "10'dan geriye say, 0 olunca \"Bitti!\" yaz" },
             { en: "Count twice as fast: `setLoopTimer(500);` in `start`", tr: "İki kat hızlı say: `start` içinde `setLoopTimer(500);`" },
             { en: "Let the page change its color every second", tr: "Sayfanın rengi her saniye değişsin" },
         ],
