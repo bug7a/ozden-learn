@@ -217,7 +217,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     kutuda `NaN`; aranabilir listede 9. ad; şifre üreticide alt alta beş şifre. Öbür derslerin önerileri de kodlarıyla karşılaştırıldı.
   - Kodda büyük harfle `</SCRIPT>` geçerse kaydedilen dosya bozuluyordu.
   - Dersin ortasında sayfaya kendi başlığını ya da kutusunu koyan öğrencide doğru iş kırmızı kalıyordu ("Üstünde 0 yazıyor, şu an Benim
-    sayfam"): kontrol sayfadaki ilk etikete bakar. 91 adımın 50'sinde böyleydi; artık fazlayı yok sayıp bir daha bakar (`step-check.js`).
+    sayfam"): kontrol sayfadaki ilk etikete bakar. 89 adımın 43'ünde böyleydi; artık fazlayı yok sayıp bir daha bakar (`step-check.js`).
   - Kopyalanıp yanlış değiştirilen satırlar yeşil geçiyordu: hesap makinesinde + düğmesinin `multiply` çağırması, rokette `left` değerinin
     `top`'tan hesaplanması ve alt kenarın `left` sorması. Rokette `STEP` 50 yapılınca da doğru oyun kırmızı kalıyordu: kontrolün pilotu artık
     roketin gerçekten attığı adıma bakar (`flyTo`). Hesap makinesinin son adımı 0 ÷ 0'ın `NaN` olduğunu da söyler. Şifre dersinde
@@ -266,5 +266,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   odak kontrolü dokuz ekran: hepsi geçti. macOS penceresi de geçti (40 adım).
 - 2026-12-24, yayın hazırlığıyla: aynı kontroller yine geçti; Windows kurulumu kuruldu, açıldı, kaldırıldı ve geride dosya bırakmadı. Mac paketinin
   imzası, içindeki lisans dosyaları ve `.dmg` içeriği açılmadan denetlendi.
-- 2026-12-25, hata taramasının sonunda (11 tur, son ikisi temiz): ders kontrolü 1808 durum, pencere kontrolü 50 adım (iki boyda ve Firefox'ta), tarayıcı
+- 2026-12-25, hata taramasının sonunda (13 tur, son ikisi temiz): ders kontrolü 1812 durum, pencere kontrolü 50 adım (iki boyda ve Firefox'ta), tarayıcı
   kontrolü 17 adım (Chrome, Firefox), WebView2 penceresi, Rust testleri: hepsi geçti. macOS penceresi ve Safari bu değişikliklerle denenmedi.
