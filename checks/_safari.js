@@ -78,7 +78,9 @@ async function launch() {
     // The page as the server of the check gives it, with the agent in it
     function pass(request, response) {
         const { hostname, port } = new URL(target);
-        http.get({ hostname, port, path: request.url }, answer => {
+        // WHY agent: false: a kept connection may be closed by the server just as it is used again (on a busy Mac), and a script
+        // of the page did not come: the app stood without one of its lessons
+        http.get({ hostname, port, path: request.url, agent: false }, answer => {
             const isPage = (answer.headers["content-type"] || "").startsWith("text/html");
             if (!isPage) {
                 response.writeHead(answer.statusCode, answer.headers);
@@ -93,7 +95,10 @@ async function launch() {
                 response.writeHead(answer.statusCode, headers);
                 response.end(Buffer.concat(parts).toString("utf8").replace("<head>", "<head><script>(" + agent + ")(" + JSON.stringify(AGENT) + ")</script>"));
             });
-        }).on("error", () => response.writeHead(502).end());
+        }).on("error", error => {
+            console.log("Safari: a file did not come: " + request.url + " (" + error.message + ")");
+            response.writeHead(502).end();
+        });
     }
 
     async function answerAgent(request, response, address) {

@@ -370,6 +370,7 @@ const WindowSteps = (function () {
         async "About follows the size of the texts, and the menu does not write under it"() {
             const widthOfCard = () => document.querySelector('[role="dialog"]')?.offsetWidth;
             const before = code();
+            setTextSize("normal");      // (Safari has the window of the person: a wide one has larger texts by itself)
             // (in the menu of macOS About is an event of the app)
             if (Backend.isDesktop) window.__TAURI__.event.emit("show-about");
             else About.open();
@@ -381,10 +382,11 @@ const WindowSteps = (function () {
             expect(top >= 0 && bottom <= innerHeight, "the larger card does not fit: " + top + " to " + bottom + " of " + innerHeight);
             runEditMenu("undo");
             expect(code() === before, "the undo of the menu changed the code under About");
-            setTextSize("window");
-            await until(() => widthOfCard() === 480, "the card of the window");
+            setTextSize("normal");
+            await until(() => widthOfCard() === 480, "the smaller card again");
             press("Kapat");
             await until(() => !About.isOpen(), "About is closed");
+            setTextSize("window");
         },
         async "another project is chosen from the list"({ picture }) {
             press("Projeler");
