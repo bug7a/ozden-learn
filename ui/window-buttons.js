@@ -10,6 +10,8 @@
 
 // The buttons of the window, the same on every system: close, minimize, maximize or restore, one leaf in the upper left
 // corner. A button goes up to the edge of the window, so the mouse thrown into the corner is on close.
+// The leaf is a hint apart from the column under it: these are of the window, not of the app. WHY never stronger than a chosen
+// row: a clear tone took the eye first. Behind another program it is the color of the column again.
 // (from Ozden Files; the design: _designs/ozden-files-window-buttons.htm of OzdenUI)
 // In a browser the corner has the mark of the app, which leads to the website.
 const WINDOW_LEAF = { width: Backend.hasWindowButtons ? 94 : 48, round: 10 };
@@ -45,7 +47,7 @@ function drawWebsiteLink() {
 
 function drawWindowButtons() {
     if (!Backend.hasWindowButtons) return drawWebsiteLink();
-    const leaf = startBox({ left: 0, top: 0, width: WINDOW_LEAF.width, height: HEAD_HEIGHT, color: colors.side, clickable: 1, zIndex: 20, role: "group",
+    const leaf = startBox({ left: 0, top: 0, width: WINDOW_LEAF.width, height: HEAD_HEIGHT, clickable: 1, zIndex: 20, role: "group",
         aria: { label: tx("Window") },
         css: { borderRight: "1px solid " + colors.line, borderBottom: "1px solid " + colors.line, borderBottomRightRadius: WINDOW_LEAF.round + "px" } });
         leaf.keys = Object.keys(WINDOW_KEYS).map(action => windowKey(leaf, action));
@@ -55,7 +57,9 @@ function drawWindowButtons() {
 
     const paint = () => {
         const isAwake = leaf.isOver || leaf.keys.some(key => key.elem.matches(":focus-visible"));
-        const strength = isAwake ? MARK_STRENGTH.awake : document.hasFocus() ? MARK_STRENGTH.rest : MARK_STRENGTH.behind;
+        const isBehind = !isAwake && !document.hasFocus();
+        const strength = isAwake ? MARK_STRENGTH.awake : isBehind ? MARK_STRENGTH.behind : MARK_STRENGTH.rest;
+        leaf.color = isBehind ? colors.side : colors.corner;
         leaf.keys.forEach(key => key.paint(strength));
     };
     const askState = async () => {
@@ -75,6 +79,7 @@ function drawWindowButtons() {
         cancelWait?.();
         cancelWait = leaf.after(WINDOW_STATE_WAIT, askState);
     });
+    if (!RESPECTS_MOTION.matches) leaf.setMotion("background-color 0.15s");
     paint();
     askState();
     return leaf;

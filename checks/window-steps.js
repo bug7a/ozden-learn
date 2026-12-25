@@ -234,6 +234,30 @@ const WindowSteps = (function () {
             press("Türkçe");
             await untilText("İlk kod satırını yaz.");
         },
+        // WHY a leaf of its own: a browser draws the mark of the app in that corner
+        async "the corner of the window is a little apart, behind another program it is not"() {
+            const { hasWindowButtons } = Backend;
+            const { hasFocus } = document;
+            let leaf = null;
+            // As the browser writes it: rgb(231, 233, 235)
+            const written = color => { const { style } = document.createElement("i"); style.color = color; return style.color; };
+            const colorOfCorner = async (isInFront, color, what) => {
+                document.hasFocus = () => isInFront;
+                window.dispatchEvent(new Event(isInFront ? "focus" : "blur"));
+                await until(() => getComputedStyle(leaf.elem).backgroundColor === written(color), what + ": " + color);
+            };
+            try {
+                Backend.hasWindowButtons = true;
+                leaf = createIn(page, drawWindowButtons);
+                await colorOfCorner(true, colors.corner, "the corner in front");
+                await colorOfCorner(false, colors.side, "the corner behind another program");
+                await colorOfCorner(true, colors.corner, "the corner in front again");
+            } finally {
+                Object.assign(Backend, { hasWindowButtons });
+                document.hasFocus = hasFocus;
+                leaf?.remove();
+            }
+        },
         async "the first project opens with the place to write"() {
             press("İlk projeye başla");
             await untilText("Sayfaya bir renk ver.");

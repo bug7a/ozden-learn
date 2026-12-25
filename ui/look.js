@@ -13,14 +13,14 @@
 // check went.
 const LOOKS = {
     minimal: {
-        ground: "#FFFFFF", side: "#F6F7F8", ink: "#1F1F1F", onInk: "#FFFFFF",
+        ground: "#FFFFFF", side: "#F6F7F8", corner: "#E7E9EB", ink: "#1F1F1F", onInk: "#FFFFFF",
         text: Black(.85), soft: Black(.58), faint: Black(.42), line: Black(.20), grid: Black(.08),
         focus: "#3D8BD9", selected: Black(.06), tint: "#E2EFFC",
         green: "#187958", greenOver: "#126548", amber: "#925906", amberTint: "#FFF3DC", danger: "#C24A36", dangerTint: "#FCEBE8",
         measure: { left: "#2467B8", top: "#7A45B0", size: "#B0386F" },
     },
     minimalDark: {
-        ground: "#1A1A19", side: "#232423", ink: "#EDEDEB", onInk: "#1A1A19",
+        ground: "#1A1A19", side: "#232423", corner: "#333533", ink: "#EDEDEB", onInk: "#1A1A19",
         text: White(.88), soft: White(.60), faint: White(.42), line: White(.18), grid: White(.08),
         focus: "#7FB6DE", selected: White(.08), tint: "#263E54",
         green: "#7FE3B5", greenOver: "#9BEBC6", amber: "#F0B56A", amberTint: "#3A2E1B", danger: "#FF9F93", dangerTint: "#402421",
