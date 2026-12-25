@@ -8,7 +8,7 @@
 
 [package]
 name = "ozden-learn"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Bugra Ozden"]
 description = "Learn to write code by making small projects, built with OzdenUI"
 edition = "2021"
