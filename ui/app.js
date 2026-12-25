@@ -11,20 +11,20 @@
 // Which screen is open, and the settings.
 // projects: the projects screen: which list is open ("lessons" or "own") and which of the own projects is chosen in it
 // isInOtherTab: the work goes on in another tab of the browser, this one only says so
-const app = { root: null, menu: null, note: null, version: "", projects: { list: "lessons", own: "" }, isInOtherTab: false };
+const app = { root: null, menu: null, note: null, projects: { list: "lessons", own: "" }, isInOtherTab: false };
 const LEAST_WIDTH = 900;        // px: a smaller screen (a tablet held upright) or window shows the page of this width, made smaller
 const NOTE_TIME = 6000;         // ms
 
 const start = async function () {
     await Progress.open();
     await Pictures.open();
-    app.version = await Backend.version();
     if (!Backend.isDesktop) startInBrowser();
     systemIsDark.addEventListener("change", () => { if (Progress.get("theme") === "system") draw(); });
     draw();
     page.onResize(fitText);
     window.addEventListener("keydown", onSizeKey);
     Backend.onEditMenu(runEditMenu);
+    Backend.onShowAbout(About.open);
     app.isReady = true;
 };
 
@@ -86,6 +86,7 @@ function draw() {
         else if (isOpen && own) drawOwnScreen(app.root, own);
         else drawProjectsScreen(app.root);
     });
+    About.refresh();
 }
 
 // key: of a lesson, or of an own project (Progress.ownKey)
@@ -113,6 +114,7 @@ function showProjects(values) {
 
 // "undo" or "redo", from the menu of macOS. The other text fields (find and replace) have the undo of the browser
 function runEditMenu(name) {
+    if (About.isOpen()) return;
     const editor = (app.root.lesson || app.root.ownProject)?.codeColumn.editor || app.root.firstEditor;
     const isInOtherField = document.activeElement?.tagName === "INPUT";
     if (editor && !isInOtherField) editor[name]();
@@ -134,6 +136,7 @@ function fitText() {
     }
     textSize = textSizeNow();
     app.root.fitText();
+    About.refresh();
 }
 
 // Ctrl (macOS: Cmd) with + and -: one size up or down, with 0: as the window
@@ -204,7 +207,7 @@ function openSettings(target) {
         choice("theme", "system", tx("As the system")), choice("theme", "minimal", tx("Light")), choice("theme", "minimalDark", tx("Dark")), "-",
         sizeChoice("window", tx("Text as the window")), sizeChoice("normal", tx("Normal text")), sizeChoice("large", tx("Large text")), sizeChoice("larger", tx("Larger text")),
         "-", { text: tx("Save all my work as a file"), onClick: saveWork }, { text: tx("Add work from a file"), onClick: askWorkFile },
-        ...app.version ? ["-", { text: "Ozden Learn " + app.version, enabled: 0 }] : [],
+        "-", { text: tx("About Ozden Learn"), shortcut: APP_VERSION, onClick: About.open },
     ] });
     app.menu.openBelow(target);
 }

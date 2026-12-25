@@ -7,12 +7,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The menu of macOS, in the language of the window. Windows and Linux have no menu of the app.
-use crate::frame::MAIN;
+use crate::frame::{self, MAIN};
 use tauri::{
-    menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
+    menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
     AppHandle, Emitter, Manager,
 };
 
+const ABOUT: &str = "about";
 const QUIT: &str = "quit";
 const CLOSE: &str = "close";
 const UNDO: &str = "undo";
@@ -23,12 +24,14 @@ pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> 
         "tr" => turkish,
         _ => english,
     };
-    let about = AboutMetadata {
-        name: Some("Ozden Learn".into()),
-        version: Some(app.package_info().version.to_string()),
-        copyright: Some("Copyright 2026 Bugra Ozden · Apache-2.0".into()),
-        ..Default::default()
-    };
+    // WHY an item of our own: one About, the card of the window (ui/about.js), not the panel of the system beside it
+    let about = MenuItem::with_id(
+        app,
+        ABOUT,
+        say("About Ozden Learn", "Ozden Learn Hakkında"),
+        true,
+        None::<&str>,
+    )?;
     let line = || PredefinedMenuItem::separator(app);
     // WHY items of our own for Quit and Close: the ones of the system end the app before the last letters are saved
     let quit = MenuItem::with_id(
@@ -59,11 +62,7 @@ pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> 
         "Ozden Learn",
         true,
         &[
-            &PredefinedMenuItem::about(
-                app,
-                Some(say("About Ozden Learn", "Ozden Learn Hakkında")),
-                Some(about),
-            )?,
+            &about,
             &line()?,
             &PredefinedMenuItem::hide(app, Some(say("Hide Ozden Learn", "Ozden Learn'ü Gizle")))?,
             &PredefinedMenuItem::hide_others(app, Some(say("Hide Others", "Diğerlerini Gizle")))?,
@@ -102,6 +101,10 @@ pub fn make(app: &AppHandle, language: &str) -> tauri::Result<Menu<tauri::Wry>> 
 
 pub fn on_event(app: &AppHandle, event: MenuEvent) {
     match event.id().as_ref() {
+        ABOUT => {
+            frame::bring_forward(app);
+            let _ = app.emit_to(MAIN, "show-about", ());
+        }
         name @ (UNDO | REDO) => {
             let _ = app.emit_to(MAIN, "edit-menu", name);
         }

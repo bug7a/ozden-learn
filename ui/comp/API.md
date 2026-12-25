@@ -184,7 +184,7 @@ Params:
 - `styleName: "light"`: "light", "dark", "minimal", "minimalDark" or a name added to CodeEditor.styles
 - `style: { box, text, gutter, activeLine, selection, placeholder, scrollBar, completionList, completionRow, completionActive, completionMatch, completionNote, findBar, findField, findButton, findCount, found, renameMark, kinds }`: Light style package (default)
 
-Functions: `getPlaceOf(lineNumber, column = 1)`, `getPositionAt(clientX, clientY)`, `createOverCode(makeObjects)`, `setValue(value, silent = 0)`, `getValue()`, `insertText(text)`, `undo()`, `redo()`, `startRename(places, length, onEnd = null)`, `endRename()`, `isRenaming()`, `getSelectedText()`, `setLanguage(language)`, `setReadOnly(value)`, `setShowLineNumbers(value)`, `setWrapLines(value)`, `getTopLine()`, `scrollToLine(lineNumber)`, `setTabSize(size)`, `goToLine(lineNumber)`, `focusEditor()`, `setTheme(styleName)`, `setTextSize(fontSize, lineHeight = Math.round(fontSize * LINE_HEIGHT_OF_FONT)`, `setCompletionItems(items)`, `openCompletion()`, `closeCompletion()`, `isCompletionOpen()`, `openFind(withReplace = 0)`, `closeFind()`, `isFindOpen()`, `setFindText(text)`, `findNext()`, `findPrevious()`, `replaceFound(text = null)`, `replaceAllFound(text = null)`, `setSearchable(value)`
+Functions: `getPlaceOf(lineNumber, column = 1)`, `getPositionAt(clientX, clientY)`, `createOverCode(makeObjects)`, `setValue(value, silent = 0)`, `getValue()`, `flushChange()`, `insertText(text)`, `undo()`, `redo()`, `startRename(places, length, onEnd = null)`, `endRename()`, `isRenaming()`, `getSelectedText()`, `setLanguage(language)`, `setReadOnly(value)`, `setShowLineNumbers(value)`, `setWrapLines(value)`, `getTopLine()`, `scrollToLine(lineNumber)`, `getReadingPlace()`, `setTabSize(size)`, `goToLine(lineNumber)`, `focusEditor()`, `setTheme(styleName)`, `setTextSize(fontSize, lineHeight = Math.round(fontSize * LINE_HEIGHT_OF_FONT)`, `setCompletionItems(items)`, `openCompletion()`, `closeCompletion()`, `isCompletionOpen()`, `openFind(withReplace = 0)`, `closeFind()`, `isFindOpen()`, `setFindText(text)`, `findNext()`, `findPrevious()`, `replaceFound(text = null)`, `replaceAllFound(text = null)`, `setSearchable(value)`
 
 Style packages: `light`, `dark`, `minimal`, `minimalDark`
 
@@ -300,4 +300,39 @@ Params:
 Functions: `applyFormattedValueToInput(value)`, `checkIfInputIsRequiredAndEmpty()`, `isValid()`, `checkInputValue()`, `showWarningIfNotValid(isValid)`, `setTitleText(titleText)`, `setDescriptionText(descriptionText)`, `setMaxLength(count)`, `setPlaceholder(text)`, `setValue(value)`, `getValue()`, `paintFocus(isFocused)`, `applyTextColors(fieldElement)`, `setBackgroundColor(color)`, `setFocusBackgroundColor(color)`, `setLineColor(color)`, `setFocusLineColor(color)`, `setRequired(isRequired)`, `setRequiredText(text)`, `setWarningText(text)`, `setWarningColor(color)`, `setRequiredIcon(path)`, `setWarningIcon(path)`, `setUnitText(text)`, `focusFunc()`, `blurFunc()`, `inputFunc()`
 
 Style packages: `light`, `dark`, `modern`, `modernDark`, `ozden`, `ozdenDark`, `classic`, `minimal`, `minimalDark`
+
+## Dialog
+
+`comp/dialog.js` v26.12
+
+Params:
+
+- `key: "0"`
+- `width: 460`: the card (a number); a small screen: as wide as the screen
+- `titleText: ""`
+- `messageText: ""`
+- `allowHtml: 0`: 1: the title and the message are HTML (only for your own texts)
+- `fields: []`: [{ key, titleText, placeholder, value, required, maxLength, validate }]
+- `content: null`: function (dialog) {}: objects in the body
+- `buttons: []`: [{ text, type, key, iconFile, align, ask, ariaLabel, onClick }]
+- `closeOnCover: 1`: a click on the cover closes it
+- `closeOnEscape: 1`
+- `autoOpen: 1`
+- `removeOnClose: 1`: 0: close() only hides it; open() shows it again
+- `useScrollBar: 1`: basic/scroll-bar.js on a long body (when it is loaded before). 0: no bar (basic.css hides the bar of the browser).
+- `ariaLabel: ""`: when there is no title
+- `variant: ""`: "": the buttons in a row at the bottom; "centered": the texts in the middle, the buttons one under the other
+- `topIconFile: ""`: "centered": the icon at the top (a file, or an "<svg" text drawn with currentColor or LIGHT / STRONG)
+- `topIconTone: ""`: "centered": "cyan", "orange", "yellow", "green", "blue": the circle and the icon in its tones; "": gray
+- `scale: null`: every size multiplied (Ex: 1.5). null: basic.uiScale (1 / page.zoom on a page fitted with page.fit())
+- `onOpen: function (self)`
+- `onClose: function (self, reason, buttonKey)`: reason: "button", "escape", "cover", "api"
+- `styleName: "ozden"`: "ozden", "ozdenDark", "light", "dark", "minimal", "minimalDark" or a name added to Dialog.styles
+- `style: { cover, card, title, message, status, footer, fieldStyleName, centered, buttons, scrollBar }`: The ozden style package (default): the first dialog of smart-button-3-ozden.htm
+
+Functions: `open()`, `close(reason = "api", buttonKey = "")`, `isOpen()`, `setBusy(busy, buttonKey = "")`, `isBusy()`, `setStatus(text, type = "info")`, `setTitleText(text)`, `setMessageText(text)`, `getValues()`, `getButton(key)`
+
+Style packages: `ozden`, `ozdenDark`, `light`, `dark`, `minimal`, `minimalDark`
+
+Of the component: `Dialog.confirm(params = {})`, `Dialog.alert(params = {})`, `Dialog.prompt(params = {})`
 

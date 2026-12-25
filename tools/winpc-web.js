@@ -55,10 +55,13 @@ const KIT_FOLDERS = ["basic", "comp", "test", "index", "02-comp-examples", "cont
 const OPEN_LESSON = "Progress.set({ theme: 'minimal', hasStarted: true, openProject: 'dice' }); Progress.setProject('dice', { step: 1, done: 1, hints: 0, code: OzdenLessons.dice.steps[1].solution(inLanguage) }); app.isLessonOpen = true; draw();";
 const OPEN_OWN = "Progress.set({ theme: 'minimal', hasStarted: true }); const id = Progress.addOwn({ name: 'Dice', code: OzdenLessons.dice.steps.at(-1).solution(inLanguage) }); openProject(Progress.ownKey(id));";
 const OPEN_PIECE = " [...app.root.ownProject.piecesColumn.place.elem.querySelectorAll('[role=button]')].find(elem => elem.innerText.trim().startsWith('Picture')).click();";
+const OPEN_ABOUT = " About.open();";
 const SCREENS = {
     first: "Progress.set({ theme: 'minimal' }); draw();",
     lesson: OPEN_LESSON,
     "lesson-dark": OPEN_LESSON.replace("'minimal'", "'minimalDark'"),
+    about: OPEN_LESSON + OPEN_ABOUT,
+    "about-dark": OPEN_LESSON.replace("'minimal'", "'minimalDark'") + OPEN_ABOUT,
     projects: OPEN_LESSON + " closeLesson();",
     own: OPEN_OWN,
     "own-dark": OPEN_OWN.replace("'minimal'", "'minimalDark'"),

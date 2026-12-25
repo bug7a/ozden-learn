@@ -11,8 +11,8 @@ SPDX-License-Identifier: Apache-2.0
 
 Read the current stage in [plan.md](plan.md) before working. The app (0.1.2) has sixteen lessons and the person's own projects,
 and runs in a browser (the same `ui/`, on the website, https://bug7a.github.io/ozden-learn/) and as a desktop app (the releases of this repository, public since 2026-12-24);
-its design is in two approved drafts of OzdenUI, `_designs/ozden-learn.htm` and `_designs/ozden-learn-own-project.htm`: a change of the look goes
-there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
+its design is in three approved drafts of OzdenUI, `_designs/ozden-learn.htm`, `_designs/ozden-learn-own-project.htm` and `_designs/ozden-learn-about.htm`:
+a change of the look goes there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/bugra-rules.md`, OzdenUI's `CLAUDE.md` and
 `context/basic-js-code-rules.md` before changes. The dated decisions go to plan.md, in Turkish.
 
 ## Files
@@ -25,6 +25,8 @@ there first. For Buğra's checkout, read `/Users/bugraozden/my-computer/prompt/b
 - `ui/app.js` (which screen is open, the settings), `first-screen.js`, `projects-screen.js` (its two lists; the one of the own projects:
   `own-projects.js`), `look.js` (`LOOKS`, icons, buttons, `sentence()`, `makePressable()`),
   `texts.js` (`tx()`, the Turkish of every English text), `progress.js` (what is kept), `measures.js` (the numbers on the page).
+- `ui/about.js` (`About`): who made it, the version, the pages of the web, the licenses; from the settings and the menu of macOS. A new address of a
+  row goes into `LINKS` of `main.rs` too. The version is written twice, in Cargo.toml and in `APP_VERSION` of `ui/backend.js` (a Rust test compares them).
 - `ui/workplace.js` (`createWorkplace()`): what a lesson and an own project share: the code (`code-column.js`), its page (`result-column.js`), the
   handbook, the mistakes. `lesson-screen.js` puts the steps at its left (`lesson-column.js`) and the checks under the page (`lesson-under.js`);
   `own-screen.js` the pieces (`pieces-column.js`) and the list of what is on the page (`objects-list.js`).

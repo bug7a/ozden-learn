@@ -13,7 +13,7 @@ Ozden Learn has no account and no telemetry. Nobody but you sees what you write.
 
 ## The desktop app
 
-It connects to nothing.
+It connects to nothing. A row of **About** opens its page in your browser, only when you press it.
 
 **What is kept, on your computer only.** The code of your lessons and of your own projects, how far you are, and your
 settings (language, theme, size of the texts) are in `progress.json`. The pictures you add are copied into the folder

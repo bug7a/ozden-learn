@@ -10,6 +10,7 @@
 
 // What the window asks of the app (src-tauri). In a browser, where there is no app, browser-store.js keeps the progress and the
 // pictures; the page of the learner is then written into its frame.
+const APP_VERSION = "0.1.2";     // the one of Cargo.toml (a test of main.rs compares them): a browser has nobody to ask
 const Backend = (function () {
 
     const native = window.__TAURI__;
@@ -32,8 +33,10 @@ const Backend = (function () {
         // Close, minimize and maximize in the corner. In a browser the corner leads to the website
         hasWindowButtons: !!native,
         openWebsite: () => { location.href = new URL("../?lang=" + Progress.get("language"), location.href).href; },
-        // The number of the version, "" in a browser
-        version: () => native ? native.app.getVersion() : Promise.resolve(""),
+        // Opens a page of the web beside the app: in the desktop app only the ones it knows (LINKS of main.rs)
+        openLink: async url => native ? call("open_link", { url }) : window.open(url, "_blank", "noopener"),
+        // The licenses of the parts of the desktop app, as one text
+        licenses: () => call("licenses"),
         // Everything the app keeps, as one JSON text; null: nothing yet
         readProgress: () => native ? call("read_progress") : BrowserStore.read(),
         writeProgress: text => native ? call("write_progress", { text }) : BrowserStore.write(text),
@@ -68,6 +71,8 @@ const Backend = (function () {
         // For the menu of macOS: its language, and its Undo and Redo (run("undo") or run("redo"))
         language: name => native?.event.emit("language", name),
         onEditMenu: run => native?.event.listen("edit-menu", ({ payload }) => run(payload)),
+        // About is chosen in the menu of macOS
+        onShowAbout: run => native?.event.listen("show-about", () => run()),
         // The window closes: save() has a second
         onClose: save => native?.event.listen("save-now", async () => {
             await save();

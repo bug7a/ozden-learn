@@ -75,8 +75,8 @@ pub fn listen(app: &AppHandle) {
     }
 }
 
-/// The window comes forward: the app was started a second time
-#[cfg(not(feature = "window-check"))]
+/// The window comes forward: the app was started a second time, or About is chosen in the menu of macOS
+#[cfg(any(target_os = "macos", not(feature = "window-check")))]
 pub fn bring_forward(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.show();

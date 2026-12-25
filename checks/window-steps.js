@@ -51,6 +51,7 @@ const WindowSteps = (function () {
         return found;
     }
     const press = text => buttonOf(text).click();
+    const aboutRows = () => [...document.querySelectorAll('[role="dialog"] [aria-label*=": "]')];
     const isOff = text => buttonOf(text).getAttribute("aria-disabled") === "true" || !!buttonOf(text).disabled;
 
     function key(name, more = {}) {
@@ -291,7 +292,6 @@ const WindowSteps = (function () {
             const textSizes = () => [sizeOf(editor().textareaElem), sizeOf([...document.querySelectorAll(".basic_label")].find(elem => elem.innerText.includes("Sayfaya bir renk ver.")))].join();
             const normal = textSizes();
             press("Ayarlar");
-            expect(!Backend.isDesktop || (/\d/.test(app.version) && textsSeen().includes("Ozden Learn " + app.version)), "the settings do not say the version");
             press("Yazı: daha büyük");
             await until(() => textSizes() === "16,19", "the larger letters, now " + textSizes());
             await picture("1-larger");
@@ -306,6 +306,85 @@ const WindowSteps = (function () {
             key("0", { ctrlKey: true });
             await until(() => textSizes() === normal, "the size of the window again");
             await untilPassed();
+        },
+        async "About opens from the settings, and every row leads to a page the app knows"({ picture }) {
+            const asked = [];
+            const { open } = window;
+            const { openLink } = Backend;
+            try {
+                window.open = () => null;       // (the desktop app opens nothing in this check either)
+                Backend.openLink = async url => {
+                    // WHY through the app: it refuses an address that is not in its list
+                    const answer = await openLink(url).then(() => "", error => " refused: " + error);
+                    asked.push(url + answer);
+                };
+                press("Ayarlar");
+                const row = [...document.querySelectorAll('[role^="menuitem"]')].find(elem => elem.innerText.startsWith("Ozden Learn hakkında"));
+                expect(row?.innerText.includes(APP_VERSION), "the settings do not end with About and the version: " + row?.innerText);
+                row.click();
+                await until(About.isOpen, "About");
+                for (const text of ["Sürüm " + APP_VERSION, "Buğra Özden · bug7a.github.io", "Yardımcı", Backend.isDesktop ? "Web sitesi" : "Masaüstü"]) await untilText(text);
+                await sleep(300);       // (the card has come)
+                await picture("1-about");
+                const links = aboutRows().filter(elem => elem.getAttribute("role") === "link");
+                expect(aboutRows().length === 7 && aboutRows().every(elem => elem.tabIndex === 0), "the keyboard does not reach every row");
+                links.forEach(elem => elem.click());
+                await until(() => asked.length === links.length, "the pages of the rows");
+                expect(links.length === (Backend.isDesktop ? 6 : 7) && asked.every(url => /^https:\/\/\S+$/.test(url)), "the rows lead to " + asked.join(", "));
+                key("Escape");
+                await until(() => !About.isOpen(), "About is closed");
+            } finally {
+                window.open = open;
+                Backend.openLink = openLink;
+            }
+        },
+        // In a browser the row leads to a page of the web: there the answer of the desktop app is a text of the step
+        async "the licenses take the place of About, and the way back is one step"({ picture }) {
+            const { isDesktop, licenses } = Backend;
+            const card = () => document.querySelectorAll('[role="dialog"]');
+            const openLicenses = async () => {
+                aboutRows().at(-1).focus();
+                aboutRows().at(-1).click();
+                await until(() => card().length === 2 && textsSeen().includes("THE RUST CRATES"), "the licenses");
+            };
+            try {
+                if (!isDesktop) Object.assign(Backend, { isDesktop: true, licenses: async () => "THE RUST CRATES (2)\n\n" + "- a crate: MIT\n".repeat(9000) });
+                About.open();
+                await sleep(300);       // (the card has come)
+                await openLicenses();
+                await sleep(300);
+                await picture("1-licenses");
+                const text = document.querySelector('[role="region"][aria-label="Lisanslar"]');
+                expect(text.scrollHeight > 20 * text.clientHeight, "the licenses do not scroll: " + text.scrollHeight);
+                key("Escape");
+                await until(() => card().length === 1, "About again");
+                expect(About.isOpen() && document.activeElement === aboutRows().at(-1), "the keyboard is not on the row it came from");
+                await openLicenses();
+                press("Kapat");
+                await until(() => !card().length, "both are closed");
+                expect(!About.isOpen(), "About thinks it is open");
+            } finally {
+                Object.assign(Backend, { isDesktop, licenses });
+            }
+        },
+        async "About follows the size of the texts, and the menu does not write under it"() {
+            const widthOfCard = () => document.querySelector('[role="dialog"]')?.offsetWidth;
+            const before = code();
+            // (in the menu of macOS About is an event of the app)
+            if (Backend.isDesktop) window.__TAURI__.event.emit("show-about");
+            else About.open();
+            await until(() => widthOfCard() === 480, "the card, " + widthOfCard() + " px wide");
+            setTextSize("larger");
+            await until(() => widthOfCard() === 640, "the larger card, " + widthOfCard() + " px wide");
+            await sleep(300);
+            const { bottom, top } = document.querySelector('[role="dialog"]').getBoundingClientRect();
+            expect(top >= 0 && bottom <= innerHeight, "the larger card does not fit: " + top + " to " + bottom + " of " + innerHeight);
+            runEditMenu("undo");
+            expect(code() === before, "the undo of the menu changed the code under About");
+            setTextSize("window");
+            await until(() => widthOfCard() === 480, "the card of the window");
+            press("Kapat");
+            await until(() => !About.isOpen(), "About is closed");
         },
         async "another project is chosen from the list"({ picture }) {
             press("Projeler");

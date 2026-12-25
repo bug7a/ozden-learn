@@ -26,6 +26,7 @@ use std::{
     time::Duration,
 };
 use tauri::{AppHandle, Emitter, Listener, Manager, State};
+use tauri_plugin_opener::OpenerExt;
 
 type Reply<T> = Result<T, String>;
 
@@ -120,6 +121,36 @@ fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
 #[cfg(feature = "window-check")]
 fn show_in_folder(_path: &std::path::Path) -> std::io::Result<()> {
     Ok(())
+}
+
+/// The addresses of the rows of About (ui/about.js). WHY a list: the window can open these pages, and no other one
+const LINKS: [&str; 6] = [
+    "https://bug7a.github.io/",
+    "https://claude.com/product/claude-code",
+    "https://bug7a.github.io/ozden-learn/",
+    "https://github.com/bug7a/ozden-learn",
+    "https://bug7a.github.io/basic.js/",
+    "https://bug7a.github.io/js-components/",
+];
+
+/// Opens one of them in the browser of the person
+#[tauri::command(async)]
+fn open_link(app: AppHandle, url: String) -> Reply<()> {
+    if !LINKS.contains(&url.as_str()) {
+        return Err("This address is not one of the app".into());
+    }
+    // The check opens no other window
+    if cfg!(feature = "window-check") {
+        return Ok(());
+    }
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn licenses() -> &'static str {
+    include_str!("../../THIRD-PARTY-NOTICES.txt")
 }
 
 #[tauri::command(async)]
@@ -266,6 +297,11 @@ fn main() {
     let builder = builder.setup(check::listen).on_page_load(check::begin);
     let application = builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .register_asynchronous_uri_scheme_protocol(page::SCHEME, |context, request, responder| {
             let app = context.app_handle().clone();
             tauri::async_runtime::spawn_blocking(move || {
@@ -301,6 +337,8 @@ fn main() {
             save_page,
             save_work,
             show_saved_page,
+            open_link,
+            licenses,
             picture_names,
             read_picture,
             write_picture,
@@ -340,6 +378,19 @@ fn system_language() -> String {
     languages.map_or_else(String::new, |name| {
         name.to_string().chars().take(2).collect()
     })
+}
+
+#[cfg(test)]
+mod tests {
+    /// WHY: in a browser nobody knows the version of the app, so ui/backend.js has the number too
+    #[test]
+    fn the_window_says_the_version_of_the_app() {
+        let line = format!("const APP_VERSION = \"{}\";", env!("CARGO_PKG_VERSION"));
+        assert!(
+            include_str!("../../ui/backend.js").contains(&line),
+            "{line}"
+        );
+    }
 }
 
 /// The window goes through checks/window-steps.js by itself and says how it went: cargo run --features window-check

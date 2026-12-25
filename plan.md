@@ -16,8 +16,8 @@ da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerin
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
 sonra 0.1.1, ardından 0.1.2, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (ikisini de Buğra istedi).
-Taslaklar: js-components deposunda [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm) (kendi projeler) ve
-[ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); her biri 13 durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
+Taslaklar: js-components deposunda [ozden-learn-about.htm](../../_designs/ozden-learn-about.htm) (Hakkında, 6 durum), [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm)
+(kendi projeler) ve [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); son ikisi 13'er durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
 ## Ne yapıyoruz
 
@@ -184,7 +184,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 
 ### Yeni bir sürüm (yalnız Buğra söyleyince)
 
-1. `src-tauri/Cargo.toml` içindeki sürüm yükselir (`cargo check` `Cargo.lock`'u da yeniler); site: `SITE_CONFIG.version`, `index.html` → `softwareVersion`.
+1. `src-tauri/Cargo.toml` ve `ui/backend.js` (`APP_VERSION`) içindeki sürüm yükselir (`cargo check` `Cargo.lock`'u da yeniler); site: `SITE_CONFIG.version`, `index.html` → `softwareVersion`.
 2. `node tools/winpc-web.js`, `tools/winpc-check.sh --install`; macOS penceresi için Buğra'ya sorulur.
 3. `git tag vX.Y.Z` ve `git push origin vX.Y.Z`: GitHub taslak sürüme dosyaları koyar (dolu saatlerde Mac makinesi bulunamayınca iki Mac parçası iptal
    olur, 0.1.1'de iki kez oldu, üçüncüsü geçti: `gh run rerun <numara> --failed`). Sonra `gh workflow run try-deb.yml -f from=vX.Y.Z`.
@@ -267,6 +267,10 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - 2026-12-25, Buğra istedi: masaüstü uygulamasında pencere düğmelerinin köşesi yanındaki sütundan belli belirsiz ayrı (`colors.corner`: açık temada
   `#E7E9EB`, koyuda `#333533`; Ozden Files ve Ozden Commit ile aynı renkler). Köşe seçili bir satırdan daha belirgin olmaz: siyah da, daha koyu bir ton da
   göze fazla batıyordu. Başka program öndeyken köşe yine sütunun renginde. Tarayıcıda o köşede pencere düğmesi değil uygulamanın simgesi var, o aynı kaldı.
+- 2026-12-25, Buğra istedi: “Hakkında” (`ui/about.js`; taslağı `_designs/ozden-learn-about.htm`). Ayarlar menüsünün son satırı açar, macOS'ta uygulama
+  menüsündeki Hakkında da. Yapan, yardımcı, web sitesi, kaynak kodu, basic.js, OzdenUI, lisanslar; tarayıcıda “Web sitesi” yerine “Masaüstü” var, lisanslar GitHub'da
+  açılır. Claude Code'un satırı “Yardımcı”: “Yapımında” yarım kalmış bir tamlamaydı, “Destek” yardım masası diye okunuyordu. Masaüstü uygulaması yalnız
+  `main.rs` içindeki `LINKS` adreslerini açar (`tauri-plugin-opener`). Tarayıcı sürümü de artık sürümünü söyler (`APP_VERSION`).
 - 2026-12-25, Buğra gördü: `skyblue` sayfanın kenarı bulanık duruyordu. Gri çizgi sayfanın dışındaydı; mavi ile beyazın arasında bir ara ton olunca çizgi değil
   yumuşak kenar diye okunuyordu (`whitesmoke` iken iki yanından da koyuydu). Çizgi artık sayfanın üstünde, yarı saydam: her rengin kendi koyusu, koyu temada açığı
   (`drawPageEdge`, `look.js`). Taslaklarda zaten böyleydi. Sayfanın yeri ve boyu da tam pikselde.
@@ -285,7 +289,7 @@ sekme, yeniden açılınca duranlar, dosya). Ders kontrolü her adımı gerçek 
 geçmeli, sık yapılan 200 hata yakalanmalı, doğru olan 68 başka yazım geçmeli, kendi adlarını veren ya da farklı yazan 51 öğrenci sona varmalı, Handbook örnekleri çalışmalı
 (`checks/lessons/<ders>.js`). Pencere kontrolü baştan sona gezer: `checks/window-steps.js`.
 
-`node tools/winpc-web.js rings` dokuz ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
+`node tools/winpc-web.js rings` on bir ekranda klavye odağına bakar. `tools/winpc-check.sh` Rust testlerini, Clippy'yi ve uygulamanın kendi
 WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 
 - 2026-12-24: ders kontrolü 777 durum, pencere kontrolü 22 adım (iki boyda), WebView2 ve WKWebView pencerelerinde 23 adım, odak kontrolü dört
@@ -310,3 +314,6 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   bağlantısı; tarayıcı kontrolü yayındaki adreste (Chrome, Firefox): hepsi geçti.
 - Pencere kontrolünde bir süre kırık resim görünmesi doğrudur (Buğra sordu): “a picture that is gone is told in the list” adımı kedi resmini galeriden
   bilerek siler, liste “no picture” der; sonraki birkaç adım aynı projede sürer.
+- 2026-12-25, “Hakkında” ve sayfanın kenarından sonra: `node tools/winpc-web.js` (1.812 ders durumu, Chrome ve Firefox'ta pencere 39 + 19 adım, tarayıcı
+  kontrolü 18 adım), `tools/winpc-check.sh` (10 Rust testi, WebView2) ve odak kontrolü (iki yeni ekran) geçti. macOS penceresi ve Safari denenmedi; bağlantının
+  sistemin tarayıcısında açıldığına hiçbir kontrol bakmaz (kontrol başka pencere açmaz).

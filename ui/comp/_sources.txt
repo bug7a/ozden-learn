@@ -8,3 +8,4 @@ components.min.js <- comp/item-list.js
 components.min.js <- comp/code-editor.js
 components.min.js <- comp/tabs.js
 components.min.js <- comp/text-field.js
+components.min.js <- comp/dialog.js

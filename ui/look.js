@@ -78,6 +78,8 @@ const PATHS = {
     input: "M3 7h18v10H3zM7 10v4", picture: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.500 9v.1", press: "M5 4l13.500 8-6 1.500L9 19.500z",
     clock: "M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17zM12 7.500V12l3 2", branch: "M12 4v5M12 9l-6 6v5M12 9l6 6v5",
     die: "M5 5h14v14H5zM9 9v.1M12 12v.1M15 15v.1", plus: "M12 5v14M5 12h14", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", folder: "M3 6h6l2 2h10v11H3z",
+    // About (about.js)
+    open: "M14 4h6v6M20 4L10 14M10 5H4v15h15v-6", next: "M9 5l7 7-7 7", lock: "M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3",
 };
 
 function lineIcon(name, color) {
