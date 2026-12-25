@@ -45,8 +45,9 @@ function drawFirstScreen(root) {
             endGroup();
         endGroup();
         // BOX: The page of the line
-        const frameBox = startBox({ width: 400, height: 280, position: "relative", shrink: 0, color: "white", round: 6, clipContent: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
+        const frameBox = startBox({ width: 400, height: 280, position: "relative", shrink: 0, color: "white", round: 6, clipContent: 1 });
             const stage = Box({ left: 0, top: 0, ...FIRST_PAGE, color: "transparent", css: { transformOrigin: "0 0", transform: "scale(" + 400 / FIRST_PAGE.width + ")" } });
+            drawPageEdge(6);
         endBox();
     endGroup();
     drawWindowButtons();

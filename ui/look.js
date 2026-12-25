@@ -223,6 +223,12 @@ function dragsWindow(box) {
     return box;
 }
 
+// The edge of a page of a learner, over the page. WHY not a line around it: gray between sky blue and white is a tone between the
+// two, and the edge looks blurred. Over the page it is a darker tone of its color (a lighter one in the dark window)
+function drawPageEdge(round = 4) {
+    return Box({ left: 0, top: 0, width: "100%", height: "100%", color: "transparent", round, boxShadow: "inset 0 0 0 1px " + colors.line });
+}
+
 function rule(place) {
     return Box({ color: colors.line, ...place });
 }

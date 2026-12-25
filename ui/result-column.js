@@ -42,8 +42,9 @@ function drawResultColumn({ size, on }) {
     // BOX: The page of the learner, always its own size, shown smaller or larger. WHY white: a page with no color is white in
     // the browser too, where the saved file opens
     const frameBox = column.own(createIn(page, () => {
-        const made = startBox({ left: 0, top: 0, width: 0, height: 0, color: "white", round: 4, clipContent: 1, clickable: 1, zIndex: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
+        const made = startBox({ left: 0, top: 0, width: 0, height: 0, color: "white", round: 4, clipContent: 1, clickable: 1, zIndex: 1 });
             made.stage = Box({ left: 0, top: 0, width: pageWidth, height: pageHeight, color: "transparent", css: { transformOrigin: "0 0" } });
+            drawPageEdge();
             made.overlay = Box({ left: 0, top: 0, width: "100%", height: "100%", color: "transparent" });
         endBox();
         return made;
@@ -56,9 +57,10 @@ function drawResultColumn({ size, on }) {
         const room = width - 2 * EDGE;
         const [mostWidth, mostHeight] = [page.width - 2 * LARGE_ROOM.width, page.height - LARGE_ROOM.height];
         scale = isLarge ? Math.min(mostWidth / pageWidth, mostHeight / pageHeight) : room / pageWidth;
-        const [shownWidth, shownHeight] = [pageWidth * scale, pageHeight * scale];
+        // WHY whole numbers: an edge between two pixels is drawn soft
+        const [shownWidth, shownHeight] = [Math.floor(pageWidth * scale), Math.floor(pageHeight * scale)];
         frameBox.props({
-            left: isLarge ? (page.width - shownWidth) / 2 : left + EDGE, top: isLarge ? (page.height - shownHeight) / 2 : HEAD_HEIGHT + EDGE,
+            left: isLarge ? Math.round((page.width - shownWidth) / 2) : left + EDGE, top: isLarge ? Math.round((page.height - shownHeight) / 2) : HEAD_HEIGHT + EDGE,
             width: shownWidth, height: shownHeight, zIndex: isLarge ? 31 : 1,
         });
         frameBox.stage.css = { transform: "scale(" + scale + ")" };

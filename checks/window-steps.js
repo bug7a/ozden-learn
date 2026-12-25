@@ -269,6 +269,22 @@ const WindowSteps = (function () {
             await untilPassed();
             expect(kept().done === 1 && kept().code === code(), "it is not kept: " + JSON.stringify(kept()));
         },
+        // WHY: gray around a sky blue page, or an edge between two pixels, looks blurred
+        async "the edge of the page is a line over it, on whole pixels"() {
+            const { stage } = lesson().resultColumn;
+            const frame = stage.elem.parentElement;
+            const looks = () => {
+                const lines = [...frame.children].filter(elem => getComputedStyle(elem).boxShadow.includes("inset"));
+                expect(lines.length === 1 && lines[0].offsetWidth === frame.offsetWidth && getComputedStyle(frame).boxShadow === "none", "the edge is not over the page");
+                const { left, top, width, height } = frame.getBoundingClientRect();
+                expect([left, top, width, height].every(Number.isInteger), "the edge is between two pixels: " + [left, top, width, height]);
+            };
+            looks();
+            press("Büyük göster");
+            looks();
+            key("Escape");
+            await until(() => !lesson().resultColumn.isLarge(), "the page is small again");
+        },
         async "larger texts keep the code and its undo"({ picture }) {
             const before = code();
             const sizeOf = elem => parseFloat(getComputedStyle(elem).fontSize);

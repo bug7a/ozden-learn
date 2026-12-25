@@ -267,6 +267,9 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - 2026-12-25, Buğra istedi: masaüstü uygulamasında pencere düğmelerinin köşesi yanındaki sütundan belli belirsiz ayrı (`colors.corner`: açık temada
   `#E7E9EB`, koyuda `#333533`; Ozden Files ve Ozden Commit ile aynı renkler). Köşe seçili bir satırdan daha belirgin olmaz: siyah da, daha koyu bir ton da
   göze fazla batıyordu. Başka program öndeyken köşe yine sütunun renginde. Tarayıcıda o köşede pencere düğmesi değil uygulamanın simgesi var, o aynı kaldı.
+- 2026-12-25, Buğra gördü: `skyblue` sayfanın kenarı bulanık duruyordu. Gri çizgi sayfanın dışındaydı; mavi ile beyazın arasında bir ara ton olunca çizgi değil
+  yumuşak kenar diye okunuyordu (`whitesmoke` iken iki yanından da koyuydu). Çizgi artık sayfanın üstünde, yarı saydam: her rengin kendi koyusu, koyu temada açığı
+  (`drawPageEdge`, `look.js`). Taslaklarda zaten böyleydi. Sayfanın yeri ve boyu da tam pikselde.
 
 ## Açık sorular
 

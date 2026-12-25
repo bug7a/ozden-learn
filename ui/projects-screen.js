@@ -140,8 +140,9 @@ function drawChosenLesson(lesson, room) {
 function drawRunningPage({ size, scale, source, code }) {
     const { width, height } = size;
     // BOX: The page
-    const box = startBox({ width: width * scale, height: height * scale, position: "relative", shrink: 0, color: "white", round: 4, clipContent: 1, css: { boxShadow: "0 0 0 1px " + colors.line } });
+    const box = startBox({ width: width * scale, height: height * scale, position: "relative", shrink: 0, color: "white", round: 4, clipContent: 1 });
         const stage = Box({ left: 0, top: 0, width, height, color: "transparent", css: { transformOrigin: "0 0", transform: "scale(" + scale + ")" } });
+        drawPageEdge();
     endBox();
     const showStop = () => createIn(box, () => Label({ left: 0, top: height * scale / 2 - 12, width: "100%", height: "auto", plainText: tx("The code stops here. Open it to mend it."), textAlign: "center", fontSize: 14, textColor: Black(.6) }));
     const runner = Runner.create({ stage, source, on: { stopped: showStop } });
