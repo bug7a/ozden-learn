@@ -246,7 +246,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
     birleşen kod gizli sayfada denenir, kontrolleri geçmezse dersin bütün kodu gösterilir ve söylenir (`tryOut`, `runner.js`). Ders kontrolü
     artık her doğru yolu sonraki adımlara taşır ve her derste üç alışkanlığı dener (`HABITS`).
 
-## 0.1.1'den sonra (sonraki sürüme girecekler, yayında değil)
+## 0.1.2'de değişenler (2026-12-25)
 
 - 2026-12-25, Buğra istedi: “Merhaba” ve “Zar” derslerinde sayfanın rengi `whitesmoke` yerine `skyblue`. Eski renk beyaza o kadar yakındı ki ilk
   adımı yapan bir şeyin değiştiğini göremiyordu. Öbür derslerin ve boş projenin rengi aynı kaldı; `docs/images/lesson-light.png` yenilendi.
@@ -292,4 +292,8 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 - 2026-12-25, 0.1.1'den önce (Buğra Mac'e izin verdi): yukarıdakiler yine, macOS penceresi, Safari'de pencere (50 adım) ve tarayıcı kontrolü (18 adım, üçü
   Safari'de atlanır), Windows kurulumu (kuruldu, açıldı, kaldırıldı, geride dosya yok): hepsi geçti.
 - 2026-12-25, `skyblue` ve yazım notundan sonra: `node tools/winpc-web.js` (1.812 ders durumu, Chrome ve Firefox'ta pencere 34 + 19 adım, tarayıcı kontrolü 18 adım)
-  ve `tools/winpc-check.sh` (WebView2) geçti. macOS penceresi ve Safari bu değişiklikle denenmedi: sonraki sürümden önce, Buğra söyleyince.
+  ve `tools/winpc-check.sh` (WebView2) geçti. macOS penceresi ve Safari o zaman denenmedi.
+- 2026-12-25, 0.1.2'den önce (Buğra Mac'e izin verdi): `node tools/winpc-web.js`, macOS penceresi (53 adım), Safari'de pencere (19 + 34 adım) ve tarayıcı
+  kontrolü (18 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti. winpc doluyken iki şey düştü, ikisi de
+  uygulamada değildi: Firefox'ta “not yazarken çıkmaz” adımı kendi süresini tutmuyordu (`window-steps.js`), WebView2 penceresi de düşük öncelikle açılıyordu
+  (js-components, `_ai-tools/winpc-window.sh`).
