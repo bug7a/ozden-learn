@@ -262,3 +262,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   odak kontrolü dokuz ekran: hepsi geçti. macOS penceresi de geçti (40 adım).
 - 2026-12-24, yayın hazırlığıyla: aynı kontroller yine geçti; Windows kurulumu kuruldu, açıldı, kaldırıldı ve geride dosya bırakmadı. Mac paketinin
   imzası, içindeki lisans dosyaları ve `.dmg` içeriği açılmadan denetlendi.
+- 2026-12-25, hata taramasının sonunda (11 tur, son ikisi temiz): ders kontrolü 1808 durum, pencere kontrolü 50 adım (iki boyda ve Firefox'ta), tarayıcı
+  kontrolü 17 adım (Chrome, Firefox), WebView2 penceresi, Rust testleri: hepsi geçti. macOS penceresi ve Safari bu değişikliklerle denenmedi.
