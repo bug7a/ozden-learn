@@ -22,7 +22,7 @@
 //                                                    draft ozden-learn "?state=typing&look=minimal" (more than one address) --cut
 //     node tools/winpc-web.js rings [screens]        test/focus-rings.js of OzdenUI on the screens of the window (SCREENS
 //                                                    below): a click leaves no ring, the Tab key shows where it is
-//     node tools/winpc-web.js site [arguments]       pictures of the website (../webpage-ozden-learn, not in git) and its app:
+//     node tools/winpc-web.js site [arguments]       pictures of the website (../webpage-ozden-learn, not in this repository) and its app:
 //                                                    site "?lang=en" "?lang=tr&theme=dark" --width 390 --cut; "app/demo.html?scene=own";
 //                                                    "https://bug7a.github.io/ozden-learn/?lang=tr": the published one
 //     node tools/winpc-web.js site-copy [arguments]  the same of the copy for the web (_dist/webpage-ozden-learn, made by

@@ -48,7 +48,7 @@ a change of the look goes there first. For Buğra's checkout, read `/Users/bugra
 - `tools/make-notices.py` writes `THIRD-PARTY-NOTICES.txt` from Cargo.lock: run it when Cargo.lock changes.
 - `.github/workflows/build.yml`: a tag `v<version of Cargo.toml>` builds the installers of every system into a draft release.
   `try-deb.yml` tries the `.deb` on two versions of Ubuntu.
-- `../webpage-ozden-learn/` (not in git, its own `readme.md`): the website; its `app/` (the version in the browser, and the demo) is this `ui/`.
+- `../webpage-ozden-learn/` (not in this repository, its own `readme.md`): the website; its `app/` (the version in the browser, and the demo) is this `ui/`.
   A new or renamed project, or another name that `app/scenes.js` uses, changes it too: `tools/make-site.sh` there stops and says which.
 - `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`). `checks/lessons/<key>.js`: the trials of a lesson.
 
