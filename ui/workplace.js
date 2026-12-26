@@ -224,7 +224,8 @@ function stopOf(message, code) {
     }
     const { text, name, line } = Mistakes.explain(message, code);
     return { line, name, text, detail: message.text, tone: "danger", title: line ? tx("The code stopped at line {line}", { line }) : tx("The code stopped"),
-        advice: tx("The lines before it ran, the ones after it did not. Mend it and the code runs again by itself.") };
+        advice: Mistakes.isNeverBegun(message) ? tx("No line ran: the code is read to its end before it begins. Mend it and it runs again by itself.")
+            : tx("The lines before it ran, the ones after it did not. Mend it and the code runs again by itself.") };
 }
 
 // *** UNDER THE PAGE: each of them answers its main button

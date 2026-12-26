@@ -67,6 +67,7 @@ const TURKISH = {
     "The app could not look at the page": "Uygulama sayfaya bakamadı",
     "A file of the app did not come. Look at your internet connection, then run it again.": "Uygulamanın bir dosyası gelmedi. İnternet bağlantına bak, sonra yeniden çalıştır.",
     "The lines before it ran, the ones after it did not. Mend it and the code runs again by itself.": "Önceki satırlar çalıştı, sonrakiler çalışmadı. Düzeltince kod kendiliğinden yeniden çalışır.",
+    "No line ran: the code is read to its end before it begins. Mend it and it runs again by itself.": "Hiçbir satır çalışmadı: kod, başlamadan önce sonuna kadar okunur. Düzeltince kendiliğinden yeniden çalışır.",
     "A loop goes on while its question is true. Something in it must change the answer.": "Döngü, sorusu doğru oldukça sürer. İçinde bu cevabı değiştiren bir şey olmalı.",
     "This loop did not end, so it was stopped.": "Bu döngü bitmiyordu, durduruldu.", "{name} is still {value}: something in the loop must change it": "{name} hâlâ {value}: döngünün içinde değişmesi gerekir",
     "There is nothing with the name `{name}`. Is it `{meant}`?": "`{name}` adında bir şey yok. `{meant}` olabilir mi?",

@@ -289,6 +289,11 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   yazar ve orada adres verinin kendisidir. Artık dosyanın adı yazıyor (`images/dice1.png`), basic.js'in düz bir sayfada yaptığı gibi; kişinin verdiği `alt` olduğu gibi kalır
   (`picturesScript`, `learner-page.js`). Kontrolü `window-steps.js` içinde: eski kodla düştüğü görüldü. `node tools/winpc-web.js` geçti; macOS penceresi, Safari ve WebView2 denenmedi.
 
+- 2026-12-26 (video döngüsü 19. videoyu hazırlarken gördü; Buğra: “bulduğun eksikleri düzelt”): virgül, tırnak ya da parantez eksikken kodun hiçbir satırı çalışmaz, ama altta “Önceki
+  satırlar çalıştı, sonrakiler çalışmadı” yazıyordu. Artık “Hiçbir satır çalışmadı: kod, başlamadan önce sonuna kadar okunur” yazıyor (`Mistakes.isNeverBegun`). Son `}` eksikken
+  söylenen satır da kodda yoktu (46 satırlık kodda 47): artık yazısı olan son satır söylenir (`lineInCode`). İkisinin de kontrolü `window-steps.js` içinde; `node tools/winpc-web.js` geçti,
+  macOS penceresi, Safari ve WebView2 denenmedi.
+
 ## Açık sorular
 
 Şimdilik yok.

@@ -454,11 +454,20 @@ const WindowSteps = (function () {
         },
         async "a missing bracket and a mistake in basic.js have the line of the learner"() {
             const line = editor().cursorLine;
-            for (const wrong of ["Box(0, 0, 10, 10;", "Box(0, 0, 10, 10).aline(undefined);"]) {
+            for (const [wrong, advice] of [["Box(0, 0, 10, 10;", "Hiçbir satır çalışmadı"], ["Box(0, 0, 10, 10).aline(undefined);", "Önceki satırlar çalıştı"], ['JSON.parse("a");', "Önceki satırlar çalıştı"]]) {
                 await write(wrong);
                 await untilText("Kod " + line + ". satırda durdu");
+                expect(textsSeen().includes(advice), "it does not say what ran: " + wrong);
                 await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
             }
+        },
+        async "without its last bracket the code stops at a line it has"() {
+            const line = editor().cursorLine;
+            const cut = code().trimEnd().replace(/\};?$/, "");
+            lesson().codeColumn.change(cut);
+            await untilText("Kod " + cut.trimEnd().split("\n").length + ". satırda durdu");
+            await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with the bracket");
+            lesson().codeColumn.placeCaret(line, code().split("\n")[line - 1].length + 1);     // the next steps write where the ones before did
         },
         async "a mistake is told in the right words, also of a name with Turkish letters"() {
             const MISTAKES = [

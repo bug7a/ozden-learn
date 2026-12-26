@@ -28,6 +28,10 @@ const Mistakes = (function () {
     const TWICE = [/Identifier '([\p{L}\p{M}\p{N}_$]+)' has already been declared/u, /Can't create duplicate variable[^']*'([\p{L}\p{M}\p{N}_$]+)'/u,
         /Cannot declare a \w+ variable twice: '([\p{L}\p{M}\p{N}_$]+)'/u, /redeclaration of (?:non-configurable global property|\w+) ([\p{L}\p{M}\p{N}_$]+)/u];
     const SYNTAX = [/SyntaxError/];
+    const OF_JSON = /JSON/;     // JSON.parse() says SyntaxError too, but of a text, while the code runs
+
+    // Code that can not be read never begins: not one of its lines ran
+    const isNeverBegun = ({ text }) => Boolean(matchOf(text, SYNTAX)) && !OF_JSON.test(text);
 
     const matchOf = (text, patterns) => patterns.map(pattern => text.match(pattern)).find(Boolean);
 
@@ -80,9 +84,17 @@ const Mistakes = (function () {
     }
 
     function explainSigns(text, code, line) {
+        line = lineInCode(line, code);
         const sign = firstOpenSign(code);
         if (sign) return { text: tx("The `{sign}` opened at line {line} is not closed.", { sign: sign.text, line: sign.line }), name: "", line: line || sign.line };
         return { text: tx("The line can not be read. A comma, a quote or a bracket may be missing here or one line above."), name: "", line };
+    }
+
+    // WHY: when the last bracket is missing, the browser stops after the end of the code, at a line the learner does not have
+    function lineInCode(line, code) {
+        const lines = code.split("\n");
+        if (line <= lines.length) return line;
+        return lines.findLastIndex(text => text.trim()) + 1;
     }
 
     // The bracket that is left open, or null
@@ -112,6 +124,6 @@ const Mistakes = (function () {
         return { text: tx("This loop did not end, so it was stopped."), detail };
     }
 
-    return { explain, explainLoop };
+    return { explain, explainLoop, isNeverBegun };
 
 })();
