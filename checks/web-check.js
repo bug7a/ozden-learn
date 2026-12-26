@@ -216,6 +216,44 @@ const STEPS = {
         });
         expect(!wrong, "the right code is wrong: " + wrong);
     },
+    async "work that can not be read is said before anything is written, and stays as it is"({ open }) {
+        const page = await open();
+        const before = await page.evaluate(() => Backend.readProgress());
+        await page.evaluate(async () => {
+            // (the desktop app, whose file another program holds)
+            Object.assign(Backend, { isDesktop: true, readProgress: () => Promise.reject(new Error("held")) });
+            await Progress.open();
+            Progress.set({ language: "en" });
+            draw();
+        });
+        await seen(page, "Your work could not be read");
+        await page.evaluate(async () => {
+            Progress.set({ theme: "minimalDark" });
+            await Progress.saveNow();
+        });
+        expect(await page.evaluate(() => localStorage.getItem("ozden-learn")) === before, "the work that could not be read is written over");
+        await Promise.all([page.waitForNavigation(), page.evaluate(() => { [...document.querySelectorAll("button, [role=button]")].find(elem => elem.innerText.trim() === "Read it again").click(); })]);
+        await ready(page);
+        expect(await page.evaluate(() => Progress.get("hasStarted") && !Progress.isUnread()), "the work is not here when it is read again");
+    },
+    async "a broken text is kept beside the new one"({ open }) {
+        const page = await open();
+        const before = await page.evaluate(() => {
+            const text = localStorage.getItem("ozden-learn");
+            localStorage.setItem("ozden-learn", '{"projects":{"dice"');
+            return text;
+        });
+        const again = await open();
+        const kept = await again.evaluate(before => {
+            const [name] = Object.keys(localStorage).filter(key => key.startsWith("ozden-learn-broken-"));
+            const text = localStorage.getItem(name);
+            Progress.stop();
+            localStorage.removeItem(name);
+            localStorage.setItem("ozden-learn", before);
+            return text;
+        }, before);
+        expect(kept === '{"projects":{"dice"', "what is kept beside: " + kept);
+    },
     async "a kept step the lesson has not is no blank window"({ open }) {
         const page = await open();
         await page.evaluate(async () => {
@@ -272,6 +310,25 @@ const STEPS = {
         expect(/^ozden-learn-\d{4}-\d\d-\d\d\.json$/.test(name), "its name: " + name);
         expect(JSON.parse(text).projects.dice.code === "// the first tab", "what is in it: " + text);
         await seen(page, "Çalışmaların " + name + " dosyasında");
+    },
+    async "pictures whose names can not be read are told when all the work is saved, only when there are some"({ open }) {
+        const page = await open();
+        const missing = await page.evaluate(async () => {
+            Backend.pictureNames = () => Promise.reject(new Error("blocked"));
+            Backend.saveWork = async name => name;
+            await Pictures.open();
+            // (as at a start: nothing is known)
+            const missingWith = async code => {
+                Progress.setProject("dice", { code });
+                return (await WorkFile.save()).missing.length;
+            };
+            const before = Progress.projectOf("dice").code;
+            const counts = [await missingWith('icon.load("images/sun.svg");'), await missingWith('icon.load("images/my-cat.png");')];
+            await missingWith(before);
+            await Progress.saveNow();
+            return counts.join();
+        });
+        expect(missing === "0,1", "told as missing: " + missing);
     },
     async "a storage that is full is said, and the code stays on the screen"({ open }) {
         const page = await open();

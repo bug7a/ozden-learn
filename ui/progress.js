@@ -15,6 +15,8 @@ const Progress = (function () {
     const FORM = 1;             // the form of the kept text
     const SAVE_DELAY = 500;     // ms after the first change that is not saved yet
     const TELL_DELAY = 600;     // ms without a change: the word "Saved" shows. WHY: it would blink while a person types
+    const READ_TRIES = 4;
+    const READ_AGAIN = 300;     // ms
     const THEMES = ["system", "minimal", "minimalDark"];
     const LANGUAGES = ["en", "tr"];
     const TEXT_SIZES = ["window", "normal", "large", "larger"];
@@ -24,17 +26,31 @@ const Progress = (function () {
     let tellTimer = 0;
     let writing = Promise.resolve();
     let canSave = true;
+    let isUnread = false;       // the kept text is there, but could not be read
     let tellState = () => {};   // "saving", "saved", "failed"
 
     async function open() {
         // WHY nothing is saved after a file that could not be read: it still holds the code of the learner
-        const text = await Backend.readProgress().catch(() => {
+        const text = await readText().catch(() => {
             canSave = false;
+            isUnread = true;
             return null;
         });
         kept = readKept(text);
         // WHY also when nothing waits: the last write may be on its way, or have failed
         Backend.onClose(saveNow);
+    }
+
+    // WHY more than once: on Windows another program (a virus scanner, a backup) can hold the file for a moment
+    async function readText() {
+        for (let left = READ_TRIES - 1; ; left--) {
+            try {
+                return await Backend.readProgress();
+            } catch (error) {
+                if (!left) throw error;
+                await new Promise(done => setTimeout(done, READ_AGAIN));
+            }
+        }
     }
 
     // WHY each part by itself: a strange value must not take the code of the learner with it
@@ -170,6 +186,7 @@ const Progress = (function () {
         work, addWork, stop,
         open, set, projectOf, setProject, saveNow, ownKey, ownIdIn, ownOf, ownIds, addOwn, setOwn, removeOwn,
         get: name => kept[name],
+        isUnread: () => isUnread,
         onState: listener => { tellState = listener; },
     };
 

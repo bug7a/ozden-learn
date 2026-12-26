@@ -53,6 +53,8 @@ const TURKISH = {
     "No account. What you write stays in this browser.": "Hesap yok. Yazdıkların bu tarayıcıda kalır.",
     "For a copy of it: Settings, “Save all my work as a file”.": "Yedek için: Ayarlar, “Bütün çalışmalarımı dosyaya kaydet”.", "The page could not be opened: {reason}": "Sayfa açılamadı: {reason}",
     "The picture is too large": "Resim çok büyük", "This is not a file of Ozden Learn": "Bu bir Ozden Learn dosyası değil", "A newer Ozden Learn has made this file": "Bu dosyayı daha yeni bir Ozden Learn yapmış",
+    "Your work could not be read": "Çalışmaların okunamadı", "It is still there. Another program may be holding its file: wait a little and read it again.": "Çalışmaların yerinde duruyor. Dosyasını başka bir program tutuyor olabilir: biraz bekle, yeniden oku.",
+    "Read it again": "Yeniden oku", "all of them": "hepsi",
     "Ozden Learn goes on in another tab": "Ozden Learn başka bir sekmede sürüyor", "What you wrote last is there. You can go on here too.": "En son yazdıkların orada. İstersen burada da devam edebilirsin.", "Go on here": "Burada devam et",
     "Code": "Kod", "Saved": "Kaydedildi", "Not saved": "Kaydedilemedi", "Undo": "Geri al", "The solution": "Çözüm",
     "This is the whole code of the lesson: with yours it did not work. Undo brings yours back.": "Bu, dersin bütün kodu: seninkiyle birleşince çalışmadı. Geri al, seninkini geri getirir.",

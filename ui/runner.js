@@ -121,6 +121,12 @@ const Runner = (function () {
             });
         }
 
+        // The page that is seen goes, with no other in its place
+        function clear() {
+            shown?.close();
+            shown = null;
+        }
+
         function close() {
             [shown, coming, checking, trying].forEach(opened => opened?.close());
             shown = coming = checking = trying = null;
@@ -128,7 +134,7 @@ const Runner = (function () {
             hiddenBox.remove();
         }
 
-        return { run, check, tryOut, measure, close };
+        return { run, check, tryOut, measure, clear, close };
     }
 
     return { create, FILES };

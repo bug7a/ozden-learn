@@ -23,13 +23,15 @@ const WorkFile = (function () {
     async function save() {
         const { projects, own } = Progress.work();
         const pictures = {};
-        const missing = [];
+        const isListed = await Pictures.list();
+        // A name that is still free is of no picture we know
+        const usesUnknown = [...JSON.stringify({ projects, own }).matchAll(PICTURE_IN_CODE)].some(([, name]) => Pictures.freeFor(name) === name);
+        const missing = !isListed && usesUnknown ? [tx("all of them")] : [];
         for (const file of Pictures.own()) {
-            try {
-                pictures[Pictures.nameIn(file)] = await Pictures.sourceOf(file);
-            } catch {
-                missing.push(Pictures.nameIn(file));
-            }
+            const name = Pictures.nameIn(file);
+            const data = await Pictures.sourceOf(file).catch(() => "");
+            if (data) pictures[name] = data;
+            else missing.push(name);
         }
         const day = new Date().toLocaleDateString("sv");     // WHY "sv": 2026-12-31, the day of this computer
         const name = await Backend.saveWork("ozden-learn-" + day + ".json", JSON.stringify({ app: APP, form: FORM, projects, own, pictures }));

@@ -83,11 +83,24 @@ function readAddress() {
 
 // WHY not both tabs: each would write its own old code over the new one of the other
 function drawOtherTab() {
-    VGroup({ left: 0, top: 0, width: "100%", height: "100%", align: "center center", gap: 8 });
-        word(tx("Ozden Learn goes on in another tab"), { fontSize: 20, lineHeight: "28px", fontFamily: FONT.bold });
-        word(tx("What you wrote last is there. You can go on here too."), { fontSize: 14, lineHeight: "22px", textColor: colors.soft });
-        button("Go on here", () => location.reload(), { look: "primary", height: 36 }).css = { marginTop: "14px" };
+    drawMessage(tx("Ozden Learn goes on in another tab"), tx("What you wrote last is there. You can go on here too."), "Go on here");
+}
+
+// WHY said before anything is written: what is written now can not be kept, so the work that is there is not written over
+function drawUnread() {
+    drawMessage(tx("Your work could not be read"), tx("It is still there. Another program may be holding its file: wait a little and read it again."), "Read it again");
+}
+
+// In the place of the whole app; its button opens the app again
+function drawMessage(title, text, buttonText) {
+    dragsWindow(startBox({ left: 0, top: 0, width: "100%", height: HEAD_HEIGHT, color: "transparent" }));
+    endBox();
+    VGroup({ left: 0, top: HEAD_HEIGHT, width: "100%", height: "calc(100% - " + 2 * HEAD_HEIGHT + "px)", align: "center center", gap: 8 });
+        word(title, { fontSize: 20, lineHeight: "28px", fontFamily: FONT.bold });
+        word(text, { fontSize: 14, lineHeight: "22px", textColor: colors.soft });
+        button(buttonText, () => location.reload(), { look: "primary", height: 36 }).css = { marginTop: "14px" };
     endGroup();
+    drawWindowButtons();
 }
 
 // The whole window again: another screen, another language or another theme
@@ -102,6 +115,7 @@ function draw() {
         const isOpen = app.isLessonOpen !== false;
         const own = Progress.ownIdIn(key);
         if (app.isInOtherTab) drawOtherTab();
+        else if (Backend.isDesktop && Progress.isUnread()) drawUnread();
         else if (!Progress.get("hasStarted")) drawFirstScreen(app.root);
         else if (isOpen && Object.hasOwn(OzdenLessons, key)) drawLessonScreen(app.root, key);
         else if (isOpen && own) drawOwnScreen(app.root, own);
@@ -198,8 +212,9 @@ function askWorkFile() {
 async function addWork(file) {
     try {
         const missing = await WorkFile.add(await file.text());
-        const isKept = await Progress.saveNow();
+        // WHY at once: a lesson that is still open would write its old code over the one that came
         showProjects({ list: "lessons" });
+        const isKept = await Progress.saveNow();
         if (!isKept) tellNote(tx("The work of the file is open, but it could not be saved: it is gone when the window closes. Do not delete the file."));
         else if (missing.length) tellNote(tx("The work of the file is here now, but these pictures could not be added: {names}", { names: missing.join(", ") }));
         else tellNote(tx("The work of the file is here now"));

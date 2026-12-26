@@ -29,6 +29,8 @@ const EVERY_MEASURE = ["left", "top", "width", "height"];
 function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck = () => -1, on }) {
     const place = { code, example: "", stop: null, slip: null, book: null, run, open, showObjects, hideObjects, openBook, closeBook, tryExample, leaveExample, refreshUnder };
     let typedAt = 0;
+    let isExampleShown = false; // the page that is seen is the one of an example: also for a while after it is left
+    let isExampleComing = false;
     let cancelRun = null;
     let cancelStop = null;
     let overNumber = 0;         // the last question about a measure: an older answer is dropped
@@ -52,9 +54,10 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
     const resultColumn = place.resultColumn = drawResultColumn({ size: source.size, on: { again: () => run(), settings: openSettings } });
     const runner = place.runner = Runner.create({ stage: resultColumn.stage, source, on: {
         shown() {
+            isExampleShown = isExampleComing;
             forgetNote();
             codeColumn.clearStop();
-            resultColumn.showOver({ isOld: false, hasRun: true, isExample: !!place.example, measured: null });
+            resultColumn.showOver({ isOld: false, hasRun: true, isExample: isExampleShown, measured: null });
             on.shown?.();
             refreshUnder();
             if (!place.example) whenTypingRests(showSlip);
@@ -63,7 +66,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
         checked: (results, checkedCode) => on.checked?.(results, checkedCode),
         objects: rows => on.objects?.(rows),
         over(object) {
-            const isMine = object && !place.example;
+            const isMine = object && !isExampleShown;
             if (isMine) showObjects([object], object.line);
             else hideObjects();
             on.overObject?.(isMine ? object : null);
@@ -80,6 +83,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
     function run() {
         cancelRun?.();
         const stepIndex = stepToCheck();
+        isExampleComing = !!place.example;
         if (place.example) runner.run({ code: BookEntries.pageOf(place.example), stepIndex, folder: "handbook", isChecked: false });
         else runner.run({ code: place.code, stepIndex, isChecked: stepIndex >= 0 });
     }
@@ -113,6 +117,12 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
     function showStop(message, isOpening) {
         const stop = place.stop = stopOf(message, place.code, isOpening);
         codeColumn.showStop(stop);
+        if (isExampleShown && !place.example) {
+            // WHY: the example would be taken for the last page of the person's own code
+            runner.clear();
+            isExampleShown = false;
+            resultColumn.showOver({ hasRun: false, isExample: false, measured: null });
+        }
         resultColumn.showOver({ isOld: true });
         refreshUnder();
     }
@@ -131,7 +141,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
 
     async function showNumber(call, number, set = null) {
         const asked = ++overNumber;
-        if (!call || place.example) {
+        if (!call || isExampleShown) {
             resultColumn.showOver({ measured: null });
             return;
         }

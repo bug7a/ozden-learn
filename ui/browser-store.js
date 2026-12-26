@@ -23,7 +23,10 @@ const BrowserStore = (function () {
             const asked = indexedDB.open(KEPT, 1);
             asked.onupgradeneeded = () => asked.result.createObjectStore(PICTURES);
             asked.onsuccess = () => done(asked.result);
-            asked.onerror = () => fail(asked.error);
+            asked.onerror = () => {
+                opening = null;     // WHY: the next call tries again
+                fail(asked.error);
+            };
         });
         return opening;
     }
@@ -63,6 +66,29 @@ const BrowserStore = (function () {
         window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
     }
 
+    // A text that is no longer JSON is kept beside, as in the desktop app: the next save does not replace what may still be mended
+    async function read() {
+        const text = localStorage.getItem(KEPT);
+        if (text === null || isJson(text)) return text;
+        localStorage.removeItem(KEPT);      // WHY first: there may be no room for it twice
+        try {
+            localStorage.setItem(KEPT + "-broken-" + Date.now(), text);
+        } catch (error) {
+            localStorage.setItem(KEPT, text);
+            throw error;
+        }
+        return null;
+    }
+
+    function isJson(text) {
+        try {
+            JSON.parse(text);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
     function download(name, text, type) {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(new Blob([text], { type }));
@@ -72,7 +98,7 @@ const BrowserStore = (function () {
     }
 
     return {
-        read: async () => localStorage.getItem(KEPT),
+        read,
         write: async text => localStorage.setItem(KEPT, text),
         pictureNames, writePicture, removePicture, picture: name => shown.get(name) || "",
         onOtherTab, download,

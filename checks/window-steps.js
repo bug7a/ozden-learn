@@ -573,6 +573,10 @@ const WindowSteps = (function () {
                 "a list that grows": "const list = [1];\nfor (const item of list) { list.push(item); }",
                 "a list that grows, without brackets": "const list = [1];\nfor (const item of list) list.push(item);",
                 "a small function in the question": "const list = [1];\nwhile (list.some(function (x) { return x > 0; })) { }",
+                "a question that is only a comment": "const x = 1;\nfor (let i = 0; /* for ever */; i++) { }",
+                "a pattern with a bracket and a quote": "const text = '(';\nwhile (/[(\"]/.test(text)) { }",
+                "a loop after n-- / 2": "let n = 9;\nconst a = n-- / 2; while (n > 0) { const b = n / 2; }",
+                "a loop beside price.new / 2": "const price = { new: 4 };\nwhile (price.new / 2 > 0) { const x = 4 / 2; }",
                 "a loop beside a question that is hard to read": "const x = { if: 1 };\nwhile (x && { if: 1 }) { }",
             };
             for (const [name, lines] of Object.entries(endless)) {
@@ -581,12 +585,16 @@ const WindowSteps = (function () {
             }
             const withEnd = {
                 "a loop over a list": "let sum = 0;\nfor (const n of [1, 2, 3]) { if (n === 2) continue; sum += n; }\nif (sum !== 4) throw new Error('it counts ' + sum);",
+                "a division is no pattern": "let half = 8;\nwhile (half / 2 > 1 && 4 / 2) half = half / 2;\nif (half !== 2) throw new Error('it is ' + half);",
+                "a division after ++": "let n = 4;\nconst half = n++ / 2; for (let i = 0; i < 2 / 1; i++) n--;\nif (half !== 2 || n !== 3) throw new Error(half + ' ' + n);",
                 "an else after a loop": "let text = '';\nif (false) for (const n of [1]) text += n; else text = 'else';\nif (text !== 'else') throw new Error('it belongs to the loop');",
             };
             for (const [name, lines] of Object.entries(withEnd)) {
                 const { ozdenLearn, text } = await checkedPage("hello", 0, inStart(lines));
                 expect(ozdenLearn === "checked", name + ": " + ozdenLearn + " " + text);
             }
+            const empty = await checkedPage("hello", 0, inStart("while () { }"));
+            expect(empty.ozdenLearn === "error", "a while without a question: " + empty.ozdenLearn);
             const { text } = await checkedPage("hello", 0, inStart("const price = 5;\nfor (const item of price) { }"));
             expect(/price/.test(text), "the mistake does not name the list: " + text);
         },
@@ -635,6 +643,7 @@ const WindowSteps = (function () {
             expect(code() === before, "the code changed");
             await dragNumber("left", "Icon", 50, async (x, y) => pointer("pointerup", window, x, y));
             await untilPassed();
+            await sleep(LOOKED);        // (a page that comes while a number is held takes its measure away)
             const [right, step] = [code(), kept().step];
             const overlay = lesson().resultColumn.stage.elem.parentElement.lastElementChild;
             await dragNumber("left", "Icon", 50, async () => {
@@ -1054,6 +1063,18 @@ const WindowSteps = (function () {
             await untilText("The code stopped at line");
             expect(textsSeen().includes("The page changes only when all of the code has run"), "it does not say why the page is empty");
             expect(!textsSeen().includes("As it last ran"), "a page that never ran is told as old");
+            // Nor is the example of the handbook
+            const line = code().split("\n").findIndex(text => text.includes("Button({"));
+            own().codeColumn.placeCaret(line + 1, code().split("\n")[line].indexOf("Button") + 2);
+            key("F1");
+            await until(() => hasButton("Try the example"), "the page of the word");
+            press("Try the example");
+            await until(() => hasButton("Back to my page") && own().resultColumn.stage.elem.querySelector("iframe"), "the example");
+            await sleep(400);
+            press("Back to my page");
+            await untilText("The code stopped at line");
+            expect(!textsSeen().includes("As it last ran") && !own().resultColumn.stage.elem.querySelector("iframe"), "the example stays as the page of the person");
+            press("Back to the pieces");
             own().codeColumn.change(before);
             await until(() => textsSeen().includes("On the page"), "the list again");
         },

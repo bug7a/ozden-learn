@@ -307,6 +307,16 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Ctrl + Enter yalnız denetlenmiş kodla ilerler ve koda boş satır eklemez.
   - Pencere büyüyünce ilk satır ve yeni projenin adı silinmiyor; `- 20` sürüklenince `NaN` olmuyor; `./images/...` kaydedilen sayfada da görünüyor; tarayıcının
     boyut bildirimi (“ResizeObserver loop”) hata sayılmıyor; iki sekmede aynı adla eklenen resim ötekinin yerine geçmiyor.
+- 2026-12-26, hata taramasının 2-12. turları (on ikincide mutlaka düzeltilecek hata kalmadı); çoğu ilk düzeltmelerin kenarlarıydı, eski olan önemliler:
+  - Masaüstünde `progress.json` açılışta okunamazsa (Windows'ta başka program tutuyorsa) uygulama boş açılıyor ve o oturumda hiçbir şey kaydetmiyordu. Artık birkaç kez
+    dener, olmazsa bunu söyleyen bir ekran ve “Yeniden oku” düğmesi gösterir (`drawUnread`). “Kaydetmeden devam et” düğmesi bilerek yok: yazılan yine kaybolurdu.
+  - Eski bir yedeğin üstüne kaydederken yazma yarıda kalırsa eski dosya geri konur (`kept::save`). Yeni dosya yazıp yerine koymak denendi, bırakıldı: macOS yeni bir izin
+    sorabilir, dosyanın izinleri de değişir.
+  - Masaüstünde resim artık sürüklenip bırakılabilir (`dragDropEnabled: false`); başka yere bırakılan dosya ya da bağlantı uygulamanın yerine açılmaz.
+  - Aynı çalışma dosyası ikinci kez eklenince kopya çıkmaz; bir resmin okunamaması ya da sığmaması kodları durdurmaz, eksik resimler söylenir.
+  - Denenip Esc ile bırakılan sayı adımı bitmiş saymaz; tutulan sayı, kod değişince yanlış yere yazılmaz; `(600 - 60) / 2` gibi ölçüler de ölçü sayılır.
+  - `CodeTokens` artık düzenli ifadeleri (`/[(]/`) tek parça okur: içlerindeki parantez döngü korumasını bozuyordu.
+  - Kontroller: `node tools/winpc-web.js` ve `tools/winpc-check.sh` geçti (Chrome, Firefox, WebView2, Rust). macOS penceresi, Safari ve gerçek fareyle dosya bırakma denenmedi.
 
 ## Açık sorular
 

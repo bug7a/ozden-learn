@@ -29,8 +29,11 @@ const LoopGuard = (function () {
             if (textBefore(tokens, index) === ".") return;
             const line = code.slice(0, token.at).split("\n").length;
             const question = findQuestion(tokens, index);
+            // WHY not into "while ()": it can not be read, and the question would make it a loop without an end
+            const isMissing = token.text === "while" && question && isOnlySpace(tokens, question);
+            if (isMissing) return;
             if (question?.isOfList) inserts.push(turnOfList(tokens, question.end, line));
-            else if (question) inserts.push(...insertsOf(code, tokens, question, line, tellsValues));
+            else if (question) inserts.push(...insertsOf(tokens, question, line, tellsValues));
         });
         return applyInserts(code, inserts);
     }
@@ -67,14 +70,16 @@ const LoopGuard = (function () {
         return { at: tokens[end].at + 1, text: " if (!" + turn + "); else " };
     }
 
-    function insertsOf(code, tokens, { first, end }, line, tellsValues) {
+    function insertsOf(tokens, { first, end }, line, tellsValues) {
         const names = tellsValues ? namesIn(tokens.slice(first, end)) : [];
         const turn = "OzdenLearn.turn(" + line + ", () => ({ " + names.join(", ") + " }))";
         const start = tokens[first].at;
-        const isEmpty = code.slice(start, tokens[end].at).trim() === "";
-        if (isEmpty) return [{ at: start, text: turn }];
+        if (isOnlySpace(tokens, { first, end })) return [{ at: start, text: turn }];
         return [{ at: start, text: turn + " && (" }, { at: tokens[end].at, text: ")" }];
     }
+
+    // (a comment is no question)
+    const isOnlySpace = (tokens, { first, end }) => tokens.slice(first, end).every(CodeTokens.isSpace);
 
     // The variables of the question: their values say why the loop went on
     function namesIn(tokens) {

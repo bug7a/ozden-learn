@@ -22,10 +22,19 @@ const Pictures = (function () {
     const JPEG_QUALITY = .86;
 
     let own = [];               // the names of the files: ["cat.png"]
+    let isListed = false;       // the names could be read
 
     // The page works without the pictures of the person when they can not be read
     async function open() {
-        own = await Backend.pictureNames().catch(() => []);
+        const names = await Backend.pictureNames().catch(() => null);
+        isListed = !!names;
+        if (names) own = names;
+    }
+
+    // Before all of them are asked for: once more when it did not go at the start. The answer: are the names here?
+    async function list() {
+        if (!isListed) await open();
+        return isListed;
     }
 
     // "images/sun.svg" -> where its file is in the app
@@ -133,6 +142,6 @@ const Pictures = (function () {
         own = own.filter(file => FOLDER + file !== name);
     }
 
-    return { open, addresses, sourceOf, usedIn, add, take, freeFor: (name, given) => freeName(...name.split("."), given), remove, nameIn: file => file.replace(FOLDER, ""), shown: () => SHOWN.map(name => FOLDER + name), own: () => own.map(name => FOLDER + name), isOwn: name => own.includes(name.replace(FOLDER, "")) };
+    return { open, list, addresses, sourceOf, usedIn, add, take, freeFor: (name, given) => freeName(...name.split("."), given), remove, nameIn: file => file.replace(FOLDER, ""), shown: () => SHOWN.map(name => FOLDER + name), own: () => own.map(name => FOLDER + name), isOwn: name => own.includes(name.replace(FOLDER, "")) };
 
 })();
