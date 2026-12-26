@@ -190,11 +190,12 @@ function drawCodeColumn({ code, on }) {
             column.placeCaret(number.line, letter ? Math.min(letter.column, endOf(number)) : endOf(number));
             return;
         }
-        leaveNumber();
         const isChanged = isKept && value !== number.value;
+        // WHY before the number is left: the page answers with its measure, which would stay over it
+        if (!isChanged) on.dragNumber(call, number, number.value);
+        leaveNumber();
         on.endDrag(isChanged);
         if (isChanged) column.replace(number, String(value));
-        else on.dragNumber(call, number, number.value);
     }
 
     column.listenTo(window, "pointermove", (self, event) => moveDrag(event));

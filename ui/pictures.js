@@ -81,8 +81,14 @@ const Pictures = (function () {
 
     // A picture of a file with work (work-file.js). The answer: the name it has here
     async function take(name, data) {
-        if (own.includes(name) && await Backend.readPicture(name) === data) return name;
-        return write(...name.split("."), data);
+        const [plain, ending] = name.split(".");
+        // WHY also cat-2.png: the same file can be added again, and the first time cat.png got that name
+        const isNumbered = file => file.startsWith(plain + "-") && /^\d+$/.test(file.slice(plain.length + 1, -ending.length - 1)) && file.endsWith("." + ending);
+        for (const file of own.filter(file => file === name || isNumbered(file))) {
+            const kept = await Backend.readPicture(file).catch(() => null);     // one that can not be read is another one
+            if (kept === data) return file;
+        }
+        return write(plain, ending, data);
     }
 
     function dataOf(file) {
@@ -113,9 +119,9 @@ const Pictures = (function () {
         return isPhoto ? canvas.toDataURL("image/jpeg", JPEG_QUALITY) : canvas.toDataURL("image/png");
     }
 
-    // cat.png, cat-2.png: a name of the app is not free either
-    function freeName(name, ending) {
-        const isTaken = file => own.includes(file) || ready.has(FOLDER + file);
+    // cat.png, cat-2.png: a name of the app is not free either. given: more names that are not
+    function freeName(name, ending, given = []) {
+        const isTaken = file => own.includes(file) || given.includes(file) || ready.has(FOLDER + file);
         let number = 1;
         const file = () => name + (number > 1 ? "-" + number : "") + "." + ending;
         while (isTaken(file())) number++;
@@ -127,6 +133,6 @@ const Pictures = (function () {
         own = own.filter(file => FOLDER + file !== name);
     }
 
-    return { open, addresses, sourceOf, usedIn, add, take, remove, nameIn: file => file.replace(FOLDER, ""), shown: () => SHOWN.map(name => FOLDER + name), own: () => own.map(name => FOLDER + name), isOwn: name => own.includes(name.replace(FOLDER, "")) };
+    return { open, addresses, sourceOf, usedIn, add, take, freeFor: (name, given) => freeName(...name.split("."), given), remove, nameIn: file => file.replace(FOLDER, ""), shown: () => SHOWN.map(name => FOLDER + name), own: () => own.map(name => FOLDER + name), isOwn: name => own.includes(name.replace(FOLDER, "")) };
 
 })();

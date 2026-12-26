@@ -55,7 +55,7 @@ fn save_page(app: AppHandle, name: String, html: String) -> Reply<Option<String>
     let Some(path) = place_of(&app, &name)? else {
         return Ok(None);
     };
-    std::fs::write(&path, html).map_err(|error| error.to_string())?;
+    kept::save(&path, &html).map_err(|error| error.to_string())?;
     let name = path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned());
@@ -70,7 +70,7 @@ fn save_work(app: AppHandle, name: String, text: String) -> Reply<Option<String>
     let Some(path) = place_of(&app, &name)? else {
         return Ok(None);
     };
-    std::fs::write(&path, text).map_err(|error| error.to_string())?;
+    kept::save(&path, &text).map_err(|error| error.to_string())?;
     Ok(path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned()))

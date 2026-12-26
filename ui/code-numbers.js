@@ -62,7 +62,8 @@ const CodeNumbers = (function () {
             if (CLOSES.includes(text)) depth--;
             if (depth === 0) return { numbers, values, end: tokens[i].at };
             if (text === "," && depth === 1) place++;
-            const prop = propAt(tokens, i, depth, place);
+            // WHY: a value can begin with a bracket, (600 - 60) / 2, which stands outside of itself
+            const prop = propAt(tokens, i, text === "(" ? depth - 1 : depth, place);
             // (a bracket that closes comes after the last comma)
             if (!prop || CodeTokens.isSpace(tokens[i]) || CLOSES.includes(text)) continue;
             const number = aloneNumber(tokens, i);

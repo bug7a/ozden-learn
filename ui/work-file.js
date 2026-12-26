@@ -26,17 +26,28 @@ const WorkFile = (function () {
         return Backend.saveWork("ozden-learn-" + day + ".json", JSON.stringify({ app: APP, form: FORM, projects, own, pictures }));
     }
 
-    // text: of a file save() has made. It throws when it is something else, before anything has changed
+    // text: of a file save() has made. It throws when it is something else, before anything has changed. The answer: the
+    // names of the pictures that could not be kept. WHY no throw for them: the code is worth more than a picture
     async function add(text) {
         const work = read(text);
         const newNames = new Map();
+        const missing = [];
         for (const [name, data] of Object.entries(work.pictures || {})) {
-            if (PICTURE_NAME.test(name) && PICTURE_DATA.test(data)) newNames.set(name, await Pictures.take(name, data));
+            if (!PICTURE_NAME.test(name) || !PICTURE_DATA.test(data)) continue;
+            try {
+                newNames.set(name, await Pictures.take(name, data));
+            } catch {
+                missing.push(name);
+            }
         }
+        // WHY a name nobody has: under its old one the code would show another picture that is here.
+        // WHY after the others: they have their names now
+        for (const name of missing) newNames.set(name, Pictures.freeFor(name, [...newNames.values()]));
         // A name that is another picture here: the codes of the file ask for the new one.
         // WHY all at once: a new name can be the old name of the next picture
         const codes = JSON.stringify({ projects: work.projects, own: work.own }).replace(PICTURE_IN_CODE, (whole, name) => "images/" + (newNames.get(name) || name));
         Progress.addWork(JSON.parse(codes));
+        return missing;
     }
 
     function read(text) {

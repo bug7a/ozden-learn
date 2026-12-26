@@ -39,6 +39,7 @@ const TURKISH = {
     "No account. Your code stays in this browser.": "Hesap gerekmez. Kodun bu tarayıcıda kalır.", "The website of Ozden Learn": "Ozden Learn'ün sitesi",
     "Save all my work as a file": "Bütün çalışmalarımı dosyaya kaydet", "Add work from a file": "Dosyadaki çalışmaları ekle", "Your work is in the file {name}": "Çalışmaların {name} dosyasında",
     "The work of the file is here now": "Dosyadaki çalışmalar eklendi",
+    "The work of the file is here now, but these pictures could not be added: {names}": "Dosyadaki çalışmalar eklendi ama şu resimler eklenemedi: {names}",
     "The work of the file is open, but it could not be saved: it is gone when the window closes. Do not delete the file.": "Dosyadaki çalışmalar açıldı ama kaydedilemedi: pencere kapanınca gider. Dosyayı silme.",
     "The file could not be added: {reason}": "Dosya eklenemedi: {reason}",
     "About Ozden Learn": "Ozden Learn hakkında", "Version {version}": "Sürüm {version}", "Version {version}, in the browser": "Sürüm {version}, tarayıcıda",

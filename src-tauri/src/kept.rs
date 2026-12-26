@@ -11,7 +11,7 @@
 use std::{
     fs, io,
     io::Write,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::Mutex,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -36,7 +36,7 @@ impl Kept {
     }
 
     #[cfg(any(test, feature = "window-check"))]
-    pub fn folder(&self) -> &std::path::Path {
+    pub fn folder(&self) -> &Path {
         &self.folder
     }
 
@@ -95,6 +95,27 @@ impl Kept {
     }
 }
 
+/// A file the person saves (a page, all the work): when it can not be written, the one that was there comes back.
+/// WHY not a new file that takes its place, as progress.json: the person has chosen this one file only. macOS asks before
+/// the app makes another one in the same folder, and the permissions of the old one would be gone.
+pub fn save(path: &Path, text: &str) -> io::Result<()> {
+    save_with(path, |path| fs::write(path, text))
+}
+
+fn save_with(path: &Path, write: impl Fn(&Path) -> io::Result<()>) -> io::Result<()> {
+    let before = match fs::read(path) {
+        Ok(bytes) => Some(bytes),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        Err(error) => return Err(error),
+    };
+    write(path).inspect_err(|_| {
+        let _ = match before {
+            Some(bytes) => fs::write(path, bytes),
+            None => fs::remove_file(path),
+        };
+    })
+}
+
 /// The name of a theme in ui/look.js; none: "system"
 pub fn theme_of(name: &str) -> Option<Theme> {
     match name {
@@ -138,6 +159,25 @@ mod tests {
             assert!(kept.write(text).is_err());
         }
         assert_eq!(kept.theme(), Some(Theme::Light));
+    }
+
+    #[test]
+    fn a_file_that_can_not_be_saved_leaves_the_old_one() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("work.json");
+        // As a disk that is full
+        let half = |path: &Path| {
+            fs::write(path, "ha")?;
+            Err(io::Error::other("full"))
+        };
+        assert!(save_with(&path, half).is_err());
+        assert!(!path.exists());
+        for text in ["the first, a longer one", "ş"] {
+            save(&path, text).unwrap();
+            assert_eq!(fs::read_to_string(&path).unwrap(), text);
+        }
+        assert!(save_with(&path, half).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), "ş");
     }
 
     #[test]

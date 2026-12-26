@@ -25,10 +25,29 @@ const start = async function () {
     draw();
     page.onResize(fitText);
     window.addEventListener("keydown", onSizeKey);
+    ["dragover", "drop"].forEach(type => window.addEventListener(type, keepWindow));
     Backend.onEditMenu(runEditMenu);
     Backend.onShowAbout(About.open);
     app.isReady = true;
 };
+
+// WHY: a file that is dropped beside its place (the tile of pieces-column.js), or a link, would open in the place of the app.
+// A text field takes the address of a link as a text
+function keepWindow(event) {
+    const { hasFiles, hasLink } = whatIsDragged(event);
+    const isInField = !!event.target.closest?.("input, textarea");
+    if (hasFiles || hasLink && !isInField) event.preventDefault();
+}
+
+// WHY try: Firefox does not let the page look into every drag
+function whatIsDragged(event) {
+    try {
+        const types = event.dataTransfer?.types || [];
+        return { hasFiles: types.includes("Files"), hasLink: types.includes("text/uri-list") };
+    } catch {
+        return { hasFiles: false, hasLink: false };
+    }
+}
 
 // *** IN A BROWSER
 function startInBrowser() {
@@ -117,7 +136,8 @@ function showProjects(values) {
 
 // "undo" or "redo", from the menu of macOS. The other text fields (find and replace) have the undo of the browser
 function runEditMenu(name) {
-    if (About.isOpen()) return;
+    // WHY: a person who writes in the page of the code means what is written there, not the code
+    if (About.isOpen() || document.activeElement?.tagName === "IFRAME") return;
     const editor = (app.root.lesson || app.root.ownProject)?.codeColumn.editor || app.root.firstEditor;
     const isInOtherField = document.activeElement?.tagName === "INPUT";
     if (editor && !isInOtherField) editor[name]();
@@ -176,10 +196,12 @@ function askWorkFile() {
 
 async function addWork(file) {
     try {
-        await WorkFile.add(await file.text());
+        const missing = await WorkFile.add(await file.text());
         const isKept = await Progress.saveNow();
         showProjects({ list: "lessons" });
-        tellNote(isKept ? tx("The work of the file is here now") : tx("The work of the file is open, but it could not be saved: it is gone when the window closes. Do not delete the file."));
+        if (!isKept) tellNote(tx("The work of the file is open, but it could not be saved: it is gone when the window closes. Do not delete the file."));
+        else if (missing.length) tellNote(tx("The work of the file is here now, but these pictures could not be added: {names}", { names: missing.join(", ") }));
+        else tellNote(tx("The work of the file is here now"));
     } catch (error) {
         tellNote(tx("The file could not be added: {reason}", { reason: error.message || error }));
     }

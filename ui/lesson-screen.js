@@ -49,8 +49,9 @@ function drawLessonScreen(root, key) {
             },
             endDrag(isChanged) {
                 cancelDragCheck?.();
-                // WHY: a number that is let go where it began changes nothing, so nothing else would look at the code again
-                if (!isChanged && step < ownStep && checkedCode !== place.code) place.runner.check({ code: place.code, stepIndex: step });
+                // WHY: a number that is let go where it began changes nothing, so nothing else would look at the code again; and
+                // the answer about the dragged number may still be on its way
+                if (!isChanged && step < ownStep) place.runner.check({ code: place.code, stepIndex: step });
             },
             solution: answerSolution,
             refreshLeft: refreshLesson,

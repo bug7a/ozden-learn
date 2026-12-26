@@ -40,6 +40,7 @@ const OzdenLearn = (function () {
     function startPage({ mode, lessonKey, stepIndex, skips = [], code, tellsObjects }) {
         skips.forEach(line => skipped.add(line));
         window.addEventListener("error", reportError);
+        ["dragover", "drop"].forEach(type => window.addEventListener(type, keepPage));
         rememberLines();
         if (mode === "check") clock = takeClock();
         runCode(code);
@@ -96,6 +97,20 @@ const OzdenLearn = (function () {
         if (hasStopped || isNoticeOfSizes(event)) return;
         hasStopped = true;
         send("error", { text: withItsLetters(event.message.replace(/^Uncaught /, "")), line: lineOf(event) });
+    }
+
+    // WHY: a file or a link that is dropped on the page would open in its place, or in the one of the app (keepWindow() of app.js)
+    function keepPage(event) {
+        if (opensPage(event)) event.preventDefault();
+    }
+
+    // WHY try: Firefox does not let the page look into every drag
+    function opensPage(event) {
+        try {
+            return ["Files", "text/uri-list"].some(type => event.dataTransfer?.types.includes(type));
+        } catch {
+            return false;
+        }
     }
 
     // Firefox writes a name with letters like "ş" as yanl\u0131\u015F

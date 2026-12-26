@@ -598,6 +598,13 @@ const WindowSteps = (function () {
             const [{ numbers }] = CodeNumbers.find("Box({ left: - 20, top: -5, width: 30 });");
             expect(numbers.map(({ value }) => value).join() === "-20,-5,30" && numbers[0].length === 4, "the numbers: " + JSON.stringify(numbers));
         },
+        async "a measure that begins with a bracket is one the code says"() {
+            const valuesOf = code => CodeNumbers.find(code)[0].values.map(({ prop, text }) => prop + " " + text).join();
+            const byName = valuesOf("Box({ left: (600 - 60) / 2, top: 10, width: ((60)) });");
+            expect(byName === "left (600 - 60) / 2,top 10,width ((60))", "by their names: " + byName);
+            const byPlace = valuesOf("Box((600 - 60) / 2, f(20), 30, 40);");
+            expect(byPlace === "left (600 - 60) / 2,top f(20),width 30,height 40", "by their places: " + byPlace);
+        },
         async "hints, then the solution"({ picture }) {
             press("İpucu");
             await picture("4-hint");
@@ -629,13 +636,30 @@ const WindowSteps = (function () {
             await dragNumber("left", "Icon", 50, async (x, y) => pointer("pointerup", window, x, y));
             await untilPassed();
             const [right, step] = [code(), kept().step];
-            await dragNumber("left", "Icon", 50, async () => key("Escape"));
+            const overlay = lesson().resultColumn.stage.elem.parentElement.lastElementChild;
+            await dragNumber("left", "Icon", 50, async () => {
+                expect(overlay.innerText, "the measure of the dragged number is not shown");
+                key("Escape");
+            });
+            await sleep(200);       // (the page answers with its measure)
+            expect(!overlay.innerText, "the measure stays over the page: " + overlay.innerText);
             await untilPassed();
             await write("}");
             key("Enter", { ctrlKey: true });
             expect(kept().step === step, "the keys went on with a code that nobody has checked");
             await undoUntil(() => code() === right, "the right code again");
             await untilPassed();
+        },
+        async "a number let go before the checks have answered leaves the ones of the code"() {
+            const before = code();
+            await untilPassed();
+            await dragNumber("left", "Icon", 50, async () => {
+                messages.length = 0;
+                key("Escape");
+            });
+            await until(() => messages.some(message => message.ozdenLearn === "checked"), "the checks after the number is back");
+            await sleep(200);
+            expect(code() === before && !isOff("Sonraki adım"), "the checks are the ones of the dragged number");
         },
         async "the handbook opens the word at the caret, its example runs"({ picture }) {
             const line = code().split("\n").findIndex(text => text.includes("Icon({"));
@@ -650,6 +674,14 @@ const WindowSteps = (function () {
             press("Derse dön");
             await until(() => hasButton("Sonraki adım"), "the lesson again");
             press("Sonraki adım");
+        },
+        async "the undo of the menu leaves the code alone while the page has the keys"() {
+            const before = code();
+            document.querySelector("iframe").focus();
+            await until(() => document.activeElement?.tagName === "IFRAME", "the page has the keys");
+            runEditMenu("undo");
+            expect(code() === before, "a change of the code is taken back");
+            editor().focusEditor();
         },
         async "the page is seen large"({ picture }) {
             await takeSolution();
@@ -933,6 +965,12 @@ const WindowSteps = (function () {
             rowElement(own().piecesColumn.place, "Picture").click();
             await until(() => document.querySelector('input[type="file"]'), "the gallery");
             const files = new DataTransfer();
+            const [file, link] = [new DataTransfer(), new DataTransfer()];
+            file.items.add(new File(["a"], "a.txt"));
+            link.setData("text/uri-list", "https://example.com/");
+            const isLeft = (elem, dataTransfer) => ["dragover", "drop"].some(type => elem.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer })));
+            expect(!isLeft(page.elem, file) && !isLeft(page.elem, link), "a file or a link that is dropped beside the tile takes the place of the app");
+            expect(isLeft(editor().textareaElem, link), "the code does not take a link as a text");
             files.items.add(await pictureFile("Kedi Resmi.PNG"));
             const input = document.querySelector('input[type="file"]');
             input.files = files.files;
@@ -1083,6 +1121,9 @@ const WindowSteps = (function () {
             };
             const added = new File([JSON.stringify(file)], "ozden-learn.json", { type: "application/json" });
             const chooseFile = async chosen => {
+                // WHY: the note of the file before would be taken for the one of this file, while it is still being added
+                app.note?.remove();
+                app.note = null;
                 press("Settings");
                 press("Add work from a file");
                 const files = new DataTransfer();
@@ -1113,10 +1154,22 @@ const WindowSteps = (function () {
             await untilText("Your work is in the file ozden-learn-");
             Backend.saveWork = saveWork;
             const count = codes().length;
+            await chooseFile(added);
+            await untilText("The work of the file is here now");
+            expect(codes().length === count && Pictures.own().length === 3, "the first file came twice: " + codes().join(" | ") + " " + Pictures.own().join());
             await chooseFile(new File([saved], "again.json"));
             await untilText("The work of the file is here now");
             expect(codes().length === count && Pictures.own().length === 3, "the same work came twice: " + codes().join(" | "));
             if (Backend.isDesktop) expect(await Backend.saveWork("work.json", saved) === "work.json", "the file is not saved");
+
+            // The pictures have no room: the code comes all the same
+            const { writePicture } = Backend;
+            Backend.writePicture = () => Promise.reject(new Error("full"));
+            await chooseFile(new File([JSON.stringify({ app: "Ozden Learn", form: 1, projects: {}, own: { full: { name: "No room", code: 'x.load("images/cat.png"); y.load("images/cat-3.png");', changedAt: 3 } }, pictures: { "cat.png": "data:image/png;base64," + btoa("a third one"), "cat-3.png": "data:image/png;base64," + btoa("a fourth one") } })], "full.json"));
+            await untilText("these pictures could not be added: cat.png, cat-3.png");
+            Backend.writePicture = writePicture;
+            expect(Progress.ownOf("full")?.code === 'x.load("images/cat-3.png"); y.load("images/cat-3-2.png");', "the code without its picture: " + Progress.ownOf("full")?.code);
+            Progress.removeOwn("full");
 
             await chooseFile(new File(["{}"], "strange.json"));
             await untilText("The file could not be added: This is not a file of Ozden Learn");
