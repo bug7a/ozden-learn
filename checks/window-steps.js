@@ -189,6 +189,21 @@ const WindowSteps = (function () {
         elem.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
+    // The alt texts of a saved page, opened in a frame of its own
+    async function altsOf(html) {
+        const frame = document.createElement("iframe");
+        frame.style.cssText = "position: fixed; left: -1000px; width: 600px; height: 420px;";
+        frame.srcdoc = html;
+        const loaded = new Promise(done => frame.addEventListener("load", done, { once: true }));
+        document.body.append(frame);
+        await loaded;
+        const pictures = () => [...frame.contentDocument.querySelectorAll("img")];
+        await until(() => pictures().length, "the pictures of the saved page");
+        const alts = pictures().map(picture => picture.alt);
+        frame.remove();
+        return alts;
+    }
+
     async function pictureFile(name) {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 40;
@@ -627,6 +642,13 @@ const WindowSteps = (function () {
             const html = await PageFile.htmlOf(PageFile.ofLesson(OzdenLessons.dice, code()));
             expect(!/(?:src|href)="(?!data:)/.test(html.replace(/<script>[\s\S]*?<\/script>/g, "")), "it loads a file");
             expect(html.includes("data:image/png;base64,") && html.includes("rollTheDice"), "the pictures or the code are missing");
+            if (!Backend.isDesktop) {
+                // WHY not in the desktop app: its rules let no page run in this window but the one of the learner
+                const alts = await altsOf(html);
+                expect(alts.length && alts.every(alt => /^images\/[\w-]+\.png$/.test(alt)), "the alt texts of the pictures: " + alts.map(alt => alt.slice(0, 40)).join(", "));
+                const own = await altsOf(await PageFile.htmlOf({ name: "Alt", code: 'const start = function () { const icon = Icon(0, 0, 50, 50); icon.alt = "a cat"; icon.load("images/cat.svg"); };', pictures: { "images/cat.svg": () => "data:image/svg+xml,<svg/>" } }));
+                expect(own.join() === "a cat", "the alt text of the person: " + own.join());
+            }
             const withTags = await PageFile.htmlOf({ name: "Tags", code: 'const tags = "</script></SCRIPT><!--";', pictures: {} });
             expect(new DOMParser().parseFromString(withTags, "text/html").body.textContent.trim() === "", "a closing tag in a text of the code ends the script");
             if (!Backend.isDesktop) return;

@@ -109,6 +109,7 @@ const LearnerPage = (function () {
 
     // The code asks for "images/sun.svg" wherever that file is: an Icon that loads one of these names gets it from its place.
     // WHY in a block: every other name of the page belongs to the person
+    // WHY the alt: a picture that has none gets its address from basic.js, and here that is the whole data of the picture
     function picturesScript(pictures) {
         return [
             "{",
@@ -117,7 +118,10 @@ const LearnerPage = (function () {
             "    window.Icon = function (...params) {",
             "        const icon = makeIcon(...params);",
             "        const load = icon.load.bind(icon);",
-            "        icon.load = file => load(pictures[file] || file);",
+            "        icon.load = file => {",
+            "            load(pictures[file] || file);",
+            "            if (pictures[file] && icon.alt === undefined) icon.imageElement.alt = file;",
+            "        };",
             "        return icon;",
             "    };",
             "}",

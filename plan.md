@@ -283,6 +283,12 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - 2026-12-26, Buğra istedi: Renk sözlüğü'nün 4. adımında listede olmayan bir kelime aranınca kutu eski renginde kalıyordu (“Listede yok”, altında yeşil kutu). Çözüm artık
   aramadan önce `boxColor.color = "white";` yazar; adımın sözü, görevi, üçüncü ipucu ve üçüncü kontrolü de bunu söyler. Satır, dersin videosunda izleyiciye denetilen satırın aynısı.
 
+## 0.1.4'ten sonra değişenler (yayınlanmadı)
+
+- 2026-12-26, Buğra istedi: dosya olarak kaydedilen sayfada resmin `alt` yazısı resmin bütün verisiydi (`data:image/png;base64,...`), çünkü basic.js alt'ı olmayan resme adresini
+  yazar ve orada adres verinin kendisidir. Artık dosyanın adı yazıyor (`images/dice1.png`), basic.js'in düz bir sayfada yaptığı gibi; kişinin verdiği `alt` olduğu gibi kalır
+  (`picturesScript`, `learner-page.js`). Kontrolü `window-steps.js` içinde: eski kodla düştüğü görüldü. `node tools/winpc-web.js` geçti; macOS penceresi, Safari ve WebView2 denenmedi.
+
 ## Açık sorular
 
 Şimdilik yok.
