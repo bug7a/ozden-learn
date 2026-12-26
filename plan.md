@@ -280,6 +280,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - 2026-12-26, Buğra istedi (video döngüsü `search` dersini çekerken gördü): Aranabilir liste, noktalı büyük İ ile “KİRAZ” ya da “ÇİLEK” yazınca “Bulunamadı” diyordu, çünkü
   `toLowerCase()` İ harfini i yapmaz. Dersin Türkçesi artık iki yanda da `toLocaleLowerCase("tr")` yazıyor ve nedenini söylüyor; İngilizcesi `toLowerCase()` ile kaldı (`"tr"` orada
   I harfini ı yapardı). Kontroller iki yazılışı da kabul eder: dersin videosu `toLowerCase()` yazıyor, videoyu izleyen de yeşil görmeli. Handbook'un `includes` sayfası ikisini de anlatır.
+- 2026-12-26, Buğra istedi: Renk sözlüğü'nün 4. adımında listede olmayan bir kelime aranınca kutu eski renginde kalıyordu (“Listede yok”, altında yeşil kutu). Çözüm artık
+  aramadan önce `boxColor.color = "white";` yazar; adımın sözü, görevi, üçüncü ipucu ve üçüncü kontrolü de bunu söyler. Satır, dersin videosunda izleyiciye denetilen satırın aynısı.
 
 ## Açık sorular
 
@@ -330,5 +332,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   bir sekme 20 saniyede açılmadı.
 - 2026-12-25, yayındaki 0.1.3: taslaktaki Windows kurulumu, `.deb` (Ubuntu 22.04 ve 24.04), iki Mac paketinin imzası ve içindekiler; yedi indirme
   bağlantısı; tarayıcı kontrolü yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Mac'te kurulu uygulama 7 MB oldu, site bunu söyler.
-- 2026-12-26, Türkçe küçük harften sonra: `node tools/winpc-web.js` (1.834 ders durumu, Chrome ve Firefox'ta pencere 39 + 19 adım, tarayıcı kontrolü 18 adım) geçti.
+- 2026-12-26, Türkçe küçük harften ve renk sözlüğündeki kutudan sonra: `node tools/winpc-web.js` (1.840 ders durumu, Chrome ve Firefox'ta pencere 39 + 19 adım, tarayıcı kontrolü 18 adım) geçti.
   macOS penceresi ve Safari denenmedi.

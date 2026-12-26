@@ -39,6 +39,23 @@ OzdenLessons.colors = (function () {
     const isEveryFound = look => COLORS.every(color => isFound(look, color));
     const saidFor = (look, { turkish, english }) => search(look, turkish).text || search(look, english).text;
 
+    // What the box does after this color, when the next word is not in the list
+    const afterColor = (look, { turkish, english, seen }) => look.once("not there after " + english, () => {
+        const write = word => {
+            look.inputs()[0].write(word);
+            look.buttons()[0].press();
+            return look.boxes().some(box => box.isSeen && box.color === seen);
+        };
+        const isPainted = write(turkish) || write(english);
+        return { isPainted, isLeft: write(NOT_THERE) };
+    });
+    // WHY two colors, and one is enough: the first color of the box may be one of the list too
+    function losesItsColor(look) {
+        const color = COLORS.at(-1);
+        const isDone = [COLORS[0], color].some(one => afterColor(look, one).isPainted && !afterColor(look, one).isLeft);
+        return { isDone, now: !isDone && afterColor(look, color).isLeft ? { en: "still " + color.english, tr: "hâlâ " + color.turkish } : "" };
+    }
+
     const finds = (color, english, turkish) => ({ text: { en: english, tr: turkish }, test: look => ({ isDone: isFound(look, color), now: saidFor(look, color) }) });
 
     // *** THE CODE, part by part
@@ -54,12 +71,13 @@ OzdenLessons.colors = (function () {
     const LOOP = "    for (let i = 0; i < colorList.length; i++) {";
     const shows = [LOOP, "        lblList.text = lblList.text + colorList[i].turkish + \" = \" + colorList[i].english + \"<br>\";", "    }"];
     const notThere = say => [say("    lblResult.text = \"Not in the list\";", "    lblResult.text = \"Listede yok\";")];
+    const notPainted = ["    boxColor.color = \"white\";"];
     const paints = ["            boxColor.color = colorList[i].english;"];
     // before: what stands over the loop. inside: what else is done when the word is found
     const looksFor = (say, { before = [], inside = [] } = {}) => [...before, LOOP,
         say("        if (colorList[i].english === txtWord.text) {", "        if (colorList[i].turkish === txtWord.text) {"),
         say("            lblResult.text = colorList[i].turkish;", "            lblResult.text = colorList[i].english;"), ...inside, "        }", "    }"];
-    const looksBothWays = say => [...notThere(say), LOOP, "        const color = colorList[i];",
+    const looksBothWays = say => [...notThere(say), ...notPainted, LOOP, "        const color = colorList[i];",
         "        if (color.turkish === txtWord.text || color.english === txtWord.text) {", "            lblResult.text = color.turkish + \" = \" + color.english;",
         "            boxColor.color = color.english;", "        }", "    }"];
 
@@ -172,24 +190,28 @@ OzdenLessons.colors = (function () {
                     { en: "`Box` makes a plain box. Its `color` can change at any time.", tr: "`Box` düz bir kutu yapar. Rengi, `color`, her an değişebilir." },
                     { en: "The English names are names that the browser knows. So `boxColor.color = colorList[i].english;` paints it.",
                         tr: "İngilizce adlar tarayıcının bildiği adlardır. Bu yüzden `boxColor.color = colorList[i].english;` kutuyu boyar." },
+                    { en: "Then look for a word that is not in the list: the box keeps the old color. As with the answer, make it white before the search.",
+                        tr: "Sonra listede olmayan bir kelime ara: kutu eski renginde kalıyor. Cevapta yaptığın gibi, aramadan önce onu beyaza boya." },
                 ],
-                task: { en: "Put a box under the answer and paint it with the color that is found.", tr: "Cevabın altına bir kutu koy ve bulunan renge boya." },
+                task: { en: "Put a box under the answer and paint it with the color that is found. When nothing is found, let it be white.", tr: "Cevabın altına bir kutu koy ve bulunan renge boya. Hiçbir şey bulunmazsa beyaz olsun." },
                 checks: [
                     { text: { en: "There is a box on the page", tr: "Sayfada bir kutu var" }, test: look => look.boxes().length > 0 },
                     {
                         text: { en: "It is painted with every color that is found", tr: "Bulunan her renge boyanıyor" },
                         test: look => COLORS.every(color => search(look, color.turkish).boxes.includes(color.seen) || search(look, color.english).boxes.includes(color.seen)),
                     },
+                    { text: { en: "The old color goes when nothing is found", tr: "Bulunmayınca eski renk gidiyor" }, test: losesItsColor },
                 ],
                 hints: [
                     { en: "`boxColor = Box({ ... });` with `left: 60,`, `top: 220,`, `width: 300,`, `height: 140,` and a first color",
                         tr: "`left: 60,`, `top: 220,`, `width: 300,`, `height: 140,` ve bir ilk renkle `boxColor = Box({ ... });`" },
                     { en: "The line that paints goes into the `if`, under the answer", tr: "Boyayan satır `if` içine, cevabın altına girer" },
+                    { en: "Over the loop, under \"Not in the list\": `boxColor.color = \"white\";`", tr: "Döngünün üstüne, \"Listede yok\" satırının altına: `boxColor.color = \"white\";`" },
                 ],
                 goal: { left: 60, top: 220, width: 300, height: 140 },
                 opening: say => program(say, 5, [...listLabel(say), ...searchBox(say), ...place(say, "The color itself", "Rengin kendisi")],
                     [showList(shows), findWord(looksFor(say, { before: notThere(say), inside: place(say, "Paint the box", "Kutuyu boya", "            ").slice(1) }))]),
-                solution: say => withBox(say, looksFor(say, { before: notThere(say), inside: paints })),
+                solution: say => withBox(say, looksFor(say, { before: [...notThere(say), ...notPainted], inside: paints })),
             },
             {
                 key: "both-ways",
@@ -213,7 +235,7 @@ OzdenLessons.colors = (function () {
                     { en: "`if (color.turkish === txtWord.text || color.english === txtWord.text) {`", tr: "`if (color.turkish === txtWord.text || color.english === txtWord.text) {`" },
                     { en: "`lblResult.text = color.turkish + \" = \" + color.english;`", tr: "`lblResult.text = color.turkish + \" = \" + color.english;`" },
                 ],
-                opening: say => withBox(say, [say("    // Ask for both names in the if: write it here", "    // if içinde iki adı da sor: buraya yaz"), "    ", ...looksFor(say, { before: notThere(say), inside: paints })]),
+                opening: say => withBox(say, [say("    // Ask for both names in the if: write it here", "    // if içinde iki adı da sor: buraya yaz"), "    ", ...looksFor(say, { before: [...notThere(say), ...notPainted], inside: paints })]),
                 solution: say => withBox(say, looksBothWays(say)),
             },
         ],
