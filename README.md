@@ -1,5 +1,5 @@
 <!-- Bismillah
-Ozden Learn · v0.1.4
+Ozden Learn · v0.1.5
 Started Date: December 2026
 Webpage: https://bug7a.github.io/
 Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)

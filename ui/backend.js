@@ -10,7 +10,7 @@
 
 // What the window asks of the app (src-tauri). In a browser, where there is no app, browser-store.js keeps the progress and the
 // pictures; the page of the learner is then written into its frame.
-const APP_VERSION = "0.1.4";     // the one of Cargo.toml (a test of main.rs compares them): a browser has nobody to ask
+const APP_VERSION = "0.1.5";     // the one of Cargo.toml (a test of main.rs compares them): a browser has nobody to ask
 const Backend = (function () {
 
     const native = window.__TAURI__;

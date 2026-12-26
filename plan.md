@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
-sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25; 0.1.4: 2026-12-26 (hepsini Buğra istedi).
+sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25; 0.1.4 ve 0.1.5: 2026-12-26 (hepsini Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-about.htm](../../_designs/ozden-learn-about.htm) (Hakkında, 6 durum), [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm)
 (kendi projeler) ve [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); son ikisi 13'er durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -283,16 +283,15 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - 2026-12-26, Buğra istedi: Renk sözlüğü'nün 4. adımında listede olmayan bir kelime aranınca kutu eski renginde kalıyordu (“Listede yok”, altında yeşil kutu). Çözüm artık
   aramadan önce `boxColor.color = "white";` yazar; adımın sözü, görevi, üçüncü ipucu ve üçüncü kontrolü de bunu söyler. Satır, dersin videosunda izleyiciye denetilen satırın aynısı.
 
-## 0.1.4'ten sonra değişenler (yayınlanmadı)
+## 0.1.5'te değişenler (2026-12-26)
 
 - 2026-12-26, Buğra istedi: dosya olarak kaydedilen sayfada resmin `alt` yazısı resmin bütün verisiydi (`data:image/png;base64,...`), çünkü basic.js alt'ı olmayan resme adresini
   yazar ve orada adres verinin kendisidir. Artık dosyanın adı yazıyor (`images/dice1.png`), basic.js'in düz bir sayfada yaptığı gibi; kişinin verdiği `alt` olduğu gibi kalır
-  (`picturesScript`, `learner-page.js`). Kontrolü `window-steps.js` içinde: eski kodla düştüğü görüldü. `node tools/winpc-web.js` geçti; macOS penceresi, Safari ve WebView2 denenmedi.
+  (`picturesScript`, `learner-page.js`). Kontrolü `window-steps.js` içinde: eski kodla düştüğü görüldü.
 
 - 2026-12-26 (video döngüsü 19. videoyu hazırlarken gördü; Buğra: “bulduğun eksikleri düzelt”): virgül, tırnak ya da parantez eksikken kodun hiçbir satırı çalışmaz, ama altta “Önceki
   satırlar çalıştı, sonrakiler çalışmadı” yazıyordu. Artık “Hiçbir satır çalışmadı: kod, başlamadan önce sonuna kadar okunur” yazıyor (`Mistakes.isNeverBegun`). Son `}` eksikken
-  söylenen satır da kodda yoktu (46 satırlık kodda 47): artık yazısı olan son satır söylenir (`lineInCode`). İkisinin de kontrolü `window-steps.js` içinde; `node tools/winpc-web.js` geçti,
-  macOS penceresi, Safari ve WebView2 denenmedi.
+  söylenen satır da kodda yoktu (46 satırlık kodda 47): artık yazısı olan son satır söylenir (`lineInCode`). İkisinin de kontrolü `window-steps.js` içinde.
 
 ## Açık sorular
 
@@ -350,3 +349,6 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   denemede bir sekme açılmadı (Mac çok doluydu), ikincisinde hepsi geçti.
 - 2026-12-26, yayındaki 0.1.4: taslaktaki Windows kurulumu, `.deb` (`try-deb.yml`), iki Mac paketinin imzası ve içindekiler; yedi indirme bağlantısı; tarayıcı kontrolü
   yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Mac makineleri bu kez on dakikada geldi.
+- 2026-12-26, 0.1.5'ten önce (Buğra Mac'e izin verdi): `node tools/winpc-web.js` (1.840 ders durumu, Chrome ve Firefox'ta pencere 40 + 19 adım, tarayıcı kontrolü 18 adım), macOS
+  penceresi (59 adım), Safari'de pencere (40 + 19 adım) ve tarayıcı kontrolü (18 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti.
+  Firefox'un üç parçası, winpc'de aynı anda Rust derlenirken düştü, derleme bitince geçti: `winpc-web.js` ile `winpc-check.sh` yan yana koşulmaz.
