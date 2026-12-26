@@ -249,11 +249,12 @@ const BookEntries = (function () {
             ],
         },
         includes: {
-            words: ["startsWith", "toLowerCase"],
+            words: ["startsWith", "toLowerCase", "toLocaleLowerCase"],
             about: { en: "Asks if a text has another text in it. The answer is `true` or `false`.", tr: "Bir yazının içinde başka bir yazı var mı diye sorar. Cevap `true` ya da `false` olur." },
             example: ["const word = \"Watermelon\";", "if (word.includes(\"melon\")) {", "    Label({ left: 40, top: 40, text: \"There is a melon in it\", fontSize: 30 });", "}"],
             points: [
                 { en: "A large and a small letter are not the same. `word.toLowerCase()` gives the text in small letters.", tr: "Büyük harf ile küçük harf aynı değildir. `word.toLowerCase()` yazıyı küçük harflerle verir." },
+                { en: "For a Turkish text: `word.toLocaleLowerCase(\"tr\")`. It knows that the small letter of İ is i, and that of I is ı.", tr: "Türkçe bir yazıda: `word.toLocaleLowerCase(\"tr\")`. İ harfinin küçüğünün i, I harfinin küçüğünün ı olduğunu bilir." },
                 { en: "`word.startsWith(\"Wa\")` asks how it begins.", tr: "`word.startsWith(\"Wa\")` nasıl başladığını sorar." },
             ],
         },

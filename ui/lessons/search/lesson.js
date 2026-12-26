@@ -51,11 +51,19 @@ OzdenLessons.search = (function () {
     const namesAfter = (look, text) => typed(look, text).rows.map(row => row.text);
     const say = found => found.join(", ") || { en: "none", tr: "hiçbiri" };
     const isOnly = (look, text, wanted) => ({ isDone: namesAfter(look, text).join() === wanted.join(), now: say(namesAfter(look, text)) });
+    // A name in small letters or in capitals, as the code of the learner reads it. WHY both ways are right: the i of "KIRAZ" and of
+    // "KİRAZ" is found with toLowerCase() or with toLocaleLowerCase("tr"), never with the same one
+    const smallOnes = name => [name.toLowerCase(), name.toLocaleLowerCase("tr")];
+    const capitalOnes = name => [name.toUpperCase(), name.toLocaleUpperCase("tr")];
+    function isFoundAlone(look, name, writings) {
+        const answers = writings.map(writing => isOnly(look, writing, [name]));
+        return answers.find(({ isDone }) => isDone) || answers[0];
+    }
     // A letter that some of the names have, and some have not. WHY not one that is large in some: both ways are right there
     function sharedPart(look) {
         const letters = [...new Set(names(look).join("").toLowerCase())];
         const having = letter => names(look).filter(name => name.includes(letter));
-        const isClear = letter => having(letter).length === names(look).filter(name => name.toLowerCase().includes(letter)).length;
+        const isClear = letter => [0, 1].every(way => having(letter).length === names(look).filter(name => smallOnes(name)[way].includes(letter)).length);
         return letters.map(letter => ({ letter, having: having(letter) })).find(({ letter, having }) => having.length > 1 && having.length < names(look).length && isClear(letter));
     }
 
@@ -76,12 +84,13 @@ OzdenLessons.search = (function () {
     const LOOP = "    for (let i = 0; i < fruits.length; i++) {";
     const makesLabels = [LOOP, "        labels.push(Label({", "            left: 60,", "            top: 130 + i * 36,", "            text: fruits[i],", "        }));", "    }"];
     const IS_FOUND = "fruits[i].includes(txtSearch.text)";
-    const IS_FOUND_ANY = "fruits[i].toLowerCase().includes(txtSearch.text.toLowerCase())";
+    // WHY not toLowerCase() in Turkish: it does not make an i of the İ, "KİRAZ" would find nothing
+    const isFoundAny = say => say("fruits[i].toLowerCase().includes(txtSearch.text.toLowerCase())", "fruits[i].toLocaleLowerCase(\"tr\").includes(txtSearch.text.toLocaleLowerCase(\"tr\"))");
     const hides = [LOOP, "        labels[i].visible = " + IS_FOUND + ";", "    }"];
     // inside: what is done with a name that is found
     const movesUp = (found, inside = []) => ["    let top = 130;", LOOP, "        const isFound = " + found + ";", "        labels[i].visible = isFound;", "        if (isFound) {",
         "            labels[i].top = top;", "            top = top + 36;", ...inside, "        }", "    }"];
-    const counts = say => ["    let count = 0;", ...movesUp(IS_FOUND_ANY, ["            count = count + 1;"]), "", say("    lblCount.text = count + \" found\";", "    lblCount.text = count + \" tane\";"),
+    const counts = say => ["    let count = 0;", ...movesUp(isFoundAny(say), ["            count = count + 1;"]), "", say("    lblCount.text = count + \" found\";", "    lblCount.text = count + \" tane\";"),
         say("    if (count === 0) lblCount.text = \"Nothing found\";", "    if (count === 0) lblCount.text = \"Bulunamadı\";")];
 
     const showFruits = lines => ({ about: ["Makes a label for every fruit", "Her meyve için bir etiket yapar"], name: "showFruits", lines });
@@ -179,20 +188,21 @@ OzdenLessons.search = (function () {
                 title: { en: "Large and small letters", tr: "Büyük ve küçük harf" },
                 text: [
                     { en: "\"melon\" does not find Melon: a small m and a large M are two different letters.", tr: "\"kavun\" yazınca Kavun bulunmuyor: küçük k ile büyük K iki ayrı harftir." },
-                    { en: "`toLowerCase()` gives the same text in small letters. Do it on both sides, then the letters are the same.", tr: "`toLowerCase()` aynı yazıyı küçük harflerle verir. İki yanda da yaparsan harfler aynı olur." },
+                    { en: "`toLowerCase()` gives the same text in small letters. Do it on both sides, then the letters are the same.", tr: "`toLocaleLowerCase(\"tr\")` aynı yazıyı küçük harflerle verir. İki yanda da yaparsan harfler aynı olur." },
+                    { en: "Other languages have letters of their own: for Turkish, `toLocaleLowerCase(\"tr\")` makes an i of the İ.", tr: "`\"tr\"` Türkçe demektir: İ harfini i, I harfini ı yapar. Kısa yazılan `toLowerCase()` bunu bilmez: KİRAZ yazınca Kiraz bulunmaz." },
                 ],
                 task: { en: "Let small and capital letters find the same fruit.", tr: "Küçük harfle de büyük harfle de aynı meyve bulunsun." },
                 checks: [
-                    { text: { en: "A name in small letters is found", tr: "Küçük harfle yazılan ad bulunuyor" }, test: look => isOnly(look, clearNames(look)[0].toLowerCase(), [clearNames(look)[0]]) },
-                    { text: { en: "In capital letters too", tr: "Büyük harfle yazılan da" }, test: look => isOnly(look, clearNames(look)[0].toUpperCase(), [clearNames(look)[0]]) },
+                    { text: { en: "A name in small letters is found", tr: "Küçük harfle yazılan ad bulunuyor" }, test: look => isFoundAlone(look, clearNames(look)[0], smallOnes(clearNames(look)[0])) },
+                    { text: { en: "In capital letters too", tr: "Büyük harfle yazılan da" }, test: look => isFoundAlone(look, clearNames(look)[0], capitalOnes(clearNames(look)[0])) },
                     { text: { en: "As it is written, still", tr: "Olduğu gibi yazılan yine bulunuyor" }, test: look => isOnly(look, clearNames(look)[0], [clearNames(look)[0]]) },
                 ],
                 hints: [
-                    { en: "The fruit: `fruits[i].toLowerCase()`", tr: "Meyve: `fruits[i].toLowerCase()`" },
-                    { en: "The box: `txtSearch.text.toLowerCase()`, in the `( )` of `includes`", tr: "Kutu: `txtSearch.text.toLowerCase()`, `includes` kelimesinin `( )` içinde" },
+                    { en: "The fruit: `fruits[i].toLowerCase()`", tr: "Meyve: `fruits[i].toLocaleLowerCase(\"tr\")`" },
+                    { en: "The box: `txtSearch.text.toLowerCase()`, in the `( )` of `includes`", tr: "Kutu: `txtSearch.text.toLocaleLowerCase(\"tr\")`, `includes` kelimesinin `( )` içinde" },
                 ],
                 opening: say => withSearch(say, [say("    // In small letters, both the fruit and the box: change the line of isFound", "    // Meyve de kutu da küçük harfle: isFound satırını değiştir"), ...movesUp(IS_FOUND)]),
-                solution: say => withSearch(say, movesUp(IS_FOUND_ANY)),
+                solution: say => withSearch(say, movesUp(isFoundAny(say))),
             },
             {
                 key: "count",
@@ -216,7 +226,7 @@ OzdenLessons.search = (function () {
                     { en: "Under it: `if (count === 0) lblCount.text = \"Nothing found\";`", tr: "Onun altına: `if (count === 0) lblCount.text = \"Bulunamadı\";`" },
                 ],
                 goal: { left: 380, top: 70, width: 160, height: 34 },
-                opening: say => withCount(say, [say("    // Count the ones that are found: write it here", "    // Bulunanları say: buraya yaz"), "    ", ...movesUp(IS_FOUND_ANY)]),
+                opening: say => withCount(say, [say("    // Count the ones that are found: write it here", "    // Bulunanları say: buraya yaz"), "    ", ...movesUp(isFoundAny(say))]),
                 solution: say => withCount(say, counts(say)),
             },
         ],

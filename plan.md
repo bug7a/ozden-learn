@@ -145,7 +145,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 | Not ortalaması | Büyüyen liste (`push`), `else if`, `&&` |
 | Şifre üretici | Cevap veren fonksiyon (`return`) |
 | Roketi sür | Klavye (`event.key`), iki şeyin birbirine değmesi |
-| Aranabilir liste | Göstermek ve gizlemek, `includes`, `toLowerCase` |
+| Aranabilir liste | Göstermek ve gizlemek, `includes`, `toLowerCase` (Türkçesinde `toLocaleLowerCase("tr")`) |
 | Yılan oyunu | Hepsi bir arada: liste, `loop`, klavye, oyunun bitmesi |
 
 - **Kontroller tuşa kendileri basar** (`look.key`, `ui/page-side.js`). Öğrencinin tuşları ise en son tıkladığı yere gider: iki klavye dersi
@@ -275,6 +275,12 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   yumuşak kenar diye okunuyordu (`whitesmoke` iken iki yanından da koyuydu). Çizgi artık sayfanın üstünde, yarı saydam: her rengin kendi koyusu, koyu temada açığı
   (`drawPageEdge`, `look.js`). Taslaklarda zaten böyleydi. Sayfanın yeri ve boyu da tam pikselde.
 
+## 0.1.3'ten sonra değişenler (yayınlanmadı)
+
+- 2026-12-26, Buğra istedi (video döngüsü `search` dersini çekerken gördü): Aranabilir liste, noktalı büyük İ ile “KİRAZ” ya da “ÇİLEK” yazınca “Bulunamadı” diyordu, çünkü
+  `toLowerCase()` İ harfini i yapmaz. Dersin Türkçesi artık iki yanda da `toLocaleLowerCase("tr")` yazıyor ve nedenini söylüyor; İngilizcesi `toLowerCase()` ile kaldı (`"tr"` orada
+  I harfini ı yapardı). Kontroller iki yazılışı da kabul eder: dersin videosu `toLowerCase()` yazıyor, videoyu izleyen de yeşil görmeli. Handbook'un `includes` sayfası ikisini de anlatır.
+
 ## Açık sorular
 
 Şimdilik yok.
@@ -324,3 +330,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   bir sekme 20 saniyede açılmadı.
 - 2026-12-25, yayındaki 0.1.3: taslaktaki Windows kurulumu, `.deb` (Ubuntu 22.04 ve 24.04), iki Mac paketinin imzası ve içindekiler; yedi indirme
   bağlantısı; tarayıcı kontrolü yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Mac'te kurulu uygulama 7 MB oldu, site bunu söyler.
+- 2026-12-26, Türkçe küçük harften sonra: `node tools/winpc-web.js` (1.834 ders durumu, Chrome ve Firefox'ta pencere 39 + 19 adım, tarayıcı kontrolü 18 adım) geçti.
+  macOS penceresi ve Safari denenmedi.
