@@ -337,3 +337,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
 - 2026-12-26, 0.1.4'ten önce (Buğra Mac'e izin verdi): `node tools/winpc-web.js`, macOS penceresi (58 adım), Safari'de pencere (19 + 39 adım) ve tarayıcı
   kontrolü (18 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti. Safari'nin tarayıcı kontrolünde ilk
   denemede bir sekme açılmadı (Mac çok doluydu), ikincisinde hepsi geçti.
+- 2026-12-26, yayındaki 0.1.4: taslaktaki Windows kurulumu, `.deb` (`try-deb.yml`), iki Mac paketinin imzası ve içindekiler; yedi indirme bağlantısı; tarayıcı kontrolü
+  yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Mac makineleri bu kez on dakikada geldi.
