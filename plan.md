@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
-sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25 (üçünü de Buğra istedi).
+sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25; 0.1.4: 2026-12-26 (hepsini Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-about.htm](../../_designs/ozden-learn-about.htm) (Hakkında, 6 durum), [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm)
 (kendi projeler) ve [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); son ikisi 13'er durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -275,7 +275,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   yumuşak kenar diye okunuyordu (`whitesmoke` iken iki yanından da koyuydu). Çizgi artık sayfanın üstünde, yarı saydam: her rengin kendi koyusu, koyu temada açığı
   (`drawPageEdge`, `look.js`). Taslaklarda zaten böyleydi. Sayfanın yeri ve boyu da tam pikselde.
 
-## 0.1.3'ten sonra değişenler (yayınlanmadı)
+## 0.1.4'te değişenler (2026-12-26)
 
 - 2026-12-26, Buğra istedi (video döngüsü `search` dersini çekerken gördü): Aranabilir liste, noktalı büyük İ ile “KİRAZ” ya da “ÇİLEK” yazınca “Bulunamadı” diyordu, çünkü
   `toLowerCase()` İ harfini i yapmaz. Dersin Türkçesi artık iki yanda da `toLocaleLowerCase("tr")` yazıyor ve nedenini söylüyor; İngilizcesi `toLowerCase()` ile kaldı (`"tr"` orada
@@ -334,3 +334,6 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   bağlantısı; tarayıcı kontrolü yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Mac'te kurulu uygulama 7 MB oldu, site bunu söyler.
 - 2026-12-26, Türkçe küçük harften ve renk sözlüğündeki kutudan sonra: `node tools/winpc-web.js` (1.840 ders durumu, Chrome ve Firefox'ta pencere 39 + 19 adım, tarayıcı kontrolü 18 adım) geçti.
   macOS penceresi ve Safari denenmedi.
+- 2026-12-26, 0.1.4'ten önce (Buğra Mac'e izin verdi): `node tools/winpc-web.js`, macOS penceresi (58 adım), Safari'de pencere (19 + 39 adım) ve tarayıcı
+  kontrolü (18 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti. Safari'nin tarayıcı kontrolünde ilk
+  denemede bir sekme açılmadı (Mac çok doluydu), ikincisinde hepsi geçti.
