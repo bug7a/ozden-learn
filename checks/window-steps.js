@@ -454,10 +454,18 @@ const WindowSteps = (function () {
         },
         async "a missing bracket and a mistake in basic.js have the line of the learner"() {
             const line = editor().cursorLine;
-            for (const [wrong, advice] of [["Box(0, 0, 10, 10;", "Hiçbir satır çalışmadı"], ["Box(0, 0, 10, 10).aline(undefined);", "Önceki satırlar çalıştı"], ['JSON.parse("a");', "Önceki satırlar çalıştı"]]) {
+            const NO_NEW_PAGE = "Sayfa ancak kodun hepsi çalışınca değişir";
+            const MISTAKES = [
+                { wrong: "Box(0, 0, 10, 10;", advice: "Hiçbir satır çalışmadı", isPageOld: false },     // (its own words say it)
+                { wrong: "Box(0, 0, 10, 10).aline(undefined);", advice: "Önceki satırlar çalıştı", isPageOld: true },
+                { wrong: 'JSON.parse("a");', advice: "Önceki satırlar çalıştı", isPageOld: true },
+                { wrong: 'setTimeout(() => page.nothing(), 300);', advice: "Önceki satırlar çalıştı", isPageOld: false },     // the page is there by then
+            ];
+            for (const { wrong, advice, isPageOld } of MISTAKES) {
                 await write(wrong);
                 await untilText("Kod " + line + ". satırda durdu");
                 expect(textsSeen().includes(advice), "it does not say what ran: " + wrong);
+                expect(textsSeen().includes(NO_NEW_PAGE) === isPageOld, "the page is told wrong: " + wrong);
                 await undoUntil(() => !textsSeen().includes("satırda durdu"), "the note goes with " + wrong);
             }
         },
@@ -916,7 +924,20 @@ const WindowSteps = (function () {
             const line = editor().cursorLine;
             await write("\npge();");
             await untilText("The code stopped at line " + (line + 1));
+            expect(textsSeen().includes("As it last ran"), "the page before the mistake is not told as old");
             await undoUntil(() => textsSeen().includes("On the page"), "the list again");
+        },
+        async "a project that opens with a mistake does not call its empty page the last one"() {
+            const before = code();
+            own().codeColumn.change(before + "\npge();");
+            await untilText("The code stopped at line");
+            openProject(Progress.get("openProject"));
+            await until(own, "the own project again");
+            await untilText("The code stopped at line");
+            expect(textsSeen().includes("The page changes only when all of the code has run"), "it does not say why the page is empty");
+            expect(!textsSeen().includes("As it last ran"), "a page that never ran is told as old");
+            own().codeColumn.change(before);
+            await until(() => textsSeen().includes("On the page"), "the list again");
         },
         async "a mistake in the last line of a long code is told where it can be seen"() {
             const lines = code().split("\n");

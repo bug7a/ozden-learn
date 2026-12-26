@@ -17,7 +17,8 @@ const Runner = (function () {
 
     // stage: the box the page is seen in. source: what the page is made of (LearnerPage.open): { lessonKey } for a lesson,
     // { folder, size, pictures(), tellsObjects } for an own project.
-    // on: { shown(), stopped(message), checked(results), over(object), objects(rows) }
+    // on: { shown(), stopped(message, isOpening), checked(results), over(object), objects(rows) }
+    //     isOpening: the code stopped before its page was ready, so the page before it is still there, or none
     function create({ stage, source, on = {} }) {
         let shown = null;
         let coming = null;
@@ -61,7 +62,7 @@ const Runner = (function () {
             if (!isStop(message)) return;
             coming.close();
             coming = null;
-            on.stopped?.(message);
+            on.stopped?.(message, true);
         }
 
         function onShown(message) {

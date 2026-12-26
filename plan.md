@@ -293,6 +293,13 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   satırlar çalıştı, sonrakiler çalışmadı” yazıyordu. Artık “Hiçbir satır çalışmadı: kod, başlamadan önce sonuna kadar okunur” yazıyor (`Mistakes.isNeverBegun`). Son `}` eksikken
   söylenen satır da kodda yoktu (46 satırlık kodda 47): artık yazısı olan son satır söylenir (`lineInCode`). İkisinin de kontrolü `window-steps.js` içinde.
 
+## 0.1.5'ten sonra değişenler (yayınlanmadı)
+
+- 2026-12-26, Buğra istedi (video döngüsü 19. videoyu çekerken gördü): sayfa açılırken duran bir kodda “Önceki satırlar çalıştı” yazıyor, ama sayfa boş ya da eski duruyordu, çünkü
+  uygulama sayfayı ancak kodun hepsi çalışınca değiştirir. Söze “Sayfa ancak kodun hepsi çalışınca değişir” eklendi (`whatRan`, `workplace.js`; `isOpening`, `runner.js`). Sayfa
+  göründükten sonra duran kodda (düğme, `loop`) ve hiç başlamayan kodda söz eskisi gibi. Hiç çalışmamış boş sayfanın üstünde “Son çalışan hâli” artık yazmıyor (`hasRun`).
+  Kontrolü `window-steps.js` içinde; `node tools/winpc-web.js` geçti (Firefox'un tarayıcı kontrolü ikinci koşuda: ilkinde Firefox sekme açamadı). macOS penceresi, Safari ve WebView2 denenmedi.
+
 ## Açık sorular
 
 Şimdilik yok.
