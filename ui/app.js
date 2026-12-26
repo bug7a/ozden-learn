@@ -11,7 +11,9 @@
 // Which screen is open, and the settings.
 // projects: the projects screen: which list is open ("lessons" or "own") and which of the own projects is chosen in it
 // isInOtherTab: the work goes on in another tab of the browser, this one only says so
-const app = { root: null, menu: null, note: null, projects: { list: "lessons", own: "" }, isInOtherTab: false };
+// firstLine, newProject: what is written on the first screen and in the form of a new project. WHY here: the screen is drawn
+// again with another size of the texts or another theme
+const app = { root: null, menu: null, note: null, projects: { list: "lessons", own: "" }, isInOtherTab: false, firstLine: null, newProject: { name: "", start: "" } };
 const LEAST_WIDTH = 900;        // px: a smaller screen (a tablet held upright) or window shows the page of this width, made smaller
 const NOTE_TIME = 6000;         // ms
 
@@ -92,6 +94,7 @@ function draw() {
 // key: of a lesson, or of an own project (Progress.ownKey)
 function openProject(key) {
     app.isLessonOpen = true;
+    app.newProject = { name: "", start: "" };
     Progress.set({ openProject: key });
     draw();
 }
@@ -174,8 +177,9 @@ function askWorkFile() {
 async function addWork(file) {
     try {
         await WorkFile.add(await file.text());
+        const isKept = await Progress.saveNow();
         showProjects({ list: "lessons" });
-        tellNote(tx("The work of the file is here now"));
+        tellNote(isKept ? tx("The work of the file is here now") : tx("The work of the file is open, but it could not be saved: it is gone when the window closes. Do not delete the file."));
     } catch (error) {
         tellNote(tx("The file could not be added: {reason}", { reason: error.message || error }));
     }

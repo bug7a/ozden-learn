@@ -74,19 +74,26 @@ const OzdenLearn = (function () {
         document.head.append(script);
     }
 
-    // WHY the code as it is when the guarded one can not be read: the mistake then has the words and the line of the learner
+    // WHY the code as it is when no guarded one can be read: the mistake then has the words and the line of the learner
     function safeCode(code) {
-        const guarded = LoopGuard.guard(code);
+        const guarded = [LoopGuard.guard(code), LoopGuard.guard(code, { tellsValues: false })];
+        return guarded.find(canBeRead) ?? code;
+    }
+
+    function canBeRead(code) {
         try {
-            new Function(guarded);
-            return guarded;
+            new Function(code);
+            return true;
         } catch {
-            return code;
+            return false;
         }
     }
 
+    // Not a mistake: the browser says that a size changed again while it told of the sizes (onResize), and tells it a frame later
+    const isNoticeOfSizes = event => !event.error && /ResizeObserver loop/.test(event.message);
+
     function reportError(event) {
-        if (hasStopped) return;
+        if (hasStopped || isNoticeOfSizes(event)) return;
         hasStopped = true;
         send("error", { text: withItsLetters(event.message.replace(/^Uncaught /, "")), line: lineOf(event) });
     }
@@ -103,7 +110,7 @@ const OzdenLearn = (function () {
         return event.error instanceof SyntaxError ? event.lineno : 0;
     }
 
-    // Asked at every turn of every loop (loop-guard.js). seen: the values of its question
+    // Asked at every turn of every loop (loop-guard.js). seen: the values of its question; a for of a list has none
     function turn(line, seen) {
         const now = performance.now();
         if (!runBegan) {
@@ -113,12 +120,12 @@ const OzdenLearn = (function () {
         if (!hasStopped && now - runBegan < LONGEST_RUN) return true;
         if (!hasStopped) {
             hasStopped = true;
-            send("loop", { line, values: readValues(seen) });
+            send("loop", { line, values: readValues(seen), isOfList: !seen });
         }
         throw new Error("The loop did not end");
     }
 
-    function readValues(seen) {
+    function readValues(seen = () => ({})) {
         try {
             return Object.fromEntries(Object.entries(seen()).filter(([, value]) => typeof value !== "object").map(([name, value]) => [name, String(value)]));
         } catch {

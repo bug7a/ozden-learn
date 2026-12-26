@@ -14,42 +14,61 @@
 const LoopGuard = (function () {
 
     const { textBefore, nextIndex } = CodeTokens;
-    const NOT_VALUES = ["true", "false", "null", "undefined", "typeof", "instanceof", "in", "new", "this", "await", "function"];
+    // The words of the language: none of them is a variable
+    const NOT_VALUES = ["true", "false", "null", "undefined", "this", "super", "arguments", "await", "async", "break", "case", "catch", "class", "const", "continue",
+        "debugger", "default", "delete", "do", "else", "enum", "export", "extends", "finally", "for", "function", "if", "implements", "import", "in",
+        "instanceof", "interface", "let", "new", "of", "package", "private", "protected", "public", "return", "static", "switch", "throw", "try", "typeof",
+        "var", "void", "while", "with", "yield"];
 
-    function guard(code) {
+    // tellsValues: the question carries its variables, for the words of the mistake
+    function guard(code, { tellsValues = true } = {}) {
         const tokens = CodeTokens.of(code);
         const inserts = [];
         tokens.forEach((token, index) => {
             if (token.text !== "while" && token.text !== "for") return;
             if (textBefore(tokens, index) === ".") return;
+            const line = code.slice(0, token.at).split("\n").length;
             const question = findQuestion(tokens, index);
-            if (question) inserts.push(...insertsOf(code, tokens, token, question));
+            if (question?.isOfList) inserts.push(turnOfList(tokens, question.end, line));
+            else if (question) inserts.push(...insertsOf(code, tokens, question, line, tellsValues));
         });
         return applyInserts(code, inserts);
     }
 
-    // The tokens of the question: all of (...) in a while, the part between the two ; in a for
+    // The tokens of the question: all of (...) in a while, the part between the two ; in a for. isOfList: a for of a list
+    // has none, end is then its )
     function findQuestion(tokens, index) {
         const open = nextIndex(tokens, index);
         if (tokens[open]?.text !== "(") return null;
         const semicolons = [];
+        let isOfList = false;
         let depth = 0;
         for (let i = open; i < tokens.length; i++) {
             const text = tokens[i].text;
             if ("([{".includes(text)) depth++;
             if (")]}".includes(text)) depth--;
             if (text === ";" && depth === 1) semicolons.push(i);
+            if (text === "of" && depth === 1) isOfList = true;
             if (depth > 0) continue;
             if (tokens[index].text === "while") return { first: open + 1, end: i };
-            // A for of a list has no question: it ends with its list
-            return semicolons.length === 2 ? { first: semicolons[0] + 1, end: semicolons[1] } : null;
+            if (semicolons.length === 2) return { first: semicolons[0] + 1, end: semicolons[1] };
+            return isOfList && !semicolons.length ? { isOfList, end: i } : null;
         }
         return null;
     }
 
-    function insertsOf(code, tokens, token, { first, end }) {
-        const line = code.slice(0, token.at).split("\n").length;
-        const names = namesIn(tokens.slice(first, end));
+    // WHY also a for of a list: a list that grows in its own loop has no end.
+    // WHY in its body: around the list, the mistake "... is not iterable" would not have the name the learner wrote
+    function turnOfList(tokens, end, line) {
+        const body = tokens[nextIndex(tokens, end)];
+        const turn = "OzdenLearn.turn(" + line + ")";
+        if (body?.text === "{") return { at: body.at + 1, text: " " + turn + ";" };
+        // WHY not "if (turn) ...": an else that comes after the loop would belong to it
+        return { at: tokens[end].at + 1, text: " if (!" + turn + "); else " };
+    }
+
+    function insertsOf(code, tokens, { first, end }, line, tellsValues) {
+        const names = tellsValues ? namesIn(tokens.slice(first, end)) : [];
         const turn = "OzdenLearn.turn(" + line + ", () => ({ " + names.join(", ") + " }))";
         const start = tokens[first].at;
         const isEmpty = code.slice(start, tokens[end].at).trim() === "";

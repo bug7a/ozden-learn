@@ -23,6 +23,7 @@ const LearnerPage = (function () {
     // address of the window. filesAt: where the frame finds the files of the app. openPage(html): gives the address the
     // page is at; without it the page is written into the frame. onMessage gets what page-side.js sends.
     function open({ mode = "check", lessonKey, size, folder = lessonKey, pictures = null, tellsObjects = false, stepIndex, skips = [], code, basicFiles, filesAt = document.baseURI, openPage, container = document.body, onMessage }) {
+        if (!openPage) keepFramesHere();
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
         const { width, height } = size || OzdenLessons[lessonKey].page;
@@ -56,6 +57,16 @@ const LearnerPage = (function () {
         const content = "default-src 'none'; script-src " + origin + " blob: 'unsafe-inline' 'unsafe-eval'; style-src " + origin + " 'unsafe-inline'; img-src " + origin + " data: blob:; font-src " + origin
             + " data:; media-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri " + origin;
         return '<meta http-equiv="Content-Security-Policy" content="' + content + '">';
+    }
+
+    // WHY a rule of the window too: the ones of the frame do not stop its page from going to another address, which would take
+    // with it what stands in the page (the pictures of the person). The desktop app has this rule in tauri.conf.json.
+    // about: is the page that is written into its frame
+    function keepFramesHere() {
+        if (document.querySelector("#frameRule")) return;
+        const rule = document.createElement("meta");
+        Object.assign(rule, { id: "frameRule", httpEquiv: "Content-Security-Policy", content: "frame-src about:" });
+        document.head.append(rule);
     }
 
     function textOfFile(file) {
@@ -109,6 +120,7 @@ const LearnerPage = (function () {
 
     // The code asks for "images/sun.svg" wherever that file is: an Icon that loads one of these names gets it from its place.
     // WHY in a block: every other name of the page belongs to the person
+    // WHY the ./ goes: "./images/sun.svg" is the same file
     // WHY the alt: a picture that has none gets its address from basic.js, and here that is the whole data of the picture
     function picturesScript(pictures) {
         return [
@@ -119,8 +131,9 @@ const LearnerPage = (function () {
             "        const icon = makeIcon(...params);",
             "        const load = icon.load.bind(icon);",
             "        icon.load = file => {",
-            "            load(pictures[file] || file);",
-            "            if (pictures[file] && icon.alt === undefined) icon.imageElement.alt = file;",
+            "            const name = String(file).replace(/^(\\.\\/)+/, \"\");",
+            "            load(pictures[name] || file);",
+            "            if (pictures[name] && icon.alt === undefined) icon.imageElement.alt = name;",
             "        };",
             "        return icon;",
             "    };",

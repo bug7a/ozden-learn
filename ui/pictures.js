@@ -45,7 +45,7 @@ const Pictures = (function () {
     // The ones a code asks for: { name: () => its data address }. A name that is joined ("images/dice" + n) takes all that
     // begin so
     function usedIn(code) {
-        const texts = CodeTokens.of(code).map(({ text }) => text).filter(text => /^["'`]images\//.test(text)).map(text => text.slice(1, -1).split("${")[0]);
+        const texts = CodeTokens.of(code).map(({ text }) => text).filter(text => /^["'`](\.\/)*images\//.test(text)).map(text => text.slice(1, -1).replace(/^(\.\/)+/, "").split("${")[0]);
         const names = [...ready.keys(), ...own.map(name => FOLDER + name)];
         const used = names.filter(name => texts.some(text => name.startsWith(text)));
         return Object.fromEntries(used.map(name => [name, () => ready.has(name) ? PageFile.dataAt(ready.get(name)) : Backend.readPicture(name.replace(FOLDER, ""))]));
@@ -60,22 +60,29 @@ const Pictures = (function () {
         const isKept = kind && (file.size <= LARGE_FILE || kind === "svg" || kind === "gif");
         const isPhoto = kind === "jpg";
         const [kept, ending] = isKept ? [data, kind] : [smaller(picture, isPhoto), isPhoto ? "jpg" : "png"];
-        const name = freeName(plainName(file.name.replace(/\.[^.]*$/, "")) || "picture", ending);
-        await write(name, kept);
-        return FOLDER + name;
+        return FOLDER + await write(plainName(file.name.replace(/\.[^.]*$/, "")) || "picture", ending, kept);
     }
 
-    async function write(name, data) {
-        await Backend.writePicture(name, data);
-        own = [...own, name];
+    // The answer: the free name it got
+    async function write(name, ending, data) {
+        const file = freeName(name, ending);
+        try {
+            await Backend.writePicture(file, data);
+        } catch (error) {
+            // WHY: another tab may have added one with this name since the names were read
+            const names = await Backend.pictureNames();
+            if (!names.includes(file)) throw error;
+            own = names;
+            return write(name, ending, data);
+        }
+        own = [...own, file];
+        return file;
     }
 
     // A picture of a file with work (work-file.js). The answer: the name it has here
     async function take(name, data) {
         if (own.includes(name) && await Backend.readPicture(name) === data) return name;
-        const newName = freeName(...name.split("."));
-        await write(newName, data);
-        return newName;
+        return write(...name.split("."), data);
     }
 
     function dataOf(file) {

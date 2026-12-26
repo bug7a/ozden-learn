@@ -80,7 +80,8 @@ a change of the look goes there first. For Buğra's checkout, read `/Users/bugra
 - A text size on a screen goes through `sized()` / `reading()` (`look.js`): it follows the setting and the window.
 - In a browser two tabs share one work: the one that is worked in goes on, the other one stops writing (`Progress.stop`) and says so.
 - What the frame of the learner may do is written twice, and must stay the same: `rules()` of `page.rs` (the desktop app) and `rules()` of
-  `ui/learner-page.js` (a browser). The probe of the window check tries both.
+  `ui/learner-page.js` (a browser). The probe of the window check tries both. That the page of a frame goes to no other address is a rule of the
+  window around it: `frame-src` in `tauri.conf.json`, `keepFramesHere()` of `ui/learner-page.js` in a browser (a step of `web-check.js`).
 - `Progress.addWork` deletes nothing: of two codes of a lesson the one that is further on stays, the other one becomes an own project.
 - No network, no account, no telemetry. Never relax the rules of `page.rs` or the CSP of `tauri.conf.json` to silence an error: on Windows Tauri
   gives its key for the commands to every frame, and only `connect-src 'none'` keeps the code of a learner from them.

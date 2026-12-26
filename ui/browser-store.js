@@ -46,7 +46,8 @@ const BrowserStore = (function () {
 
     async function writePicture(name, data) {
         if (data.length > LARGEST) throw new Error(tx("The picture is too large"));
-        await ask("readwrite", store => store.put(data, name));
+        // WHY not put: it would take the place of a picture another tab has added under this name
+        await ask("readwrite", store => store.add(data, name));
         shown.set(name, data);
     }
 

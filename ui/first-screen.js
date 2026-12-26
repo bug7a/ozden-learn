@@ -16,6 +16,7 @@ const FIRST_WIDTH = 946;        // the line and the page beside it
 
 function drawFirstScreen(root) {
     let cancelRun = null;
+    const line = app.firstLine ?? FIRST_LINE;
     dragsWindow(startBox({ left: 0, top: 0, width: "100%", height: HEAD_HEIGHT, color: "transparent" }));
         HGroup({ left: 0, top: 0, width: "100%", height: "100%", align: "right center", gap: 4, padding: [EDGE - 8, 0] });
             for (const [language, name] of [["tr", "Türkçe"], ["en", "English"]]) drawLanguage(language, name);
@@ -29,9 +30,10 @@ function drawFirstScreen(root) {
             sentence(tx("Change the color in the line and look at the page."), { fontSize: 16, lineHeight: "26px", textColor: colors.soft, css: { marginTop: "8px", marginBottom: "30px" } });
             // CODE EDITOR: One line
             const editor = CodeEditor({
-                ownUndo: 1, styleName, width: "100%", height: 54, language: CODE_LANGUAGE, value: FIRST_LINE, showLineNumbers: 0, completeWhileTyping: 0, searchable: 0, ariaLabel: tx("Code"),
+                ownUndo: 1, styleName, width: "100%", height: 54, language: CODE_LANGUAGE, value: line, showLineNumbers: 0, completeWhileTyping: 0, searchable: 0, ariaLabel: tx("Code"),
                 style: { box: { border: 2, borderColor: colors.focus, round: 6, color: colors.side }, text: { fontSize: 18, lineHeight: 26, fontFamily: FONT.code, paddingX: 18, paddingY: 12 }, activeLine: { color: "transparent" } },
-                onChange: () => {
+                onChange: self => {
+                    app.firstLine = self.getValue();
                     cancelRun?.();
                     cancelRun = root.after(TYPING_REST, run);
                 },
@@ -63,7 +65,7 @@ function drawFirstScreen(root) {
         run();
     }, true);
     root.whenRemoved = () => runner.close();
-    const caret = FIRST_LINE.indexOf("gold") + "gold".length;
+    const caret = line === FIRST_LINE ? line.indexOf("gold") + "gold".length : line.length;
     editor.focusEditor();
     editor.textareaElem.setSelectionRange(caret, caret);
     run();

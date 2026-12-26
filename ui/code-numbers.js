@@ -29,15 +29,15 @@ const CodeNumbers = (function () {
             made.push({
                 kind: token.text, name: nameOf(tokens, index), at: token.at, line: CodeTokens.positionOf(code, token.at).line,
                 endLine: CodeTokens.positionOf(code, end).line,
-                numbers: numbers.map(({ prop, first, last }) => numberAt(code, prop, first.at, last.at + last.text.length)),
+                numbers: numbers.map(({ prop, value, first, last }) => numberAt(code, prop, value, first.at, last.at + last.text.length)),
                 values: values.map(({ prop, first, last }) => valueAt(code, prop, first.at, last.at + last.text.length)).filter(({ text }) => !text.includes("\n")),
             });
         });
         return made;
     }
 
-    function numberAt(code, prop, start, end) {
-        return { prop, value: Number(code.slice(start, end)), ...CodeTokens.positionOf(code, start), length: end - start };
+    function numberAt(code, prop, value, start, end) {
+        return { prop, value, ...CodeTokens.positionOf(code, start), length: end - start };
     }
 
     const valueAt = (code, prop, start, end) => ({ prop, text: code.slice(start, end), ...CodeTokens.positionOf(code, start), length: end - start });
@@ -96,12 +96,15 @@ const CodeNumbers = (function () {
         return { first: tokens[index], last: tokens[last] };
     }
 
-    // 175 or -20 with nothing calculated around it
+    // 175 or -20 (also "- 20") with nothing calculated around it
     function aloneNumber(tokens, index) {
-        const number = tokens[index].text === "-" ? CodeTokens.nextIndex(tokens, index) : index;
+        const isNegative = tokens[index].text === "-";
+        const number = isNegative ? CodeTokens.nextIndex(tokens, index) : index;
         if (!CodeTokens.isNumber(tokens[number])) return null;
         const after = tokens[CodeTokens.nextIndex(tokens, number)]?.text;
-        return [",", "}", ")"].includes(after) ? { first: tokens[index], last: tokens[number] } : null;
+        if (![",", "}", ")"].includes(after)) return null;
+        const size = Number(tokens[number].text);
+        return { value: isNegative ? -size : size, first: tokens[index], last: tokens[number] };
     }
 
     return { find };

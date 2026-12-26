@@ -17,7 +17,7 @@ const Runner = (function () {
 
     // stage: the box the page is seen in. source: what the page is made of (LearnerPage.open): { lessonKey } for a lesson,
     // { folder, size, pictures(), tellsObjects } for an own project.
-    // on: { shown(), stopped(message, isOpening), checked(results), over(object), objects(rows) }
+    // on: { shown(), stopped(message, isOpening), checked(results, code), over(object), objects(rows) }
     //     isOpening: the code stopped before its page was ready, so the page before it is still there, or none
     function create({ stage, source, on = {} }) {
         let shown = null;
@@ -88,7 +88,7 @@ const Runner = (function () {
             const copy = openCheck({ code, stepIndex }, message => {
                 if (copy !== checking) return;
                 if (isStop(message)) on.stopped?.(message);
-                else if (message.ozdenLearn === "checked" && message.results.length) on.checked(message.results);
+                else if (message.ozdenLearn === "checked" && message.results.length) on.checked(message.results, code);
                 else return;
                 checking.close();
                 checking = null;

@@ -299,6 +299,14 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   uygulama sayfayı ancak kodun hepsi çalışınca değiştirir. Söze “Sayfa ancak kodun hepsi çalışınca değişir” eklendi (`whatRan`, `workplace.js`; `isOpening`, `runner.js`). Sayfa
   göründükten sonra duran kodda (düğme, `loop`) ve hiç başlamayan kodda söz eskisi gibi. Hiç çalışmamış boş sayfanın üstünde “Son çalışan hâli” artık yazmıyor (`hasRun`).
   Kontrolü `window-steps.js` içinde; `node tools/winpc-web.js` geçti (Firefox'un tarayıcı kontrolü ikinci koşuda: ilkinde Firefox sekme açamadı). macOS penceresi, Safari ve WebView2 denenmedi.
+- 2026-12-26, hata taraması (Buğra: “mutlaka düzeltilmesi gereken hata çıkmayana kadar”), 1. tur, on hata:
+  - Gezdiği listeye ekleyen `for ... of` hiç durdurulmuyordu; sorusunda küçük bir fonksiyon olan döngü de bütün kodun korumasını kaldırıyordu. İkisi de artık
+    1 saniyede durur, listeli döngünün kendi açıklaması var.
+  - Tarayıcıda sayfanın kodu başka bir adrese gidip resimleri yanında götürebiliyordu: pencerenin de artık kuralı var (`keepFramesHere()`).
+  - Dosyadan eklenen çalışma kaydedilemezse “eklendi” denmiyor, kaydedilemediği söyleniyor.
+  - Ctrl + Enter yalnız denetlenmiş kodla ilerler ve koda boş satır eklemez.
+  - Pencere büyüyünce ilk satır ve yeni projenin adı silinmiyor; `- 20` sürüklenince `NaN` olmuyor; `./images/...` kaydedilen sayfada da görünüyor; tarayıcının
+    boyut bildirimi (“ResizeObserver loop”) hata sayılmıyor; iki sekmede aynı adla eklenen resim ötekinin yerine geçmiyor.
 
 ## Açık sorular
 

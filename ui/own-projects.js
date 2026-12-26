@@ -86,7 +86,7 @@ function drawOwnProject({ id, room, on }) {
 }
 
 // *** A NEW ONE: its name, and what it starts with
-// form: { name, start }: what is written and chosen so far: it stays when the window gets another size
+// form: { name, start }: what is written and chosen so far (app.newProject): it stays when the window gets another size
 function drawNewProject(form, room) {
     const starts = ["", ...PROJECTS.filter(isLessonDone)];
     if (!starts.includes(form.start)) form.start = "";

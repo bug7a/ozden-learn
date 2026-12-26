@@ -243,6 +243,8 @@ const WindowSteps = (function () {
             firstEditor.insertText(" ");
             runEditMenu("undo");
             expect(firstEditor.getValue() === 'page.color = "tomato";', "the menu does not undo here: " + firstEditor.getValue());
+            draw();         // as with another size of the window
+            expect(app.root.firstEditor.getValue() === 'page.color = "tomato";', "the line is lost with a new draw: " + app.root.firstEditor.getValue());
         },
         async "the language changes the whole window"() {
             press("English");
@@ -565,6 +567,37 @@ const WindowSteps = (function () {
             await picture("3-loop");
             await undoUntil(() => !textsSeen().includes("satırda durduruldu"), "the note goes with the loop");
         },
+        async "every loop without an end is stopped, and the ones with an end run as they are"() {
+            const inStart = lines => "const start = function () {\n" + lines + "\n};\n";
+            const endless = {
+                "a list that grows": "const list = [1];\nfor (const item of list) { list.push(item); }",
+                "a list that grows, without brackets": "const list = [1];\nfor (const item of list) list.push(item);",
+                "a small function in the question": "const list = [1];\nwhile (list.some(function (x) { return x > 0; })) { }",
+                "a loop beside a question that is hard to read": "const x = { if: 1 };\nwhile (x && { if: 1 }) { }",
+            };
+            for (const [name, lines] of Object.entries(endless)) {
+                const { ozdenLearn, line } = await checkedPage("hello", 0, inStart(lines));
+                expect(ozdenLearn === "loop" && line === 3, name + ": " + ozdenLearn + " at line " + line);
+            }
+            const withEnd = {
+                "a loop over a list": "let sum = 0;\nfor (const n of [1, 2, 3]) { if (n === 2) continue; sum += n; }\nif (sum !== 4) throw new Error('it counts ' + sum);",
+                "an else after a loop": "let text = '';\nif (false) for (const n of [1]) text += n; else text = 'else';\nif (text !== 'else') throw new Error('it belongs to the loop');",
+            };
+            for (const [name, lines] of Object.entries(withEnd)) {
+                const { ozdenLearn, text } = await checkedPage("hello", 0, inStart(lines));
+                expect(ozdenLearn === "checked", name + ": " + ozdenLearn + " " + text);
+            }
+            const { text } = await checkedPage("hello", 0, inStart("const price = 5;\nfor (const item of price) { }"));
+            expect(/price/.test(text), "the mistake does not name the list: " + text);
+        },
+        async "a notice of the browser about sizes is no mistake"() {
+            const { ozdenLearn, text } = await checkedPage("hello", 0, 'const start = function () { window.dispatchEvent(new ErrorEvent("error", { message: "ResizeObserver loop completed with undelivered notifications." })); };');
+            expect(ozdenLearn === "checked", ozdenLearn + ": " + text);
+        },
+        async "a negative number with a space is a number"() {
+            const [{ numbers }] = CodeNumbers.find("Box({ left: - 20, top: -5, width: 30 });");
+            expect(numbers.map(({ value }) => value).join() === "-20,-5,30" && numbers[0].length === 4, "the numbers: " + JSON.stringify(numbers));
+        },
         async "hints, then the solution"({ picture }) {
             press("İpucu");
             await picture("4-hint");
@@ -594,6 +627,14 @@ const WindowSteps = (function () {
             await dragNumber("left", "Icon", 40, async () => key("Escape"));
             expect(code() === before, "the code changed");
             await dragNumber("left", "Icon", 50, async (x, y) => pointer("pointerup", window, x, y));
+            await untilPassed();
+            const [right, step] = [code(), kept().step];
+            await dragNumber("left", "Icon", 50, async () => key("Escape"));
+            await untilPassed();
+            await write("}");
+            key("Enter", { ctrlKey: true });
+            expect(kept().step === step, "the keys went on with a code that nobody has checked");
+            await undoUntil(() => code() === right, "the right code again");
             await untilPassed();
         },
         async "the handbook opens the word at the caret, its example runs"({ picture }) {
@@ -665,7 +706,10 @@ const WindowSteps = (function () {
                 expect(alts.length && alts.every(alt => /^images\/[\w-]+\.png$/.test(alt)), "the alt texts of the pictures: " + alts.map(alt => alt.slice(0, 40)).join(", "));
                 const own = await altsOf(await PageFile.htmlOf({ name: "Alt", code: 'const start = function () { const icon = Icon(0, 0, 50, 50); icon.alt = "a cat"; icon.load("images/cat.svg"); };', pictures: { "images/cat.svg": () => "data:image/svg+xml,<svg/>" } }));
                 expect(own.join() === "a cat", "the alt text of the person: " + own.join());
+                const withDot = await altsOf(await PageFile.htmlOf({ name: "Dot", code: 'const start = function () { Icon(0, 0, 50, 50).load("./images/cat.svg"); };', pictures: { "images/cat.svg": () => "data:image/svg+xml,<svg/>" } }));
+                expect(withDot.join() === "images/cat.svg", "./images/cat.svg is not found in the saved page: " + withDot.join());
             }
+            expect(Pictures.usedIn('icon.load("./images/sun.svg")')["images/sun.svg"], "./images/sun.svg does not go into the saved page");
             const withTags = await PageFile.htmlOf({ name: "Tags", code: 'const tags = "</script></SCRIPT><!--";', pictures: {} });
             expect(new DOMParser().parseFromString(withTags, "text/html").body.textContent.trim() === "", "a closing tag in a text of the code ends the script");
             if (!Backend.isDesktop) return;
@@ -810,6 +854,9 @@ const WindowSteps = (function () {
             runEditMenu("undo");
             expect(field.value === "", "the menu does not undo in the name: " + field.value);
             fillField(field, "Çiçek bahçesi");
+            draw();         // as with another size of the window
+            const drawnAgain = document.querySelector('input[aria-label="Its name"]').value;
+            expect(drawnAgain === "Çiçek bahçesi", "the name is lost with a new draw: " + drawnAgain);
             press("Start");
             await until(own, "the own project");
             expect(ownNow().name === "Çiçek bahçesi" && code() === EMPTY_PAGE, "it is not kept: " + JSON.stringify(ownNow()));

@@ -64,7 +64,7 @@ const Progress = (function () {
         timer ||= setTimeout(saveNow, SAVE_DELAY);
     }
 
-    // One write after the other, each with what is kept at its turn: an older text never comes last
+    // One write after the other, each with what is kept at its turn: an older text never comes last. The answer: is it kept?
     function saveNow() {
         clearTimeout(timer);
         timer = 0;
@@ -74,8 +74,10 @@ const Progress = (function () {
                 await Backend.writeProgress(JSON.stringify(kept));
                 clearTimeout(tellTimer);
                 tellTimer = setTimeout(() => { if (!timer) tellState("saved"); }, TELL_DELAY);
+                return true;
             } catch {
                 tellState("failed");
+                return false;
             }
         });
         return writing;

@@ -21,7 +21,7 @@ const EVERY_MEASURE = ["left", "top", "width", "height"];
 // source: what the page of the code is made of (runner.js), and its size.
 // drawLeft(place): makes the left column. drawUnder(): what stands under the page while the code runs.
 // stepToCheck(): the step whose checks look at the page, or -1.
-// on: { change(), shown(), checked(results), dragged(code), endDrag(), refreshLeft(), solution(isTaken), overObject(object), objects(rows) }
+// on: { change(), shown(), checked(results, code), dragged(code), endDrag(isChanged), refreshLeft(), solution(isTaken), overObject(object), objects(rows) }
 // The answer, place: { code, example, stop, slip, book, codeColumn, leftColumn, resultColumn, runner, ... }:
 //     example: the word whose example is on the page, or "". stop: the mistake that is shown, or null. slip: a name that is
 //     written wrong while the page runs (Spelling), or null: only a note under its line, nothing waits for it.
@@ -45,7 +45,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
         },
         overNumber: showNumber,
         dragNumber: dragNumber,
-        endDrag: () => on.endDrag?.(),
+        endDrag: isChanged => on.endDrag?.(isChanged),
         solution: isTaken => on.solution?.(isTaken),
     } });
     const leftColumn = place.leftColumn = drawLeft(place);
@@ -60,7 +60,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
             if (!place.example) whenTypingRests(showSlip);
         },
         stopped: (message, isOpening = false) => whenTypingRests(() => showStop(message, isOpening)),
-        checked: results => on.checked?.(results),
+        checked: (results, checkedCode) => on.checked?.(results, checkedCode),
         objects: rows => on.objects?.(rows),
         over(object) {
             const isMine = object && !place.example;
@@ -220,7 +220,8 @@ function stopOf(message, code, isOpening) {
     if (message.ozdenLearn === "loop") {
         const { text, detail } = Mistakes.explainLoop(message);
         return { line: message.line, name: "", text, detail, tone: "amber", title: tx("The code was stopped at line {line}", { line: message.line }),
-            advice: tx("A loop goes on while its question is true. Something in it must change the answer.") };
+            advice: message.isOfList ? tx("This loop goes through a list. When something in it adds to the same list, the loop has no end.")
+                : tx("A loop goes on while its question is true. Something in it must change the answer.") };
     }
     const { text, name, line } = Mistakes.explain(message, code);
     return { line, name, text, detail: message.text, tone: "danger", title: line ? tx("The code stopped at line {line}", { line }) : tx("The code stopped"),

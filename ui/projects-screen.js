@@ -20,7 +20,6 @@ function drawProjectsScreen(root) {
     const { projects } = app;       // { list, own }: which list is open, and the own project that is chosen in it
     let lesson = lessonToShow();
     let preview = null;
-    const form = { name: "", start: "" };
 
     // BOX: The lists
     const side = startBox({ left: 0, top: 0, width: PROJECT_LIST_WIDTH, height: "100%", color: colors.side, css: { borderRight: "1px solid " + colors.line, boxSizing: "border-box" } });
@@ -83,7 +82,7 @@ function drawProjectsScreen(root) {
         const room = { width: place.width - 2 * PROJECT_EDGE, height: page.height - HEAD_HEIGHT };
         createIn(content, () => {
             if (projects.list !== "own") preview = drawChosenLesson(OzdenLessons[lesson], room);
-            else if (chosenOwn() === NEW_PROJECT) drawNewProject(form, room);
+            else if (chosenOwn() === NEW_PROJECT) drawNewProject(app.newProject, room);
             else preview = drawOwnProject({ id: projects.own, room, on: { choose: chooseOwn } });
         });
     }

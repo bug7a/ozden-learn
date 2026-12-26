@@ -19,6 +19,7 @@
 
 "use strict";
 
+const http = require("http");
 const chrome = require("../../../test/_chrome.js");
 const { launch, prepare, browserName } = require("./_browser.js");
 
@@ -77,6 +78,42 @@ const STEPS = {
         expect(!kept.text.includes("data:image"), "the picture takes the room of the code");
         await again.evaluate(() => Pictures.remove("images/cat.png"));
         expect(await (await open()).evaluate(() => Pictures.own().length === 0), "a deleted picture is there again");
+    },
+    // WHY a server: a frame that went away leaves nothing in the window to look at
+    async "the page of a code can not go to another address"({ open }) {
+        const asked = [];
+        const server = http.createServer((request, answer) => {
+            asked.push(request.url);
+            answer.end("here");
+        });
+        await new Promise(done => server.listen(0, "127.0.0.1", done));
+        const page = await open();
+        const ways = ["location.href = address;", "const link = document.createElement('a'); link.href = address; document.body.append(link); link.click();"];
+        for (const [index, way] of ways.entries()) {
+            const address = "http://127.0.0.1:" + server.address().port + "/way" + index;
+            await page.evaluate(async code => {
+                const hasRun = new Promise(done => { window.addEventListener("message", event => { if (event.data === "it goes") done(); }); });
+                const container = document.createElement("div");
+                document.body.append(container);
+                LearnerPage.open({ ...ownSource(), mode: "show", pictures: Pictures.addresses(), code, basicFiles: Runner.FILES, container, onMessage() {} });
+                await hasRun;
+                await new Promise(done => setTimeout(done, 700));
+                container.remove();
+            }, "const start = function () { const address = " + JSON.stringify(address) + "; window.parent.postMessage('it goes', '*'); " + way + " };");
+        }
+        server.close();
+        expect(!asked.length, "it reached " + asked.join(", "));
+    },
+    async "two tabs add a picture with the same name, and both are kept"({ open }) {
+        const [first, second] = [await open(), await open()];
+        const add = (page, text) => page.evaluate(data => Pictures.take("two-tabs.png", data), "data:image/png;base64," + Buffer.from(text).toString("base64"));
+        expect(await add(first, "one") === "two-tabs.png" && await add(second, "other") === "two-tabs-2.png", "the second one has the name of the first");
+        const kept = await (await open()).evaluate(async () => {
+            const texts = ["two-tabs.png", "two-tabs-2.png"].map(name => atob(BrowserStore.picture(name).split(",")[1]));
+            for (const name of Pictures.own()) await Pictures.remove(name);
+            return texts.join();
+        });
+        expect(kept === "one,other", "what is kept: " + kept);
     },
     async "of two tabs only the one that is worked in goes on"({ open }) {
         const [first, second] = [await open(), await open()];
@@ -244,6 +281,9 @@ const STEPS = {
             await Progress.saveNow();
         });
         await seen(page, "Kaydedilemedi");
+        await page.evaluate(() => addWork(new File([JSON.stringify({ app: "Ozden Learn", form: 1, projects: {}, own: { other: { name: "From there", code: "", changedAt: 1 } }, pictures: {} })], "work.json")));
+        await seen(page, "Dosyadaki çalışmalar açıldı ama kaydedilemedi");
+        await page.evaluate(() => openProject("dice"));
         expect(await page.evaluate(() => app.root.lesson.codeColumn.editor.getValue()) === "// not kept", "the code is gone");
     },
     async "a tablet that is held upright shows the whole window, smaller"({ open }) {

@@ -20,6 +20,7 @@ function drawLessonScreen(root, key) {
     let step = basic.clamp(saved.step, 0, ownStep);     // WHY: a lesson may have had more steps when it was kept
     let opened = step;          // the step whose text is open: one that is done can be read again
     let results = [];
+    let checkedCode = "";      // the code the results are of: while a person types or drags a number it is not the one that is there
     let cancelDragCheck = null;
     let solution = "";
     let lblSavedFile = null;
@@ -46,7 +47,11 @@ function drawLessonScreen(root, key) {
                 cancelDragCheck?.();
                 if (step < ownStep) cancelDragCheck = root.after(DRAG_REST, () => place.runner.check({ code, stepIndex: step }));
             },
-            endDrag: () => cancelDragCheck?.(),
+            endDrag(isChanged) {
+                cancelDragCheck?.();
+                // WHY: a number that is let go where it began changes nothing, so nothing else would look at the code again
+                if (!isChanged && step < ownStep && checkedCode !== place.code) place.runner.check({ code: place.code, stepIndex: step });
+            },
             solution: answerSolution,
             refreshLeft: refreshLesson,
         },
@@ -57,8 +62,9 @@ function drawLessonScreen(root, key) {
         Progress.setProject(key, { step, done, code: place.code, hints });
     }
 
-    function takeResults(newResults) {
+    function takeResults(newResults, code) {
         results = newResults;
+        checkedCode = code;
         if (isPassedNow() && done <= step) {
             done = step + 1;
             keep();
@@ -78,7 +84,7 @@ function drawLessonScreen(root, key) {
 
     // *** THE WAY THROUGH THE LESSON
     function goToNextStep() {
-        if (step === ownStep || place.stop || !isPassedNow()) return;
+        if (step === ownStep || place.stop || !isPassedNow() || checkedCode !== place.code) return;
         const before = stepNow().solution(say);
         const own = CodeMerge.withoutTasks(place.code, stepNow().opening(say));
         step++;
@@ -148,11 +154,13 @@ function drawLessonScreen(root, key) {
         } });
     }
 
+    // WHY before the editor gets it (true): it would open a new line, and the code would not be the one that was checked
     root.listenTo(window, "keydown", (self, event) => {
         if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
         event.preventDefault();
+        event.stopImmediatePropagation();
         goToNextStep();
-    });
+    }, true);
     if (!Progress.projectOf(key)) keep();
     refreshLesson();
     place.refreshUnder();

@@ -26,7 +26,7 @@ function codeStyle() {
     };
 }
 
-// on: { change(code), overNumber(call, number or null), dragNumber(call, number, value), endDrag(), solution(isTaken) }
+// on: { change(code), overNumber(call, number or null), dragNumber(call, number, value), endDrag(isChanged), solution(isTaken) }
 function drawCodeColumn({ code, on }) {
     const column = startBox({ left: 0, top: 0, height: "100%", color: colors.ground });
         // BOX: The title bar
@@ -191,8 +191,9 @@ function drawCodeColumn({ code, on }) {
             return;
         }
         leaveNumber();
-        on.endDrag();
-        if (isKept && value !== number.value) column.replace(number, String(value));
+        const isChanged = isKept && value !== number.value;
+        on.endDrag(isChanged);
+        if (isChanged) column.replace(number, String(value));
         else on.dragNumber(call, number, number.value);
     }
 
