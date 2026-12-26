@@ -66,7 +66,8 @@ function drawLessonScreen(root, key) {
     function takeResults(newResults, code) {
         results = newResults;
         checkedCode = code;
-        if (isPassedNow() && done <= step) {
+        // WHY the same code: a dragged number is looked at before it is written, and may be put back
+        if (isPassedNow() && done <= step && code === place.code) {
             done = step + 1;
             keep();
             refreshLesson();

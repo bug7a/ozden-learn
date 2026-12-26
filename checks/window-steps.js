@@ -661,6 +661,39 @@ const WindowSteps = (function () {
             await sleep(200);
             expect(code() === before && !isOff("Sonraki adım"), "the checks are the ones of the dragged number");
         },
+        async "a number that is only tried finishes no step, and an example has no goal of the lesson over it"() {
+            const [before, was] = [code(), { ...kept() }];
+            const overlay = () => lesson().resultColumn.stage.elem.parentElement.lastElementChild;
+            Progress.setProject("dice", { done: was.step, code: before.replace("left: 325", "left: 275") });
+            openProject("dice");
+            messages.length = 0;
+            await until(() => overlay().childElementCount && messages.some(message => message.ozdenLearn === "checked"), "what is missing, over the page");
+            const line = code().split("\n").findIndex(text => text.includes("Icon({"));
+            lesson().codeColumn.placeCaret(line + 1, code().split("\n")[line].indexOf("Icon") + 2);
+            key("F1");
+            await until(() => hasButton("Örneği dene"), "the page of the word");
+            press("Örneği dene");
+            await until(() => hasButton("Kendi sayfama dön") && !overlay().childElementCount, "the example without the goal of the lesson");
+            press("Kendi sayfama dön");
+            press("Derse dön");
+            await until(() => overlay().childElementCount, "the goal again");
+            await dragNumber("left", "Icon", 50, async () => {
+                await until(() => !isOff("Sonraki adım"), "the tried number is right");
+                key("Escape");
+            });
+            await until(() => isOff("Sonraki adım"), "the checks of the code");
+            expect(kept().done === was.step, "a number that was put back has finished the step");
+            await dragNumber("left", "Icon", 50, async (x, y) => {
+                editor().focusEditor();
+                editor().insertText(" ");
+                const typed = code();
+                pointer("pointerup", window, x, y);
+                expect(code() === typed, "the number is written into another place: " + code());
+            });
+            Progress.setProject("dice", { done: was.done, code: before });
+            openProject("dice");
+            await untilPassed();
+        },
         async "the handbook opens the word at the caret, its example runs"({ picture }) {
             const line = code().split("\n").findIndex(text => text.includes("Icon({"));
             lesson().codeColumn.placeCaret(line + 1, code().split("\n")[line].indexOf("Icon") + 2);
@@ -1142,7 +1175,7 @@ const WindowSteps = (function () {
             expect(Pictures.own().sort().join() === "images/cat-2-2.png,images/cat-2.png,images/cat.png", "the pictures: " + Pictures.own().join());
 
             // What is saved can be added again, and brings nothing new
-            const { saveWork } = Backend;
+            const { saveWork: saveWorkNow } = Backend;
             let saved = "";
             Backend.saveWork = async (name, text) => {
                 expect(/^ozden-learn-\d{4}-\d\d-\d\d\.json$/.test(name), "the name of the file: " + name);
@@ -1152,7 +1185,7 @@ const WindowSteps = (function () {
             press("Settings");
             press("Save all my work as a file");
             await untilText("Your work is in the file ozden-learn-");
-            Backend.saveWork = saveWork;
+            Backend.saveWork = saveWorkNow;
             const count = codes().length;
             await chooseFile(added);
             await untilText("The work of the file is here now");
@@ -1161,6 +1194,18 @@ const WindowSteps = (function () {
             await untilText("The work of the file is here now");
             expect(codes().length === count && Pictures.own().length === 3, "the same work came twice: " + codes().join(" | "));
             if (Backend.isDesktop) expect(await Backend.saveWork("work.json", saved) === "work.json", "the file is not saved");
+
+            // A picture can not be read: the code is saved all the same
+            const { readPicture } = Backend;
+            Backend.readPicture = name => name === "cat.png" ? Promise.reject(new Error("gone")) : readPicture(name);
+            Backend.saveWork = async (name, text) => {
+                saved = text;
+                return name;
+            };
+            await saveWork();
+            Object.assign(Backend, { readPicture, saveWork: saveWorkNow });
+            await untilText("but these pictures could not be read: cat.png");
+            expect(JSON.parse(saved).own[mine].code === before && !JSON.parse(saved).pictures["cat.png"], "what is saved without the picture: " + saved.slice(0, 200));
 
             // The pictures have no room: the code comes all the same
             const { writePicture } = Backend;

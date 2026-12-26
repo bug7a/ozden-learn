@@ -54,7 +54,7 @@ function createWorkplace(root, { code, source, drawLeft, drawUnder, stepToCheck 
         shown() {
             forgetNote();
             codeColumn.clearStop();
-            resultColumn.showOver({ isOld: false, hasRun: true, measured: null });
+            resultColumn.showOver({ isOld: false, hasRun: true, isExample: !!place.example, measured: null });
             on.shown?.();
             refreshUnder();
             if (!place.example) whenTypingRests(showSlip);

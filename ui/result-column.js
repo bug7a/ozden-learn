@@ -79,19 +79,20 @@ function drawResultColumn({ size, on }) {
     column.closeLarge = () => setLarge(false);
 
     // *** OVER THE PAGE: only one of them at a time, the last thing asked for
-    let overlayState = { goal: null, gap: null, measured: null, isOld: false, hasRun: false };
+    let overlayState = { goal: null, gap: null, measured: null, isOld: false, hasRun: false, isExample: false };
     column.showOver = values => {
         overlayState = { ...overlayState, ...values };
         drawOverlay();
     };
 
     function drawOverlay() {
-        const { goal, gap, measured, isOld, hasRun } = overlayState;
+        const { goal, gap, measured, isOld, hasRun, isExample } = overlayState;
         frameBox.overlay.children.slice().forEach(child => child.remove());
         frameBox.stage.opacity = isOld ? .4 : 1;
         if (isOld && !hasRun) return;     // the code has not run once: the page is empty, not old
         if (isOld) createIn(frameBox.overlay, () => Label({ left: 0, bottom: 14, width: "100%", height: "auto", plainText: tx("As it last ran"), textAlign: "center", fontSize: 12, textColor: Black(.6) }));
         else if (measured) Measures.draw(frameBox.overlay, scale, measured.objects, measured.props, measured.name);
+        else if (isExample) return;       // the goal and the gap are the ones of the lesson
         else if (gap) Measures.drawGap(frameBox.overlay, scale, gap);
         else if (goal) Measures.drawGoal(frameBox.overlay, scale, goal);
     }

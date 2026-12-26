@@ -18,12 +18,22 @@ const WorkFile = (function () {
     const PICTURE_DATA = /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/]+=*$/;
     const PICTURE_IN_CODE = /images\/([a-z0-9-]+\.[a-z]+)/g;
 
+    // The answer: { name, missing }: the name of the file, none when it was given up, and the pictures that could not be read.
+    // WHY they do not stop it: the code is worth more than a picture
     async function save() {
         const { projects, own } = Progress.work();
         const pictures = {};
-        for (const file of Pictures.own()) pictures[Pictures.nameIn(file)] = await Pictures.sourceOf(file);
+        const missing = [];
+        for (const file of Pictures.own()) {
+            try {
+                pictures[Pictures.nameIn(file)] = await Pictures.sourceOf(file);
+            } catch {
+                missing.push(Pictures.nameIn(file));
+            }
+        }
         const day = new Date().toLocaleDateString("sv");     // WHY "sv": 2026-12-31, the day of this computer
-        return Backend.saveWork("ozden-learn-" + day + ".json", JSON.stringify({ app: APP, form: FORM, projects, own, pictures }));
+        const name = await Backend.saveWork("ozden-learn-" + day + ".json", JSON.stringify({ app: APP, form: FORM, projects, own, pictures }));
+        return { name, missing };
     }
 
     // text: of a file save() has made. It throws when it is something else, before anything has changed. The answer: the

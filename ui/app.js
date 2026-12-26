@@ -175,8 +175,9 @@ function onSizeKey(event) {
 // *** ALL THE WORK AS A FILE
 async function saveWork() {
     try {
-        const name = await WorkFile.save();
-        if (name) tellNote(tx("Your work is in the file {name}", { name }));
+        const { name, missing } = await WorkFile.save();
+        if (name && missing.length) tellNote(tx("Your work is in the file {name}, but these pictures could not be read: {names}", { name, names: missing.join(", ") }));
+        else if (name) tellNote(tx("Your work is in the file {name}", { name }));
     } catch (error) {
         tellNote(tx("The file could not be saved: {reason}", { reason: error.message || error }));
     }

@@ -71,6 +71,7 @@ function drawCodeColumn({ code, on }) {
     }
 
     function forgetMarks() {
+        dropDrag();
         calls = null;
         numberAtMouse = null;
         note = null;
@@ -178,6 +179,13 @@ function drawCodeColumn({ code, on }) {
             endGroup();
             return tag;
         });
+    }
+
+    // WHY: the code has changed under a number that is still held, so its place is not the one of the number any more
+    function dropDrag() {
+        if (!drag) return;
+        drag = null;
+        on.endDrag(true);
     }
 
     function endDrag(isKept) {
