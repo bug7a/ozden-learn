@@ -14,7 +14,7 @@ mod kept;
 mod menu;
 mod page;
 mod pictures;
-#[cfg(any(test, not(feature = "window-check")))]
+#[cfg(not(feature = "window-check"))]
 mod snap;
 
 use kept::Kept;
