@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bismillah
+     The MSIX package of Ozden Learn for the Microsoft Store (tools/make-msix.ps1 packs it, .github/workflows/msix.yml
+     makes and tries it). Identity: the values Partner Center gives the reserved name (Product management > Product
+     identity); NotReserved until then. {VERSION}: the version of the release, x.y.z.0.
+     WHY runFullTrust: Ozden Learn is a desktop program (its own window and files), not a sandboxed app; the Store
+     accepts it for a packaged desktop program. WHY no internetClient: the app connects to nothing. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="NotReserved.OzdenLearn" Publisher="CN=E1077FEB-267E-4D80-AB2E-C9F27A28FD0E" Version="{VERSION}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Ozden Learn</DisplayName>
+    <PublisherDisplayName>Bugra Ozden</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="tr-tr" />
+  </Resources>
+
+  <Applications>
+    <Application Id="OzdenLearn" Executable="ozden-learn.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Ozden Learn"
+        Description="Learn to write code by making small projects"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
