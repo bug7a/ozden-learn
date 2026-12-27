@@ -88,6 +88,7 @@ const TURKISH = {
     "The three parts of a `for` need `;` between them, not a comma.": "`for` içindeki üç bölümün arasına virgül değil `;` gelir.",
     "Something in this line is not there yet when it is used.": "Bu satırda kullanılan bir şey henüz yok.",
     "A `const` keeps its first value. A name that changes needs `let`.": "`const` ilk değerini korur. Değişecek ad `let` ister.",
+    "This line calls a function that comes back here again and again, without an end.": "Bu satır bir fonksiyonu çağırıyor, o da durmadan yine buraya dönüyor: bunun sonu yok.",
     "The code can not go on at this line.": "Kod bu satırdan öteye gidemiyor.",
     "The `{sign}` opened at line {line} is not closed.": "{line}. satırda açılan `{sign}` kapanmamış.",
     "The line can not be read. A comma, a quote or a bracket may be missing here or one line above.": "Satır okunamıyor. Burada ya da bir üst satırda virgül, tırnak ya da parantez eksik olabilir.",

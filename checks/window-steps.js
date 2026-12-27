@@ -1054,6 +1054,21 @@ const WindowSteps = (function () {
             expect(textsSeen().includes("As it last ran"), "the page before the mistake is not told as old");
             await undoUntil(() => textsSeen().includes("On the page"), "the list again");
         },
+        async "a function that calls itself without an end is told at the line of the call"() {
+            const before = code();
+            // [the code, the line that calls]
+            const CASES = [
+                ["const start = function () {\n\n    page.color = \"gold\";\n    start();\n\n};\n", 4],
+                ["const start = function () {\n    draw(1);\n};\n\nconst draw = function (n) {\n    Box({ left: n, top: 0 });\n    draw(n + 1);\n};\n", 7],
+            ];
+            for (const [text, line] of CASES) {
+                own().codeColumn.change(text);
+                await untilText("The code stopped at line " + line);
+                expect(textsSeen().includes("without an end"), "it does not say why");
+            }
+            own().codeColumn.change(before);
+            await until(() => textsSeen().includes("On the page"), "the list again");
+        },
         async "a project that opens with a mistake does not call its empty page the last one"() {
             const before = code();
             own().codeColumn.change(before + "\npge();");

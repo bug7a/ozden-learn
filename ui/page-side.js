@@ -18,6 +18,7 @@ const OzdenLearn = (function () {
     const LONGEST_FILE = 2000;      // ms: a picture that has not come until then is taken as missing
     const CODE_NAME = "code.js";    // the name of the learner's code in the errors of Chrome
     let codeAddress = "";           // its name in the ones of WebKit
+    const IS_ENDLESS_CALL = /call stack|recursion/;     // "Maximum call stack size exceeded", in Firefox "too much recursion"
     let runBegan = 0;
     let hasStopped = false;
     let clock = null;               // the time of the hidden copy
@@ -118,11 +119,19 @@ const OzdenLearn = (function () {
 
     // A mistake may come out in basic.js: its line is then the one of the learner that called it
     function lineOf(event) {
+        if (IS_ENDLESS_CALL.test(event.message)) return lineOfCall(event.error?.stack) || event.lineno;
         if (event.filename.endsWith(CODE_NAME) || event.filename === codeAddress) return event.lineno;
         const called = lineInStack(event.error?.stack);
         if (called) return called;
         // WHY: code that can not be read never ran, so its mistake carries no name of a file, but its line is right
         return event.error instanceof SyntaxError ? event.lineno : 0;
+    }
+
+    // The line that calls again and again: the first one that stands in the stack twice. WHY not the line of the mistake: it is
+    // where the room for one more call ended, in any line of the function or, in Chrome, in line 1
+    function lineOfCall(stack) {
+        const lines = [CODE_NAME, codeAddress].flatMap(name => String(stack).split(name + ":").slice(1).map(text => parseInt(text, 10)));
+        return lines.find((line, index) => lines.indexOf(line) < index) || lines[0] || 0;
     }
 
     // Asked at every turn of every loop (loop-guard.js). seen: the values of its question; a for of a list has none

@@ -400,7 +400,7 @@ mod check {
     use std::{error::Error, sync::Arc, time::Instant};
 
     const LONGEST_STEP: Duration = Duration::from_secs(20);
-    const LONGEST_RUN: Duration = Duration::from_secs(90);
+    const LONGEST_RUN: Duration = Duration::from_secs(120);
 
     /// The screen of winpc nobody works at: left, top, width, height (_ai-tools/winpc-window.sh of OzdenUI)
     pub fn free_screen() -> Option<[f64; 4]> {

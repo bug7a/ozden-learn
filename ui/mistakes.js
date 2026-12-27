@@ -27,6 +27,7 @@ const Mistakes = (function () {
     const NO_CHANGE = [/Assignment to constant variable/, /Attempted to assign to readonly property/, /invalid assignment to const/];
     const TWICE = [/Identifier '([\p{L}\p{M}\p{N}_$]+)' has already been declared/u, /Can't create duplicate variable[^']*'([\p{L}\p{M}\p{N}_$]+)'/u,
         /Cannot declare a \w+ variable twice: '([\p{L}\p{M}\p{N}_$]+)'/u, /redeclaration of (?:non-configurable global property|\w+) ([\p{L}\p{M}\p{N}_$]+)/u];
+    const ENDLESS_CALL = [/Maximum call stack/, /too much recursion/];
     const SYNTAX = [/SyntaxError/];
     const OF_JSON = /JSON/;     // JSON.parse() says SyntaxError too, but of a text, while the code runs
 
@@ -45,6 +46,7 @@ const Mistakes = (function () {
         if (twice) return explainTwice(twice[1], code, line);
         if (matchOf(text, OF_NOTHING)) return { text: tx("Something in this line is not there yet when it is used."), name: "", line };
         if (matchOf(text, NO_CHANGE)) return { text: tx("A `const` keeps its first value. A name that changes needs `let`."), name: "", line };
+        if (matchOf(text, ENDLESS_CALL)) return { text: tx("This line calls a function that comes back here again and again, without an end."), name: "", line };
         if (matchOf(text, SYNTAX)) return explainSigns(text, code, line);
         return { text: tx("The code can not go on at this line."), name: "", line };
     }
