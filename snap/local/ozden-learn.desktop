@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ozden Learn
+Comment=Learn to write code by making small projects
+Comment[tr]=Küçük projeler yaparak kod yazmayı öğren
+Exec=ozden-learn
+Icon=${SNAP}/meta/gui/icon.png
+Terminal=false
+Categories=Education;ComputerScience;
+Keywords=code;coding;programming;learn;lessons;javascript;yazılım;kodlama;
+StartupWMClass=ozden-learn

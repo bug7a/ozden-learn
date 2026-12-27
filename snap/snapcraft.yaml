@@ -1,0 +1,96 @@
+# Bismillah
+#
+# snapcraft.yaml - Ozden Learn
+# THE SNAP OF THE SNAP STORE (the App Center of Ubuntu), built from the code by snapcraft, for amd64 and arm64. The
+# window takes GTK and WebKitGTK from the GNOME runtime of the store (the gnome extension: its content snap and its
+# layouts), so the snap holds only the app and its license files. It is built and tried by .github/workflows/snap.yml;
+# its files are uploaded to the store by hand (snapcraft upload --release=stable ozden-learn_X.Y.Z_amd64.snap).
+#     snapcraft            (on Ubuntu 24.04: in LXD, or snapcraft --destructive-mode)
+#
+# Started Date: December 2026
+# Webpage: https://bug7a.github.io/
+#
+# Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+# Licensed under the Apache License, Version 2.0
+# SPDX-License-Identifier: Apache-2.0
+
+name: ozden-learn
+title: Ozden Learn
+base: core24
+# The version of src-tauri/Cargo.toml (override-pull)
+adopt-info: ozden-learn
+summary: Learn to write code by making small projects
+description: |
+  Ozden Learn is a free app for people who have never written code. You make sixteen small projects, from a button that
+  writes "Hello world" to a snake game, and the page you make runs beside your code while you type. In English and
+  Turkish.
+
+  - A number in the code is a measure on the page, in the same color. Drag a number, and the thing moves.
+  - A step is done when the page does what it should: your names and your way may be other ones.
+  - Mistakes are told in plain words, under the line they are in. A loop that never ends is stopped.
+  - Hints before the solution, and a handbook for every word (F1).
+  - Pages of your own: ready pieces put a few lines into your code, which you then change. Every finished page is saved
+    as one file that opens in any browser.
+
+  The code is plain JavaScript with basic.js, a small library that needs no HTML and no CSS. No account, no telemetry,
+  and no internet connection: the app does not ask for the permission of the network.
+
+  Your work is kept in the folder of the snap. Removing the snap removes it too: Settings, "Save all my work as a file"
+  keeps a copy. To save on a USB drive, give the permission once in the App Center or in a terminal:
+  snap connect ozden-learn:removable-media
+license: Apache-2.0
+website: https://bug7a.github.io/ozden-learn/
+source-code: https://github.com/bug7a/ozden-learn
+issues: https://github.com/bug7a/ozden-learn/issues
+contact: https://github.com/bug7a/ozden-learn/issues
+icon: src-tauri/icons/128x128@2x.png
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  ozden-learn:
+    command: usr/bin/ozden-learn
+    extensions: [gnome]
+    desktop: usr/share/applications/ozden-learn.desktop
+    common-id: io.github.bug7a.ozden-learn
+    # WHY no dbus slot: the store would hold the snap for a review by people; in a snap a second start finds the open
+    # window with a file (src-tauri/src/snap.rs)
+    # WHY no network: the app connects to nothing, and the code of a learner has no way out of it either
+    plugs:
+      # A finished page, the file with all the work, a picture (not from the hidden folders of the home folder)
+      - home
+      # The same on a USB drive (connected by the person)
+      - removable-media
+
+parts:
+  ozden-learn:
+    plugin: nil
+    source: .
+    build-snaps: [rustup]
+    # WHY these: the app is built as the .deb is, against the WebKitGTK of Ubuntu (override-build)
+    build-packages: [build-essential, pkg-config, libwebkit2gtk-4.1-dev]
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n 1)"
+    # WHY tauri/custom-protocol: what `cargo tauri build` adds, the page from the files built into the app (not a dev
+    # server). WHY usr/lib/Ozden Learn: Tauri looks for the resources (the license files) in ../lib/<productName>
+    # next to the program, as in the .deb.
+    # WHY unset: the gnome extension points the build at its SDK (PATH, PKG_CONFIG_PATH, LD_LIBRARY_PATH with its own
+    # libc), which rustup and cargo can not run with; at run time the app takes the same libraries from the GNOME runtime
+    override-build: |
+      unset LD_LIBRARY_PATH PKG_CONFIG_PATH
+      PATH="$(echo "$PATH" | tr ':' '\n' | grep -v '^/snap/gnome-' | paste -sd ':')"
+      export PATH
+      rustup toolchain install stable --profile minimal
+      rustup default stable
+      cargo build --release --locked -p ozden-learn --features tauri/custom-protocol
+      install -Dm755 target/release/ozden-learn "$CRAFT_PART_INSTALL/usr/bin/ozden-learn"
+      resources="$CRAFT_PART_INSTALL/usr/lib/Ozden Learn"
+      install -Dm644 LICENSE "$resources/LICENSE.txt"
+      install -Dm644 NOTICE "$resources/NOTICE.txt"
+      install -Dm644 THIRD-PARTY-NOTICES.txt "$resources/THIRD-PARTY-NOTICES.txt"
+      install -Dm644 snap/local/ozden-learn.desktop "$CRAFT_PART_INSTALL/usr/share/applications/ozden-learn.desktop"

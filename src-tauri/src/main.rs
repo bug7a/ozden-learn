@@ -14,6 +14,8 @@ mod kept;
 mod menu;
 mod page;
 mod pictures;
+#[cfg(any(test, not(feature = "window-check")))]
+mod snap;
 
 use kept::Kept;
 use pictures::Pictures;
@@ -111,6 +113,10 @@ fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
 
 #[cfg(all(not(any(target_os = "macos", windows)), not(feature = "window-check")))]
 fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
+    // WHY: the xdg-open of a snap opens addresses of the web, no folder
+    if snap::folder().is_some() {
+        return tauri_plugin_opener::reveal_item_in_dir(path).map_err(std::io::Error::other);
+    }
     std::process::Command::new("xdg-open")
         .arg(path.parent().unwrap_or(path))
         .spawn()
@@ -213,7 +219,13 @@ fn place_of(app: &AppHandle, name: &str) -> Reply<Option<PathBuf>> {
 fn folder() -> Option<PathBuf> {
     std::env::var_os("OZDEN_LEARN_CONFIG_DIR")
         .map(PathBuf::from)
-        .or_else(|| Some(dirs::config_dir()?.join("io.github.bug7a.ozden-learn")))
+        .or_else(|| {
+            Some(
+                snap::folder()
+                    .or_else(dirs::config_dir)?
+                    .join("io.github.bug7a.ozden-learn"),
+            )
+        })
 }
 
 // WHY never the folder of the person: the check goes through a whole project and writes at each step
@@ -253,6 +265,15 @@ fn save_then_exit(app: &AppHandle) {
 fn main() {
     let mut context = tauri::generate_context!();
     let folder = folder().expect("The folder of the settings is not known");
+    // In a snap: one window (snap.rs). WHY it opens also when the lock can not be asked for: no window at all is worse
+    #[cfg(not(feature = "window-check"))]
+    let place = snap::folder().map(|_| snap::take_place(&folder));
+    #[cfg(not(feature = "window-check"))]
+    if matches!(place, Some(Ok(None))) {
+        return;
+    }
+    #[cfg(not(feature = "window-check"))]
+    let called_in = place.is_some().then(|| folder.clone());
     let pictures = Pictures::new(folder.clone());
     let kept = Kept::new(folder);
     let ground = frame::first_ground(&kept);
@@ -286,9 +307,17 @@ fn main() {
         .manage(Mutex::new(page::Pages::default()));
     // WHY first: a second start gives way to the open window; two of them would write over each other's code
     #[cfg(not(feature = "window-check"))]
-    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
-        frame::bring_forward(app)
-    }));
+    let builder = if let Some(folder) = called_in {
+        builder.setup(|app| {
+            let app = app.handle().clone();
+            snap::listen(folder, move || frame::bring_forward(&app));
+            Ok(())
+        })
+    } else {
+        builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            frame::bring_forward(app)
+        }))
+    };
     #[cfg(target_os = "macos")]
     let builder = builder
         .menu(move |app| menu::make(app, &language))

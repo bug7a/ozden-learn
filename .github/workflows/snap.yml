@@ -1,0 +1,130 @@
+# Bismillah
+#
+# snap.yml - Ozden Learn
+# THE SNAP OF THE SNAP STORE (snap/snapcraft.yaml), built from the code of the commit for amd64 and arm64 and tried on
+# a clean Ubuntu 24.04 of each, as the store would give it: installed with its GNOME runtime (from the store), started
+# on a virtual screen (it must still run after 20 s; a picture of the screen is kept) and started a second time (the
+# second one gives way to the open window). The window check runs inside the snap too (a build with --features
+# window-check, amd64): all the lessons and the own projects in WebKitGTK, in the confinement of the snap. The denials of
+# AppArmor are printed. The snaps are kept with the run, to be uploaded to the store by hand:
+#     gh workflow run snap.yml                   (the code of main)
+#     gh workflow run snap.yml --ref v0.1.7      (the code of a release)
+#     snapcraft upload --release=stable ozden-learn_0.1.7_amd64.snap
+#
+# Started Date: December 2026
+# Webpage: https://bug7a.github.io/
+#
+# Copyright 2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+# Licensed under the Apache License, Version 2.0
+# SPDX-License-Identifier: Apache-2.0
+
+name: Snap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # WHY: the runners have no graphics card; WebKitGTK draws the page without it
+  WEBKIT_DISABLE_DMABUF_RENDERER: 1
+  LIBGL_ALWAYS_SOFTWARE: 1
+
+jobs:
+
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: snapcore/action-build@v1
+        id: snap
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: snap-${{ matrix.arch }}
+          path: ${{ steps.snap.outputs.snap }}
+
+  try:
+    name: Try ${{ matrix.arch }}
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: snap-${{ matrix.arch }}
+          path: snap-file
+
+      - name: Install it
+        run: ./tools/snap-check.sh install snap-file/*.snap
+
+      - name: A screen, a session bus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb x11-apps imagemagick
+          ./tools/snap-check.sh session
+
+      - name: It starts, keeps running, and a second start gives way to it
+        run: ./tools/snap-check.sh start
+
+      - name: The denials of AppArmor
+        if: always()
+        run: ./tools/snap-check.sh denials
+
+      - name: The log and the screen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: try-${{ matrix.arch }}
+          path: |
+            app.log
+            screen.png
+
+  window-check:
+    name: The window check in the snap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: A build with the window check
+        run: |
+          sed -i 's|--features tauri/custom-protocol$|--features tauri/custom-protocol,window-check|' snap/snapcraft.yaml
+          grep -q "custom-protocol,window-check" snap/snapcraft.yaml
+
+      - uses: snapcore/action-build@v1
+        id: snap
+
+      - name: Install it
+        run: ./tools/snap-check.sh install ${{ steps.snap.outputs.snap }}
+
+      - name: A screen, a session bus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          ./tools/snap-check.sh session
+
+      - name: The window check
+        run: ./tools/snap-check.sh window-check
+
+      - name: The denials of AppArmor
+        if: always()
+        run: ./tools/snap-check.sh denials
