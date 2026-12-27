@@ -205,7 +205,8 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   Aynı gün ad yeniden boş göründü, ayırma aynı hatayla bitti: sorun Microsoft'ta, Microsoft desteğine 2026-12-27'de yazıldı, cevap e-postayla gelecek: https://developer.microsoft.com/en-us/windows/support, “Create support case (MSA)” (ayrı bir giriş ister; Partner Center'ın kendi destek formunda uygulama konusu yok). Ad açılınca kimlik `msix/AppxManifest.xml`'e yazılır (`NotReserved` yerine).
 - **SourceForge** (2026-12-27, Buğra istedi): https://sourceforge.net/projects/ozden-learn/ (hesap `bug7a`). GitHub'ın içe aktarma aracıyla yalnız sürüm dosyaları; kod ve hata
   kayıtları GitHub'da, destek bağlantısı GitHub Issues. 0.1.6'nın altı kurulum dosyasının SHA-256'sı GitHub'dakiyle aynı. Yalnız son sürüm durur: 0.1.0 – 0.1.5 klasörleri silindi (GitHub'da duruyorlar). Varsayılan indirme bilerek seçilmedi (yeni sürüme geçmez).
-  Yeni sürüm oraya henüz kendiliğinden gitmez: Ozden DB'deki gibi bir webhook ister (`files-sf/github_webhook`, yalnız Release olayı, anahtarını Buğra yapıştırır).
+  Yeni sürümler kendiliğinden gelir: deponun webhook'u (`files-sf/github_webhook`, yalnız Release olayı, anahtarını Buğra yapıştırdı; 2026-12-27'de ping 200, SourceForge “Integration configured” diyor).
+  Gerçek ilk deneme sıradaki sürüm: o gün SourceForge'un Files sekmesine bakılır, eski klasör silinir.
 - Mağazadan kurulan uygulama kaldırılınca kod da silinir: `PRIVACY.md`, snap'in açıklaması ve site bunu söyler.
 
 ## 0.1.1'de düzelenler (2026-12-24 ve 25)
