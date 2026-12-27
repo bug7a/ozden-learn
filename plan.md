@@ -196,7 +196,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - **Snap Store** (`ozden-learn`, hesap `bugraozden`): `gh workflow run snap.yml` (bir sürüm için `--ref vX.Y.Z`) iki mimariyi derler, temiz Ubuntu 24.04'te kurup
   açar, bütün dersleri snap'in içinde koşar; dosyaları `gh run download` ile iner, `snapcraft upload --release=stable <dosya>` ile yüklenir.
   **Yayında: 0.1.6** (2026-12-27, rev 1 amd64, rev 2 arm64, elle inceleme istemedi): https://snapcraft.io/ozden-learn. Sayfası snapcraft.io'da düzenlenir (kategori Education,
-  dört resim); elle kaydedildiği için `snapcraft.yaml`'daki açıklama değişince oraya da yazılır. Sitenin Linux sekmesindeki düğmesi taslakta hazır, yayını Buğra'nın sözünü bekler.
+  dört resim); elle kaydedildiği için `snapcraft.yaml`'daki açıklama değişince oraya da yazılır. Sitenin Linux sekmesinin ilk düğmesi (aynı gün yayında).
   Ağ izni istemez. Tek pencere eklentisi snap'te yok (D-Bus adı elle inceleme ister), yerine `snap.rs`'in kilidi var: iki pencere birbirinin üstüne yazardı.
   “Klasörde göster” masaüstü portalıyla açılır: snap ne `xdg-open` ile klasör açabilir ne dosya yöneticisini çağırabilir (denendi, engellendi).
 - **Microsoft Store**: `gh workflow run msix.yml -f from=vX.Y.Z` yayındaki kurulumdan paketi yapar, dener (`msix-store` dosyası Partner Center'a yüklenir). Paket hazır,
@@ -204,7 +204,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   (“does not have the necessary Microsoft Entra Identity permissions”, kişisel hesapların ortak kiracısı) ve ad yarım ayrılmış kaldı (“name is not available”, ürün listede yok).
   Aynı gün ad yeniden boş göründü, ayırma aynı hatayla bitti: sorun Microsoft'ta, Microsoft desteğine 2026-12-27'de yazıldı, cevap e-postayla gelecek: https://developer.microsoft.com/en-us/windows/support, “Create support case (MSA)” (ayrı bir giriş ister; Partner Center'ın kendi destek formunda uygulama konusu yok). Ad açılınca kimlik `msix/AppxManifest.xml`'e yazılır (`NotReserved` yerine).
 - **SourceForge** (2026-12-27, Buğra istedi): https://sourceforge.net/projects/ozden-learn/ (hesap `bug7a`). GitHub'ın içe aktarma aracıyla yalnız sürüm dosyaları; kod ve hata
-  kayıtları GitHub'da, destek bağlantısı GitHub Issues. 0.1.6'nın altı kurulum dosyasının SHA-256'sı GitHub'dakiyle aynı. Varsayılan indirme bilerek seçilmedi (yeni sürüme geçmez).
+  kayıtları GitHub'da, destek bağlantısı GitHub Issues. 0.1.6'nın altı kurulum dosyasının SHA-256'sı GitHub'dakiyle aynı. Yalnız son sürüm durur: 0.1.0 – 0.1.5 klasörleri silindi (GitHub'da duruyorlar). Varsayılan indirme bilerek seçilmedi (yeni sürüme geçmez).
   Yeni sürüm oraya henüz kendiliğinden gitmez: Ozden DB'deki gibi bir webhook ister (`files-sf/github_webhook`, yalnız Release olayı, anahtarını Buğra yapıştırır).
 - Mağazadan kurulan uygulama kaldırılınca kod da silinir: `PRIVACY.md`, snap'in açıklaması ve site bunu söyler.
 
