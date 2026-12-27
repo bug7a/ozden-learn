@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 da 2026-12-24'te onayladı. Windows (WebView2) ve macOS (WKWebView) pencerelerinde hepsi kontrolü geçiyor (40 adım).
 **Site ve kurulum istemeyen tarayıcı sürümü 2026-12-24'ten beri yayında** (Buğra istedi): https://bug7a.github.io/ozden-learn/ ve onun `app/` adresi.
 **Masaüstü sürümü 0.1.0 da 2026-12-24'te yayınlandı** (Buğra istedi), deposu herkese açık: https://github.com/bug7a/ozden-learn. Hata taramasından
-sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25; 0.1.4 ve 0.1.5: 2026-12-26 (hepsini Buğra istedi).
+sonra 0.1.1, ardından 0.1.2 ve 0.1.3, sitedeki tarayıcı sürümüyle birlikte: 2026-12-25; 0.1.4 ve 0.1.5: 2026-12-26; 0.1.6: 2026-12-27 (hepsini Buğra istedi).
 Taslaklar: js-components deposunda [ozden-learn-about.htm](../../_designs/ozden-learn-about.htm) (Hakkında, 6 durum), [ozden-learn-own-project.htm](../../_designs/ozden-learn-own-project.htm)
 (kendi projeler) ve [ozden-learn.htm](../../_designs/ozden-learn.htm) (dersler); son ikisi 13'er durum, `minimal` ve `minimalDark`, Türkçe ve İngilizce (`?lang=en`, `?state=typing`, `?look=minimal`).
 
@@ -390,3 +390,5 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   penceresi (68 adım), Safari'de pencere (47 + 21 adım) ve tarayıcı kontrolü (24 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti.
   macOS'ta önce iki adım düştü, ikisi de uygulamada değil kontroldeydi: WebKit “is not iterable” hatasında listenin adını hiç söylemez; dolu Mac'te denetimin cevabı 200 ms'den geç
   geldi. Mac çok doluyken (yük 20-39) pencere kontrolü zaman aşımına düşer: sakin bir an beklenir.
+- 2026-12-27, yayındaki 0.1.6: taslaktaki Windows kurulumu, `.deb` (`try-deb.yml`), iki Mac paketinin imzası ve içindekiler; yedi indirme bağlantısı; tarayıcı kontrolü
+  yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti. Intel Mac parçası bir kez makine bulamadı, ikincisinde derlendi.
