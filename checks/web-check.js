@@ -349,6 +349,18 @@ const STEPS = {
         const [width, zoom] = await page.evaluate(() => [window.innerWidth, window.page.zoom]);
         expect(width === 900 && zoom === 1, "the page is " + width + " px wide, its zoom " + zoom);
     },
+    // WHY only in Chrome: the others have no phone to give to a check
+    async "a saved page is whole on a phone"({ open }) {
+        if (browserName !== "chrome") return;
+        const html = await (await open()).evaluate(() => PageFile.htmlOf(PageFile.ofLesson(OzdenLessons.calculator, OzdenLessons.calculator.steps.at(-1).solution(inLanguage))));
+        for (const [width, height] of [[390, 844], [844, 390], [360, 640]]) {
+            const page = await open("", { width, height, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+            await page.goto("about:blank");       // the line of the app for the width would stay
+            await page.setContent(html, { waitUntil: "load" });
+            const [seenWidth, seenHeight] = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
+            expect(seenWidth >= 600 && seenHeight >= 420, "on " + width + " x " + height + " only " + seenWidth + " x " + seenHeight + " px of the page are seen");
+        }
+    },
     async "the website opens the app, and a card its lesson"({ open, openSite }) {
         if (!PUBLISHED && !PAGE.includes("webpage-ozden-learn")) return;
         const press = async (page, name) => {

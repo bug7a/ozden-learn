@@ -317,6 +317,13 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Denenip Esc ile bırakılan sayı adımı bitmiş saymaz; tutulan sayı, kod değişince yanlış yere yazılmaz; `(600 - 60) / 2` gibi ölçüler de ölçü sayılır.
   - `CodeTokens` artık düzenli ifadeleri (`/[(]/`) tek parça okur: içlerindeki parantez döngü korumasını bozuyordu.
   - Kontroller: `node tools/winpc-web.js` ve `tools/winpc-check.sh` geçti (Chrome, Firefox, WebView2, Rust). macOS penceresi, Safari ve gerçek fareyle dosya bırakma denenmedi.
+- 2026-12-27, büyük hata avı (`/hatabul`, Buğra: “mutlaka düzeltilmesi gereken hata kalmayana kadar”), iki hata:
+  - Kendini durmadan çağıran fonksiyonda uygulama yanlış satırı söylüyor (3 yerine 1), nedenini de söylemiyordu. Artık çağıran satırı gösterir ve
+    “bunun sonu yok” der (`lineOfCall`, `page-side.js`).
+  - Dosya olarak kaydedilen sayfa telefonda kesikti: 600 pikselin 390'ı görünüyordu ve sayfa kaymadığı için kalanına ulaşılamıyordu. Artık küçük ekranda
+    sayfanın hepsi küçülerek görünür, telefon çevrilince de (`fitPhone`, `page-file.js`).
+  - Kontrolleri `window-steps.js` ve `web-check.js` içinde: eski kodla düştükleri görüldü. Pencere kontrolünün toplam sınırı 90'dan 120 saniyeye çıktı: adımlar
+    çoğaldığı için doluyordu. macOS penceresi, Safari ve gerçek telefon denenmedi.
 
 ## Açık sorular
 

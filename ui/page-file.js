@@ -12,9 +12,9 @@
 // browser with no other file and no internet.
 const PageFile = (function () {
 
-    // What is saved: { name, code, pictures }: pictures: { "images/dice1.png": () => its data address }
+    // What is saved: { name, code, size, pictures }: size: the page it was written for. pictures: { "images/dice1.png": () => its data address }
     const ofLesson = (lesson, code) => ({
-        name: textOf(lesson.name), code, pictures: Object.fromEntries((lesson.files || []).map(name => [name, () => dataAt("lessons/" + lesson.key + "/" + name)])),
+        name: textOf(lesson.name), code, size: lesson.page, pictures: Object.fromEntries((lesson.files || []).map(name => [name, () => dataAt("lessons/" + lesson.key + "/" + name)])),
     });
 
     const nameOf = ({ name }) => (plainName(name) || plainName(tx("My page"))) + ".htm";
@@ -23,16 +23,32 @@ const PageFile = (function () {
         return Backend.savePage(nameOf(project), await htmlOf(project));
     }
 
-    async function htmlOf({ name, code, pictures: files }) {
+    async function htmlOf({ name, code, size = OWN_PAGE, pictures: files }) {
         const { script, style } = Runner.FILES;
         const [library, css, pictures] = await Promise.all([textAt(script), wholeStyle(style), dataOf(files)]);
         return [
             "<!DOCTYPE html>", '<html lang="' + Progress.get("language") + '">', "<head>", '<meta charset="UTF-8">',
-            '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>" + basic.escapeHtml(name) + "</title>",
+            '<meta name="viewport" content="width=device-width, initial-scale=1">', "<script>(" + fitPhone + ")(" + JSON.stringify(size) + ");<\/script>", "<title>" + basic.escapeHtml(name) + "</title>",
             "<style>" + css + "</style>", "<script>" + inScript(library) + "<\/script>",
             "<script>", "// The pictures of this page: they are kept in this file", inScript(LearnerPage.picturesScript(pictures)), "<\/script>",
             "<script>", inScript(code.trimEnd()), "<\/script>", "</head>", "<body></body>", "</html>", "",
         ].join("\n");
+    }
+
+    // Runs in the saved page: a screen smaller than the page (a phone) shows all of it, smaller. WHY: a page of basic.js does
+    // not scroll, so what stands outside of the screen could not be reached
+    function fitPhone({ width, height }) {
+        const BARS = 90;        // px: the bars of the browser over and under the page
+        const isUpright = matchMedia("(orientation: portrait)");
+        const fit = () => {
+            // WHY sorted: on an iPhone that lies on its side the screen still has its upright sizes
+            const [short, long] = [screen.width, screen.height].sort((one, other) => one - other);
+            const [wide, high] = isUpright.matches ? [short, long - BARS] : [long, short - BARS];
+            const isLarge = wide >= width && high >= height;
+            document.querySelector("meta[name=viewport]").content = isLarge ? "width=device-width, initial-scale=1" : "width=" + Math.ceil(Math.max(width, height * wide / high));
+        };
+        isUpright.addEventListener("change", fit);
+        fit();
     }
 
     // WHY: a closing tag in the text of a script would end it
