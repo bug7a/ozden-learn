@@ -61,6 +61,29 @@ pub fn listen(folder: PathBuf, come_forward: impl Fn() + Send + 'static) {
     });
 }
 
+/// Asks the desktop to show the file in its folder. WHY its portal: a snap may neither open a folder with xdg-open nor call
+/// the file manager. WHY a thread: the blocking calls of zbus may not run in the threads of the commands
+#[cfg(all(target_os = "linux", not(feature = "window-check")))]
+pub fn show_in_folder(path: &Path) -> zbus::Result<()> {
+    use std::collections::HashMap;
+    use zbus::{blocking::Connection, zvariant};
+    let file = File::open(path)?;
+    let ask = move || {
+        let options: HashMap<&str, zvariant::Value> = HashMap::new();
+        Connection::session()?.call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.portal.OpenURI"),
+            "OpenDirectory",
+            &("", zvariant::Fd::from(&file), options),
+        )?;
+        Ok(())
+    };
+    std::thread::spawn(ask)
+        .join()
+        .unwrap_or_else(|_| Err(zbus::Error::Failure("The desktop did not answer".into())))
+}
+
 fn is_called(folder: &Path) -> bool {
     fs::remove_file(folder.join(CALL)).is_ok()
 }

@@ -113,9 +113,8 @@ fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
 
 #[cfg(all(not(any(target_os = "macos", windows)), not(feature = "window-check")))]
 fn show_in_folder(path: &std::path::Path) -> std::io::Result<()> {
-    // WHY: the xdg-open of a snap opens addresses of the web, no folder
     if snap::folder().is_some() {
-        return tauri_plugin_opener::reveal_item_in_dir(path).map_err(std::io::Error::other);
+        return snap::show_in_folder(path).map_err(std::io::Error::other);
     }
     std::process::Command::new("xdg-open")
         .arg(path.parent().unwrap_or(path))
