@@ -595,8 +595,9 @@ const WindowSteps = (function () {
             }
             const empty = await checkedPage("hello", 0, inStart("while () { }"));
             expect(empty.ozdenLearn === "error", "a while without a question: " + empty.ozdenLearn);
-            const { text } = await checkedPage("hello", 0, inStart("const price = 5;\nfor (const item of price) { }"));
-            expect(/price/.test(text), "the mistake does not name the list: " + text);
+            const { text, line } = await checkedPage("hello", 0, inStart("const price = 5;\nfor (const item of price) { }"));
+            // WebKit never says the name of the list, only that a number is none
+            expect(/price|^TypeError: number is not iterable/.test(text) && line === 3, "the mistake does not name the list: " + text + ", line " + line);
         },
         async "a notice of the browser about sizes is no mistake"() {
             const { ozdenLearn, text } = await checkedPage("hello", 0, 'const start = function () { window.dispatchEvent(new ErrorEvent("error", { message: "ResizeObserver loop completed with undelivered notifications." })); };');
@@ -651,7 +652,7 @@ const WindowSteps = (function () {
                 key("Escape");
             });
             await sleep(200);       // (the page answers with its measure)
-            expect(!overlay.innerText, "the measure stays over the page: " + overlay.innerText);
+            await until(() => !overlay.innerText, "the page without the measure of the number that is given back");     // (gone when the checks have answered)
             await untilPassed();
             await write("}");
             key("Enter", { ctrlKey: true });
