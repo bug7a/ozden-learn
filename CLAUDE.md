@@ -18,7 +18,8 @@ a change of the look goes there first. For Buğra's checkout, read `/Users/bugra
 ## Files
 
 - `src-tauri/`: `kept.rs` (progress.json), `pictures.rs` (the pictures of the person, a folder beside it), `page.rs` (the scheme
-  `page`: the page of the learner and its rules), `frame.rs` (the window), `menu.rs` (macOS), `main.rs` (the commands; the module `check` is the window check). Only `ui/backend.js` may use `window.__TAURI__`: a
+  `page`: the page of the learner and its rules), `frame.rs` (the window), `menu.rs` (macOS), `snap.rs` (what is different in the snap: its folder,
+  one window without a D-Bus name, "Show in the folder" by the portal), `main.rs` (the commands; the module `check` is the window check). Only `ui/backend.js` may use `window.__TAURI__`: a
   command is a Rust function, its `generate_handler!` entry and a function there, with an answer for the browser.
 - `ui/browser-store.js` (`BrowserStore`): what is kept in a browser: the progress in localStorage, the pictures in IndexedDB. `ui/work-file.js`
   (`WorkFile`): all the work of a person as one file, saved and added, in the browser and in the desktop app.
@@ -48,6 +49,9 @@ a change of the look goes there first. For Buğra's checkout, read `/Users/bugra
 - `tools/make-notices.py` writes `THIRD-PARTY-NOTICES.txt` from Cargo.lock: run it when Cargo.lock changes.
 - `.github/workflows/build.yml`: a tag `v<version of Cargo.toml>` builds the installers of every system into a draft release.
   `try-deb.yml` tries the `.deb` on two versions of Ubuntu.
+- `snap/`, `tools/snap-check.sh`, `.github/workflows/snap.yml`: the snap of the Snap Store (`ozden-learn`), built from the code and tried, with the
+  window check inside it. `msix/` (`Assets/`: `tools/make-msix-icons.sh`), `tools/make-msix.ps1`, `.github/workflows/msix.yml`: the package of the
+  Microsoft Store, made from the setup of a release. The steps of both: plan.md, "Mağazalar".
 - `../webpage-ozden-learn/` (not in this repository, its own `readme.md`): the website; its `app/` (the version in the browser, and the demo) is this `ui/`.
   A new or renamed project, or another name that `app/scenes.js` uses, changes it too: `tools/make-site.sh` there stops and says which.
 - `checks/`: need the repository of OzdenUI around this folder (`test/_chrome.js`). `checks/lessons/<key>.js`: the trials of a lesson.
@@ -86,6 +90,8 @@ a change of the look goes there first. For Buğra's checkout, read `/Users/bugra
 - No network, no account, no telemetry. Never relax the rules of `page.rs` or the CSP of `tauri.conf.json` to silence an error: on Windows Tauri
   gives its key for the commands to every frame, and only `connect-src 'none'` keeps the code of a learner from them.
 - The code of the learner is never lost: a file that can not be read is not written over, a write is whole or not at all.
+- Two windows never write into one folder: the plugin for a single window, in the snap the lock of `snap.rs`. A store deletes the folder with the app
+  (PRIVACY.md says so).
 - What a screen starts outside its root (frames, the menu, listeners of `Progress`) ends in `root.whenRemoved`.
 - The icon is `src-tauri/icon.svg`; after a change `tools/make-icons.sh`, never the PNG files by hand.
 

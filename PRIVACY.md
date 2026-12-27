@@ -24,8 +24,12 @@ settings (language, theme, size of the texts) are in `progress.json`. The pictur
 | macOS | `~/Library/Application Support/io.github.bug7a.ozden-learn` |
 | Windows | `%APPDATA%\io.github.bug7a.ozden-learn` |
 | Linux | `~/.config/io.github.bug7a.ozden-learn` |
+| Linux, from the Snap Store | `~/snap/ozden-learn/common/io.github.bug7a.ozden-learn` |
 
 Delete that folder, and nothing of it is left. Uninstalling the app may leave it there, so your code is not lost.
+
+**An app from a store takes its folder with it.** When you remove the app of the Snap Store or of the Microsoft Store (there Windows
+keeps the folder inside the app), what you made goes too. **Settings → Save all my work as a file** keeps a copy.
 
 **What it reads and writes besides.** A picture, only when you choose it. A finished page, only where you save it. "Show in
 folder" opens the folder of that page.
