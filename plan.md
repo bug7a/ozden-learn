@@ -293,7 +293,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   satırlar çalıştı, sonrakiler çalışmadı” yazıyordu. Artık “Hiçbir satır çalışmadı: kod, başlamadan önce sonuna kadar okunur” yazıyor (`Mistakes.isNeverBegun`). Son `}` eksikken
   söylenen satır da kodda yoktu (46 satırlık kodda 47): artık yazısı olan son satır söylenir (`lineInCode`). İkisinin de kontrolü `window-steps.js` içinde.
 
-## 0.1.5'ten sonra değişenler (yayınlanmadı)
+## 0.1.6'da değişenler (2026-12-27)
 
 - 2026-12-26, Buğra istedi (video döngüsü 19. videoyu çekerken gördü): sayfa açılırken duran bir kodda “Önceki satırlar çalıştı” yazıyor, ama sayfa boş ya da eski duruyordu, çünkü
   uygulama sayfayı ancak kodun hepsi çalışınca değiştirir. Söze “Sayfa ancak kodun hepsi çalışınca değişir” eklendi (`whatRan`, `workplace.js`; `isOpening`, `runner.js`). Sayfa
@@ -323,7 +323,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   - Dosya olarak kaydedilen sayfa telefonda kesikti: 600 pikselin 390'ı görünüyordu ve sayfa kaymadığı için kalanına ulaşılamıyordu. Artık küçük ekranda
     sayfanın hepsi küçülerek görünür, telefon çevrilince de (`fitPhone`, `page-file.js`).
   - Kontrolleri `window-steps.js` ve `web-check.js` içinde: eski kodla düştükleri görüldü. Pencere kontrolünün toplam sınırı 90'dan 120 saniyeye çıktı: adımlar
-    çoğaldığı için doluyordu. macOS penceresi, Safari ve gerçek telefon denenmedi.
+    çoğaldığı için doluyordu (sonra 180). Gerçek telefon denenmedi.
 
 ## Açık sorular
 
@@ -386,3 +386,7 @@ WebView2 penceresini dener. Başka parçalar: `tools/winpc-web.js` başlığı.
   Firefox'un üç parçası, winpc'de aynı anda Rust derlenirken düştü, derleme bitince geçti: `winpc-web.js` ile `winpc-check.sh` yan yana koşulmaz.
 - 2026-12-26, yayındaki 0.1.5: taslaktaki Windows kurulumu, `.deb` (`try-deb.yml`), iki Mac paketinin imzası ve içindekiler; yedi indirme bağlantısı; tarayıcı kontrolü
   yayındaki adreste (Chrome, Firefox) ve sayfanın kendisi (iki dil): hepsi geçti.
+- 2026-12-27, 0.1.6'dan önce (Buğra Mac'e izin verdi): `node tools/winpc-web.js` (1.840 ders durumu, Chrome ve Firefox'ta pencere 47 + 21 adım, tarayıcı kontrolü 24 adım), macOS
+  penceresi (68 adım), Safari'de pencere (47 + 21 adım) ve tarayıcı kontrolü (24 adım), WebView2 penceresi, Rust testleri, Windows kurulumu (kuruldu, açıldı, kaldırıldı): hepsi geçti.
+  macOS'ta önce iki adım düştü, ikisi de uygulamada değil kontroldeydi: WebKit “is not iterable” hatasında listenin adını hiç söylemez; dolu Mac'te denetimin cevabı 200 ms'den geç
+  geldi. Mac çok doluyken (yük 20-39) pencere kontrolü zaman aşımına düşer: sakin bir an beklenir.
