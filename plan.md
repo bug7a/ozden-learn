@@ -164,7 +164,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - Uygulamalar sertifikayla imzalı değil (Ozden FTP gibi): macOS ve Windows ilk açılışta bir kez sorar, README ve site ne yapılacağını anlatır.
 - Windows kurulum dosyası İngilizce ve Türkçe, kullanıcı için kurulur (yönetici izni istemez).
 - Boyutlar: Mac uygulaması 5,9 MB, `.dmg` 2,6 MB; Windows kurulumu 2,2 MB.
-- Linux'ta yalnız `.deb` paketinin kurulup açıldığı denendi (Ubuntu 22.04 ve 24.04, `try-deb.yml`); dersleri orada henüz kimse yapmadı. Intel Mac paketi
+- Linux'ta yalnız `.deb` paketinin kurulup açıldığı denendi (Ubuntu 22.04 ve 24.04, `try-deb.yml`); dersler Linux'ta snap'in içinde denendi (2026-12-27). Intel Mac paketi
   derlendi, denenmedi. Site, README ve sürüm notu bunu saklamaz.
 - Site: `../webpage-ozden-learn/` (gitignored), İngilizce ve Türkçe, açık temayla başlar. Demosu uygulamanın gerçek penceresi; ziyaretçinin
   tarayıcısına bir şey yazmaz.
@@ -200,7 +200,7 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
 - **Microsoft Store**: `gh workflow run msix.yml -f from=vX.Y.Z` yayındaki kurulumdan paketi yapar, dener (`msix-store` dosyası Partner Center'a yüklenir). Paket hazır,
   denetim aracından geçti (yalnız isteğe bağlı “Blocked executables” kaldı, Ozden DB'deki gibi). **Bekliyor:** 2026-12-27'de Partner Center adı ayırırken hata verdi
   (“does not have the necessary Microsoft Entra Identity permissions”, kişisel hesapların ortak kiracısı) ve ad yarım ayrılmış kaldı (“name is not available”, ürün listede yok).
-  Ad açılınca kimlik `msix/AppxManifest.xml`'e yazılır (`NotReserved` yerine).
+  Aynı gün ad yeniden boş göründü, ayırma aynı hatayla bitti: sorun Microsoft'ta, Buğra'nın Partner Center desteğine yazması gerekir. Ad açılınca kimlik `msix/AppxManifest.xml`'e yazılır (`NotReserved` yerine).
 - Mağazadan kurulan uygulama kaldırılınca kod da silinir: `PRIVACY.md`, snap'in açıklaması ve site bunu söyler.
 
 ## 0.1.1'de düzelenler (2026-12-24 ve 25)

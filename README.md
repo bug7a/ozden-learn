@@ -61,18 +61,19 @@ Download the file of your system from the [latest release](https://github.com/bu
 | macOS (Apple Silicon) | the `.dmg` that ends with `_aarch64.dmg` |
 | macOS (Intel) | the `.dmg` that ends with `_x64.dmg` |
 | Windows | the file that ends with `_x64-setup.exe`, or the `.msi` |
-| Linux | the `.deb`, the `.rpm` or the `.AppImage` |
+| Linux | the [Snap Store](https://snapcraft.io/ozden-learn) (it updates by itself), or the `.deb`, the `.rpm` or the `.AppImage` |
 
 The apps are not signed with a certificate yet, so the system asks once:
 
 - **macOS**: when it says that the app can not be opened, open System Settings → Privacy & Security and press
   **Open Anyway**.
 - **Windows**: when SmartScreen says "Windows protected your PC", press **More info**, then **Run anyway**.
-- **Linux**: the AppImage carries its own WebKitGTK, so it is larger. Give it the right to run:
+- **Linux**: the snap saves on a USB drive after `sudo snap connect ozden-learn:removable-media`. Removing the snap removes your work
+  too: first save it as a file. The AppImage carries its own WebKitGTK, so it is larger. Give it the right to run:
   `chmod +x Ozden*.AppImage`.
 
-All the lessons were tried in the window of the app on macOS (Apple Silicon) and Windows 11. On Linux only the start of the `.deb` was
-tried (Ubuntu 22.04 and 24.04), the build for Intel Macs not yet: tell me [what you see](https://github.com/bug7a/ozden-learn/issues).
+All the lessons were tried in the window of the app on macOS (Apple Silicon), Windows 11 and Ubuntu 24.04 (the snap). Of the `.deb` only the
+start was tried (Ubuntu 22.04 and 24.04), the build for Intel Macs not yet: tell me [what you see](https://github.com/bug7a/ozden-learn/issues).
 
 ## Your code stays with you
 
