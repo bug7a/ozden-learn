@@ -201,10 +201,11 @@ Buğra yayın hazırlığından önce yeni dersleri seçti.
   “Klasörde göster” masaüstü portalıyla açılır: snap ne `xdg-open` ile klasör açabilir ne dosya yöneticisini çağırabilir (denendi, engellendi).
 - **Microsoft Store**: `gh workflow run msix.yml -f from=vX.Y.Z` yayındaki kurulumdan paketi yapar, dener; `msix-store` dosyası Partner Center'a yüklenir (Store ID 9MWL9BSW274M).
   Adı Buğra 2026-12-29'da ayırdı (27 Aralık'ta Partner Center izin hatası veriyordu, Microsoft desteğine yazılmıştı); kimlik o gün `msix/AppxManifest.xml`'e yazıldı.
-  **Taslak hazır (Submission 1, 2026-12-30), gönderilmedi:** `OzdenLearn_0.1.6.0_x64.msix` (msix.yml run 52597939265: kuruldu, açıldı, WACK geçti, yalnız isteğe bağlı “Blocked executables”
+  **Sertifikada (Submission 1, 2026-12-30'da gönderildi, Buğra: “yaş formunu doldur ve gönder”; geçince kendiliğinden yayınlanır):** `OzdenLearn_0.1.6.0_x64.msix` (msix.yml run 52597939265: kuruldu, açıldı, WACK geçti, yalnız isteğe bağlı “Blocked executables”
   kaldı); ücretsiz, bütün pazarlar; Education > Instructional tools, ikinci kategori Developer tools; gizlilik adresi `PRIVACY.md` (kişisel bilgi sorusuna “evet”: kişinin resimleri ve kodu
   bilgisayarında durur); “OneDrive'a otomatik yedek” kapalı, çünkü `PRIVACY.md` “yalnız bilgisayarında” diyor; İngilizce ve Türkçe sayfa, dörder resim (`_screenshots/store/`);
-  `runFullTrust`'ın gerekçesi (500 harf sınırı) ve test edenlere not. **Kalan iki adım Buğra'nın:** yaş derecelendirmesi (IARC, yasal beyan) ve “Submit for certification”.
+  `runFullTrust`'ın gerekçesi (500 harf sınırı) ve test edenlere not. Yaş formu (IARC): “All Other App Types”, yalnız “news or educational product” evet, ötekiler hayır; sonuç her yerde 3+ / herkes. IARC koşullarını Buğra onayladı; içerik bir cevabı değiştirirse form yenilenir.
+  **Yayınlanınca:** Store bağlantısı README'ye ve sitenin Windows sekmesine.
   Sayfayı doldururken: resimler tek tek yüklenir (birden çok dosyanın yalnız ilki alınır); “Incomplete” kalırsa eksik logoya ve kaydedilmeyen anahtar kelimelere bakılır.
 - **SourceForge** (2026-12-27, Buğra istedi): https://sourceforge.net/projects/ozden-learn/ (hesap `bug7a`). GitHub'ın içe aktarma aracıyla yalnız sürüm dosyaları; kod ve hata
   kayıtları GitHub'da, destek bağlantısı GitHub Issues. 0.1.6'nın altı kurulum dosyasının SHA-256'sı GitHub'dakiyle aynı. Yalnız son sürüm durur: 0.1.0 – 0.1.5 klasörleri silindi (GitHub'da duruyorlar). Varsayılan indirme bilerek seçilmedi (yeni sürüme geçmez).
